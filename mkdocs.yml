@@ -1,0 +1,131 @@
+site_name: msim Documentation
+site_description: Technical Reference, Multibody Dynamics Theory Course, and User Guide for the msim Ecosystem (msim-mathlib, msim-core, and msim-gui).
+site_author: John Dye
+repo_url: https://github.com/Shalos/msim-docs
+repo_name: Shalos/msim-docs
+edit_uri: edit/main/docs/
+
+theme:
+  name: readthedocs
+  highlightjs: true
+  hljs_languages:
+    - cpp
+    - cmake
+    - lua
+    - json
+    - python
+    - bash
+    - glsl
+  navigation_depth: 4
+  collapse_navigation: true
+  sticky_navigation: true
+  prev_next_buttons_location: both
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - fenced_code
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+extra_css:
+  - stylesheets/extra.css
+
+hooks:
+  - hooks/math_protect.py
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+  - https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+  - javascripts/mermaid.js
+
+nav:
+  - Home: index.md
+  - Part I — Technical Manual:
+      - Ecosystem Architecture: technical/index.md
+      - msim-mathlib:
+          - Overview & Build: technical/mathlib/index.md
+          - Matrices & Rotations: technical/mathlib/matrices-and-rotations.md
+          - Solvers & Integrators: technical/mathlib/solvers-and-integrators.md
+      - msim-core Theory & Engine Course:
+          - Course Syllabus & Lineage: technical/msim-core/index.md
+          - "Lecture 1: Rigid-Body Kinematics & Euler Parameters": technical/msim-core/01-rigid-body-kinematics.md
+          - "Lecture 2: Planar Kinematic Constraints (2D)": technical/msim-core/02-planar-constraints.md
+          - "Lecture 3: Spatial Constraint Primitives & Joints (3D)": technical/msim-core/03-spatial-constraints.md
+          - "Lecture 4: Kinematic Analysis & Inverse Dynamics": technical/msim-core/04-kinematic-analysis.md
+          - "Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces": technical/msim-core/05-dynamics-and-forces.md
+          - "Lecture 6: DAE Solvers, Stabilization & Schur Reduction": technical/msim-core/06-dae-solvers-and-stabilization.md
+          - "Lecture 7: Software Architecture, C++ & Python API": technical/msim-core/07-software-architecture-and-api.md
+      - msim-gui Architecture:
+          - Targets, Layering & Boundaries: technical/msim-gui/index.md
+          - Core, Scene ECS, Assets & Formats: technical/msim-gui/engine-core-scene-assets.md
+          - Physics, Simulation Bridge & Signal Blocks: technical/msim-gui/simulation-physics-signals.md
+          - Lua Scripting & Deterministic Sandbox: technical/msim-gui/scripting-and-sandbox.md
+          - Vulkan PBR Rendering Pipeline: technical/msim-gui/rendering-pipeline.md
+          - Editor, Agent Protocol & Standalone Runtime: technical/msim-gui/editor-protocol-runtime.md
+  - Part II — GUI User Guide:
+      - Overview: user-guide/index.md
+      - Getting Started & Workspace: user-guide/getting-started.md
+      - Modeling Basics (Bodies, Joints & Drivers): user-guide/modeling-basics.md
+      - Forces, Springs & Penalty Contact: user-guide/forces-and-contact.md
+      - Node Diagram, Signal Blocks & Controls: user-guide/diagram-and-blocks.md
+      - Simulation, Playback & Analysis: user-guide/simulation-and-analysis.md
+      - Visuals, Assets & Rendering: user-guide/visuals-and-rendering.md
+      - Scripting, AI Agents & Standalone Export: user-guide/scripting-and-automation.md
+      - Quick Reference & Tutorials: user-guide/reference.md
+      - Example Library (43 Models):
+          - Catalog Index: user-guide/examples/index.md
+          - Mechanism Models (13):
+              - Crank-Slider: user-guide/examples/models/crankslider.md
+              - Double Pendulum: user-guide/examples/models/doublepend.md
+              - Crank-Slider (C7): user-guide/examples/models/crankslider_c7.md
+              - Dynamic Pendulum: user-guide/examples/models/dynpend.md
+              - Spatial Pendulum: user-guide/examples/models/spatial_pendulum.md
+              - Spatial Slider-Crank: user-guide/examples/models/spatial_slidercrank.md
+              - Cardan Shaft: user-guide/examples/models/cardan_shaft.md
+              - Quarter Car Suspension: user-guide/examples/models/quarter_car.md
+              - 2D Spring Pendulum: user-guide/examples/models/spring_pendulum2d.md
+              - Four-Bar Linkage: user-guide/examples/models/four_bar_linkage.md
+              - Scotch Yoke: user-guide/examples/models/scotch_yoke.md
+              - Cart-Pole: user-guide/examples/models/cart_pole.md
+              - Spatial RSSR Linkage: user-guide/examples/models/spatial_rssr.md
+          - Joints (7):
+              - Revolute Joint: user-guide/examples/joints/revolute_joint.md
+              - Prismatic Joint: user-guide/examples/joints/prismatic_joint.md
+              - Fixed Joint: user-guide/examples/joints/fixed_joint.md
+              - Spherical Joint: user-guide/examples/joints/spherical_joint.md
+              - Cylindrical Joint: user-guide/examples/joints/cylindrical_joint.md
+              - Distance Joint: user-guide/examples/joints/distance_joint.md
+              - Universal Joint: user-guide/examples/joints/universal_joint.md
+          - Forces & Contact (9):
+              - Gravity Force: user-guide/examples/forces/gravity_force.md
+              - Applied Force: user-guide/examples/forces/applied_force.md
+              - Applied Torque: user-guide/examples/forces/applied_torque.md
+              - Torsional Spring-Damper: user-guide/examples/forces/torsional_spring_damper.md
+              - 6-DOF Bushing Force: user-guide/examples/forces/bushing_force.md
+              - Aerodynamic Drag: user-guide/examples/forces/aerodynamic_drag.md
+              - Coulomb & Viscous Friction: user-guide/examples/forces/coulomb_viscous_friction.md
+              - Linear Spring-Damper: user-guide/examples/forces/linear_spring_damper.md
+              - Penalty Contact: user-guide/examples/forces/penalty_contact.md
+          - Motion Drivers (4):
+              - Constant-Speed Crank: user-guide/examples/drivers/constant_speed_crank.md
+              - Harmonic Oscillator Driver: user-guide/examples/drivers/harmonic_oscillator_driver.md
+              - Smooth Step Positioning: user-guide/examples/drivers/smooth_step_positioning.md
+              - Spatial Gimbal Driver: user-guide/examples/drivers/spatial_gimbal_driver.md
+          - Control Systems (5):
+              - PID Pendulum Control: user-guide/examples/controls/pid_pendulum_control.md
+              - PID Position Servo: user-guide/examples/controls/pid_position_servo.md
+              - Active Suspension Control: user-guide/examples/controls/active_suspension_control.md
+              - Discrete Digital Controller: user-guide/examples/controls/discrete_digital_controller.md
+              - Lua Script Controller: user-guide/examples/controls/lua_script_controller.md
+          - Diagrams & Analysis (5):
+              - Signal Blocks & Diagram Groups: user-guide/examples/diagrams/signal_blocks_and_groups.md
+              - Phase Portrait & Saved Plots: user-guide/examples/diagrams/phase_portrait_and_plots.md
+              - FFT Spectrum Analysis: user-guide/examples/diagrams/fft_spectrum_analysis.md
+              - Sensors, Trails & Pose States: user-guide/examples/diagrams/sensors_trails_and_states.md
+              - Signal Filtering & Lua Analytics: user-guide/examples/diagrams/signal_filtering_and_scripting.md
