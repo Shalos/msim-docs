@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
   blocks.forEach(function (codeBlock) {
     var pre = codeBlock.parentElement;
     var container = document.createElement("div");
-    container.className = "mermaid";
+    container.className = "mermaid tex2jax_ignore";
     container.textContent = codeBlock.textContent;
     pre.parentNode.replaceChild(container, pre);
   });
