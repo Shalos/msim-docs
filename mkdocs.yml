@@ -1,4 +1,5 @@
 site_name: msim Documentation
+site_url: https://shalos.github.io/msim-docs/
 site_description: Technical Reference, Multibody Dynamics Theory Course, and User Guide for the msim Ecosystem (msim-mathlib, msim-core, and msim-gui).
 site_author: John Dye
 repo_url: https://github.com/Shalos/msim-docs

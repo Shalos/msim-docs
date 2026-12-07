@@ -2,6 +2,8 @@
 
 Welcome to the complete documentation for the **msim** multibody simulation ecosystem—spanning the low-level numerical linear algebra library (`msim-mathlib`), the 2D/3D constrained multibody physics kernel (`msim-core`), and the interactive Vulkan desktop editor, visual signal-block environment, Lua scripting sandbox, and standalone simulator runtime (`msim-gui`).
 
+> **Offline PDF Manuals:** Printable, fully typeset PDF editions of both Part I (*Technical Manual & Multibody Dynamics Course*) and Part II (*GUI User Guide & 43-Example Manual*) are available on the [Releases page](https://github.com/Shalos/msim-docs/releases/latest).
+
 ![msim-gui Workspace Overview](assets/images/gui/window.png)
 
 ---

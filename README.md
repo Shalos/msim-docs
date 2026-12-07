@@ -1,6 +1,9 @@
 # msim Documentation
 
-Official technical reference, first-principles multibody dynamics course, and GUI user manual for the **msim** multibody simulation ecosystem:
+Official technical reference, first-principles multibody dynamics course, and GUI user manual for the **msim** multibody simulation ecosystem.
+
+- **Read Online (Live MkDocs Site):** [https://shalos.github.io/msim-docs/](https://shalos.github.io/msim-docs/)
+- **Download Rendered PDF Manuals:** [Latest GitHub Release (Part I Technical Manual + Part II GUI User Guide)](https://github.com/Shalos/msim-docs/releases/latest)
 
 | Repository | Purpose | Public Link |
 |---|---|---|
