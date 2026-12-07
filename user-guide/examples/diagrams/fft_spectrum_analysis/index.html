@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/diagrams/fft_spectrum_analysis/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>FFT Spectrum Analysis - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "FFT Spectrum Analysis";
+        var mkdocs_page_input_path = "user-guide\\examples\\diagrams\\fft_spectrum_analysis.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/diagrams/fft_spectrum_analysis/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Diagrams & Analysis (5)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">FFT Spectrum Analysis</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-feature-focus">1. Physical Overview &amp; Feature Focus</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-diagram-signal-pipeline-analysis-configuration">3. Diagram, Signal Pipeline &amp; Analysis Configuration</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-analytical-verification">4. Governing Equations &amp; Analytical Verification</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Diagrams & Analysis (5)</li>
+      <li class="breadcrumb-item active">FFT Spectrum Analysis</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/diagrams/fft_spectrum_analysis.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../phase_portrait_and_plots/" class="btn btn-neutral float-left" title="Phase Portrait & Saved Plots"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../sensors_trails_and_states/" class="btn btn-neutral float-right" title="Sensors, Trails & Pose States">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="fft-spectrum-analysis">FFT Spectrum Analysis<a class="headerlink" href="#fft-spectrum-analysis" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/diagrams/fft_spectrum_analysis.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Diagrams &amp; Analysis</td>
+</tr>
+<tr>
+<td><strong>Mode / Analysis</strong></td>
+<td>Planar (<code>2D</code>) / Dynamic (Y-up, MKS units, angle display in degrees)</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>3 bodies (<code>9</code> coordinates), 2 prismatic joints, 3 linear spring-dampers, <code>7</code> constraint equations, <strong>2 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 5.0\,\text{s}$, $\Delta t = 0.005\,\text{s}$ (<code>1000</code> steps, <code>1001</code> recorded samples)</td>
+</tr>
+<tr>
+<td><strong>Gravity &amp; Stabilization</strong></td>
+<td>Gravity Force entity $[0, -9.81, 0]\,\text{m/s}^2$; Baumgarte stabilization ON ($\alpha = 10$, $\beta = 10$)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Two-DOF coupled linear oscillator exciting both normal modes simultaneously, 1 Saved Plot (<code>Coupled Mass Displacements</code>), preconfigured Hann-windowed FFT Spectrum (<code>editor.spectrum</code>) with DC mean removal</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-feature-focus">1. Physical Overview &amp; Feature Focus<a class="headerlink" href="#1-physical-overview-feature-focus" title="Permanent link">&para;</a></h2>
+<p>This example uses a textbook <strong>2-DOF symmetric coupled mass-spring-damper system</strong> to showcase frequency-domain vibration analysis in <code>msim-gui</code>'s <strong>Spectrum</strong> panel alongside time-domain plotting.</p>
+<p>Two identical $1.5\,\text{kg}$ linear carriages (<code>mass1</code> and <code>mass2</code>) ride horizontally along a $2\,\text{m}$ rail via prismatic guides. Three collinear linear spring-dampers anchor the carriages to the left and right stops ($k = 45\,\text{N/m}$) and couple them together ($k_c = 30\,\text{N/m}$). At $t = 0$, <code>mass2</code> sits at its static equilibrium position ($x_2 = +0.45\,\text{m}$) while <code>mass1</code> is displaced $+0.10\,\text{m}$ to the right of its equilibrium ($x_1 = -0.35\,\text{m}$ vs. $x_{1,\text{eq}} = -0.45\,\text{m}$) and released from rest.</p>
+<p>Because this asymmetric initial condition projects equally onto both the <strong>in-phase (symmetric)</strong> and <strong>out-of-phase (antisymmetric)</strong> normal modes, the resulting time-domain response exhibits classic <strong>beating</strong> as energy trades back and forth between <code>mass1</code> and <code>mass2</code>, while the <strong>Spectrum</strong> panel cleanly splits the motion into two sharp spectral peaks!</p>
+<p>In <code>msim-gui</code>, this model demonstrates the frequency-analysis and plotting tools documented in <a href="../../../simulation-and-analysis/">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices</a> (and pairs cleanly with the signal-processing workflows in <a href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control</a>):</p>
+<ol>
+<li><strong>Preconfigured FFT Spectrum (<code>editor.spectrum</code>):</strong> Opening the model restores the <strong>Spectrum</strong> panel pointed at <code>mass1.position.x</code> with a <code>hann</code> window and <strong>Remove DC mean</strong> enabled so the $-0.45\,\text{m}$ static equilibrium offset does not swamp the $0\,\text{Hz}$ bin.</li>
+<li><strong>Saved Time-Series Overlay (<code>editor.plots</code>):</strong> <strong>Plot 1</strong> overlays <code>mass1.position.x</code> and <code>mass2.position.x</code> versus <code>time</code> so you can watch beating and phase reversals directly beside the FFT peaks.</li>
+<li><strong>Full Linear Energy Accounting:</strong> Because all three dampers are linear <code>SpringDamper</code> elements, <code>analysis.energy</code> tracks elastic, kinetic, and dissipated energy to parts-per-million precision (<code>balance_drift = 1.19e-6 J</code>).</li>
+</ol>
+<hr />
+<h2 id="2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy<a class="headerlink" href="#2-mechanical-plant-anatomy" title="Permanent link">&para;</a></h2>
+<p>The document contains <strong>9 entities</strong> in total: 3 bodies, 2 prismatic joints, 3 linear spring-dampers, and 1 gravity force entity.</p>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Equilibrium Pos $x_{\text{eq}}$ (m)</th>
+<th>Initial Offset $u(0)$ (m)</th>
+<th>Initial Velocity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td><code>1.0</code></td>
+<td><code>[1.0, 1.0, 1.0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>—</td>
+<td>—</td>
+<td>$\mathbf{0}$</td>
+<td><code>meshes/linear_rail_2m.glb</code></td>
+</tr>
+<tr>
+<td><code>mass1</code></td>
+<td>No</td>
+<td><code>1.5</code></td>
+<td><code>[1.0, 1.0, 0.04]</code></td>
+<td><code>[-0.35, 0, 0]</code></td>
+<td><code>-0.45</code></td>
+<td><code>+0.10</code></td>
+<td>$\mathbf{0}$</td>
+<td><code>meshes/linear_carriage.glb</code></td>
+</tr>
+<tr>
+<td><code>mass2</code></td>
+<td>No</td>
+<td><code>1.5</code></td>
+<td><code>[1.0, 1.0, 0.04]</code></td>
+<td><code>[0.45, 0, 0]</code></td>
+<td><code>+0.45</code></td>
+<td><code>0.00</code></td>
+<td>$\mathbf{0}$</td>
+<td><code>meshes/linear_carriage.glb</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(All three bodies start at $\phi = 0^\circ$, $q = [1, 0, 0, 0]$, with <code>gravity = true</code>.)</em></p>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>Local $\mathbf{p}_i$ (m)</th>
+<th>Local $\mathbf{q}_i$ (m)</th>
+<th>Local $\mathbf{p}_j$ (m)</th>
+<th>Local $\mathbf{q}_j$ (m)</th>
+<th>Equations Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guide_1</code></td>
+<td><code>prismatic</code></td>
+<td><code>ground</code></td>
+<td><code>mass1</code></td>
+<td><code>[-1.35, 0, 0]</code></td>
+<td><code>[-0.35, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[1, 0, 0]</code></td>
+<td>2 ($y = 0$, $\phi = 0$)</td>
+</tr>
+<tr>
+<td><code>guide_2</code></td>
+<td><code>prismatic</code></td>
+<td><code>ground</code></td>
+<td><code>mass2</code></td>
+<td><code>[-0.55, 0, 0]</code></td>
+<td><code>[0.45, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[1, 0, 0]</code></td>
+<td>2 ($y = 0$, $\phi = 0$)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="linear-spring-dampers">Linear Spring-Dampers<a class="headerlink" href="#linear-spring-dampers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>Local $\mathbf{p}_i$ (m)</th>
+<th>Local $\mathbf{p}_j$ (m)</th>
+<th>Stiffness $k$ (N/m)</th>
+<th>Damping $c$ (N·s/m)</th>
+<th>Free Length $l_0$ (m)</th>
+<th>Initial Length $l(0)$ (m)</th>
+<th>Initial Extension $\Delta l(0)$ (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spring_left</code></td>
+<td><code>ground</code></td>
+<td><code>mass1</code></td>
+<td><code>[-0.95, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>45.0</code></td>
+<td><code>0.08</code></td>
+<td><code>0.50</code></td>
+<td><code>0.60</code></td>
+<td><code>+0.10</code> (tension)</td>
+</tr>
+<tr>
+<td><code>spring_coupling</code></td>
+<td><code>mass1</code></td>
+<td><code>mass2</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>30.0</code></td>
+<td><code>0.05</code></td>
+<td><code>0.90</code></td>
+<td><code>0.80</code></td>
+<td><code>-0.10</code> (compression)</td>
+</tr>
+<tr>
+<td><code>spring_right</code></td>
+<td><code>ground</code></td>
+<td><code>mass2</code></td>
+<td><code>[0.95, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>45.0</code></td>
+<td><code>0.08</code></td>
+<td><code>0.50</code></td>
+<td><code>0.50</code></td>
+<td><code>0.00</code> (unstretched)</td>
+</tr>
+</tbody>
+</table>
+<p><em>(All three spring-dampers have <code>actuator_force = 0</code> and <code>enabled = true</code>.)</em></p>
+<h3 id="force-elements">Force Elements<a class="headerlink" href="#force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gravity</code></td>
+<td><code>gravity</code></td>
+<td><code>enabled = true</code>, <code>acceleration = [0, -9.81, 0] m/s²</code> <em>(reacted vertically by <code>guide_1</code> and <code>guide_2</code>)</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="dof-accounting-simvalidate">DOF Accounting (<code>sim.validate</code>)<a class="headerlink" href="#dof-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Generalized coordinates:</strong> 3 planar bodies $\times$ 3 coordinates $(x, y, \phi) = 9$.</li>
+<li><strong>Constraint equations:</strong> 3 ground constraints + 4 from 2 prismatic joints (<code>guide_1</code>, <code>guide_2</code>) + 0 drivers $= 7$.</li>
+<li><strong>Degrees of freedom:</strong> $9 - 7 = \mathbf{2\text{ DOF}}$ (horizontal displacements $x_1, x_2$).</li>
+<li><strong>Initial residuals:</strong> <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 0</code> (<code>valid = true</code>, 0 errors, 0 warnings).</li>
+</ul>
+<hr />
+<h2 id="3-diagram-signal-pipeline-analysis-configuration">3. Diagram, Signal Pipeline &amp; Analysis Configuration<a class="headerlink" href="#3-diagram-signal-pipeline-analysis-configuration" title="Permanent link">&para;</a></h2>
+<p>This example uses <strong>0 signal blocks</strong>, <strong>0 user parameters</strong>, and <strong>0 diagram groups</strong>. Its analysis setup lives in <code>editor.plots</code> and <code>editor.spectrum</code>.</p>
+<h3 id="saved-plot-1-coupled-mass-displacements">Saved Plot 1 — <code>"Coupled Mass Displacements"</code><a class="headerlink" href="#saved-plot-1-coupled-mass-displacements" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>X-Axis:</strong> <code>time</code></li>
+<li><strong>Display Options:</strong> <code>grid = true</code>, <code>equal = false</code>, <code>log_x = false</code>, <code>log_y = false</code>, <code>hold = false</code>, <code>fit = true</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Curve #</th>
+<th>Label</th>
+<th>Signal</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Mass 1 x (m)</code></td>
+<td><code>mass1.position.x</code></td>
+<td><code>#4da3ff</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Mass 2 x (m)</code></td>
+<td><code>mass2.position.x</code></td>
+<td><code>#ff9e4a</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="saved-fft-spectrum-configuration-editorspectrum">Saved FFT Spectrum Configuration (<code>editor.spectrum</code>)<a class="headerlink" href="#saved-fft-spectrum-configuration-editorspectrum" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signal</code></td>
+<td><code>mass1.position.x</code></td>
+<td>Analyzes horizontal displacement of carriage 1</td>
+</tr>
+<tr>
+<td><code>expression</code></td>
+<td><code>""</code> <em>(empty)</em></td>
+<td>Uses direct recorded channel (not a derived formula)</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td><code>hann</code></td>
+<td>Hann tapering window (coherent gain $= 0.5$) suppressing spectral leakage</td>
+</tr>
+<tr>
+<td><code>remove_mean</code></td>
+<td><code>true</code></td>
+<td>Subtracts the $-0.4492\,\text{m}$ mean offset before FFT so DC does not obscure the low-frequency modal peaks</td>
+</tr>
+<tr>
+<td><code>from</code> / <code>to</code></td>
+<td><code>0.0</code> / <code>0.0</code></td>
+<td><code>to &lt;= from</code> instructs <code>msim-gui</code> to transform the entire recording ($[0, 5.0]\,\text{s}$, $N = 1001$ samples)</td>
+</tr>
+<tr>
+<td><code>log_x</code> / <code>log_y</code></td>
+<td><code>false</code> / <code>false</code></td>
+<td>Linear frequency (Hz) and linear single-sided amplitude (m) axes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="analysis-pipeline-overview">Analysis Pipeline Overview<a class="headerlink" href="#analysis-pipeline-overview" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    SIM[&quot;2-DOF Coupled Oscillator (dt=0.005 s, T=5.0 s, N=1001)&quot;]
+    REC[&quot;Recorded Signals (104 channels)&quot;]
+    P1[&quot;Plot 1: Coupled Mass Displacements (mass1.x, mass2.x vs time)&quot;]
+    DC[&quot;Remove Mean (-0.4492 m)&quot;]
+    WIN[&quot;Hann Window (coherent gain = 0.5)&quot;]
+    FFT[&quot;Single-Sided FFT (fs=200 Hz, df=0.1998 Hz)&quot;]
+    SPEC[&quot;Spectrum Panel (Peaks: 0.7992 Hz &amp; 1.3986 Hz)&quot;]
+
+    SIM --&gt; REC
+    REC --&gt; P1
+    REC -- &quot;mass1.position.x&quot; --&gt; DC
+    DC --&gt; WIN
+    WIN --&gt; FFT
+    FFT --&gt; SPEC
+</code></pre>
+<hr />
+<h2 id="4-governing-equations-analytical-verification">4. Governing Equations &amp; Analytical Verification<a class="headerlink" href="#4-governing-equations-analytical-verification" title="Permanent link">&para;</a></h2>
+<h3 id="static-equilibrium-initial-modal-decomposition">Static Equilibrium &amp; Initial Modal Decomposition<a class="headerlink" href="#static-equilibrium-initial-modal-decomposition" title="Permanent link">&para;</a></h3>
+<p>The distance between the left and right rail anchors is $0.95 - (-0.95) = 1.90\,\text{m}$, which equals the exact sum of the three free lengths: $l_{0,\text{left}} + l_{0,\text{coupling}} + l_{0,\text{right}} = 0.50 + 0.90 + 0.50 = 1.90\,\text{m}$. Therefore all three springs are simultaneously stress-free at:</p>
+<p>$$
+x_{1,\text{eq}} = -0.45\,\text{m}, \qquad x_{2,\text{eq}} = +0.45\,\text{m}
+$$</p>
+<p>Defining displacements from equilibrium $u_1 = x_1 - x_{1,\text{eq}}$ and $u_2 = x_2 - x_{2,\text{eq}}$, the initial state is $u_1(0) = +0.10\,\text{m}$, $u_2(0) = 0\,\text{m}$, $\dot{u}_1(0) = \dot{u}_2(0) = 0$. Initial elastic energy is:</p>
+<p>$$
+V_e(0) = \frac{1}{2} k (0.10)^2 + \frac{1}{2} k_c (-0.10)^2 + 0 = \frac{1}{2}(45)(0.01) + \frac{1}{2}(30)(0.01) = 0.225 + 0.150 = 0.375\,\text{J}
+$$</p>
+<p>which matches the verified <code>analysis.energy</code> starting value (<code>Elastic: 0.375 J</code>) identically!</p>
+<h3 id="equations-of-motion-exact-normal-mode-frequencies">Equations of Motion &amp; Exact Normal-Mode Frequencies<a class="headerlink" href="#equations-of-motion-exact-normal-mode-frequencies" title="Permanent link">&para;</a></h3>
+<p>With $m_1 = m_2 = m = 1.5\,\text{kg}$, $k = 45\,\text{N/m}$, $k_c = 30\,\text{N/m}$, $c = 0.08\,\text{N}\cdot\text{s/m}$, and $c_c = 0.05\,\text{N}\cdot\text{s/m}$, Newton's second law along the horizontal rail gives:</p>
+<p>$$
+\begin{bmatrix} m &amp; 0 \\ 0 &amp; m \end{bmatrix} \begin{bmatrix} \ddot{u}_1 \\ \ddot{u}_2 \end{bmatrix}
++ \begin{bmatrix} c + c_c &amp; -c_c \\ -c_c &amp; c + c_c \end{bmatrix} \begin{bmatrix} \dot{u}_1 \\ \dot{u}_2 \end{bmatrix}
++ \begin{bmatrix} k + k_c &amp; -k_c \\ -k_c &amp; k + k_c \end{bmatrix} \begin{bmatrix} u_1 \\ u_2 \end{bmatrix}
+= \begin{bmatrix} 0 \\ 0 \end{bmatrix}
+$$</p>
+<p>Because both $\mathbf{M}$ and $\mathbf{K}$ (and $\mathbf{C}$) are symmetric $2 \times 2$ Toeplitz matrices, they are simultaneously diagonalized by the symmetric and antisymmetric mode shapes $\boldsymbol{\psi}_1 = [1, 1]^T$ and $\boldsymbol{\psi}_2 = [1, -1]^T$:</p>
+<ol>
+<li><strong>Mode 1 — In-Phase (Symmetric) Mode, $\boldsymbol{\psi}_1 = [1, 1]^T$:</strong>
+   Both carriages move together ($u_1 = u_2$), leaving <code>spring_coupling</code> at constant length so only the outer springs $k$ restore the motion:</li>
+</ol>
+<p>$$
+\omega_1 = \sqrt{\frac{k}{m}} = \sqrt{\frac{45}{1.5}} = \sqrt{30} \approx 5.4772\,\text{rad/s} \implies f_1 = \frac{\omega_1}{2\pi} \approx \mathbf{0.8717\,\text{Hz}}
+$$</p>
+<p>$$
+\zeta_1 = \frac{c}{2\sqrt{k m}} = \frac{0.08}{2\sqrt{67.5}} \approx 0.00487 \implies f_{d,1} = f_1\sqrt{1 - \zeta_1^2} \approx 0.8717\,\text{Hz}
+$$</p>
+<ol>
+<li><strong>Mode 2 — Out-of-Phase (Antisymmetric) Mode, $\boldsymbol{\psi}_2 = [1, -1]^T$:</strong>
+   The carriages move oppositely ($u_2 = -u_1$), stretching and compressing <code>spring_coupling</code> by $2 u_1$ so the effective stiffness per mass is $k + 2 k_c = 45 + 60 = 105\,\text{N/m}$:</li>
+</ol>
+<p>$$
+\omega_2 = \sqrt{\frac{k + 2 k_c}{m}} = \sqrt{\frac{105}{1.5}} = \sqrt{70} \approx 8.3666\,\text{rad/s} \implies f_2 = \frac{\omega_2}{2\pi} \approx \mathbf{1.3316\,\text{Hz}}
+$$</p>
+<p>$$
+\zeta_2 = \frac{c + 2 c_c}{2\sqrt{(k + 2 k_c) m}} = \frac{0.18}{2\sqrt{157.5}} \approx 0.00717 \implies f_{d,2} = f_2\sqrt{1 - \zeta_2^2} \approx 1.3316\,\text{Hz}
+$$</p>
+<p>Decomposing the initial displacement into these two modes shows equal $0.05\,\text{m}$ excitation of both modes:</p>
+<p>$$
+\begin{bmatrix} u_1(0) \\ u_2(0) \end{bmatrix} = \begin{bmatrix} 0.10 \\ 0 \end{bmatrix} = 0.05 \begin{bmatrix} 1 \\ 1 \end{bmatrix} + 0.05 \begin{bmatrix} 1 \\ -1 \end{bmatrix}
+$$</p>
+<h3 id="comparing-analytical-frequencies-to-the-verified-hann-fft-peaks">Comparing Analytical Frequencies to the Verified Hann FFT Peaks<a class="headerlink" href="#comparing-analytical-frequencies-to-the-verified-hann-fft-peaks" title="Permanent link">&para;</a></h3>
+<p>With $N = 1001$ samples at sampling frequency $f_s = 1/\Delta t = 200\,\text{Hz}$, the discrete Fourier transform (DFT) places frequency bins on a uniform grid spaced by:</p>
+<p>$$
+\Delta f = \frac{f_s}{N} = \frac{200}{1001} = 0.1998\,\text{Hz}
+$$</p>
+<table>
+<thead>
+<tr>
+<th>Normal Mode</th>
+<th>Exact Analytical $f_d$</th>
+<th>Fractional Bin $f_d / \Delta f$</th>
+<th>Nearest DFT Bin $k$</th>
+<th>Verified FFT Peak $k\,\Delta f$</th>
+<th>Bin Quantization Offset</th>
+<th>Verified Hann Peak Amp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mode 1 (In-Phase)</strong></td>
+<td><code>0.8717 Hz</code></td>
+<td><code>4.363</code></td>
+<td><strong>Bin 4</strong></td>
+<td><strong><code>0.7992 Hz</code></strong></td>
+<td><code>-0.0725 Hz</code> ($&lt;\Delta f/2$)</td>
+<td><code>0.0422 m</code></td>
+</tr>
+<tr>
+<td><strong>Mode 2 (Out-of-Phase)</strong></td>
+<td><code>1.3316 Hz</code></td>
+<td><code>6.665</code></td>
+<td><strong>Bin 7</strong></td>
+<td><strong><code>1.3986 Hz</code></strong></td>
+<td><code>+0.0670 Hz</code> ($&lt;\Delta f/2$)</td>
+<td><code>0.0395 m</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!TIP]
+<strong>Why do the FFT peaks land at <code>0.7992 Hz</code> and <code>1.3986 Hz</code> instead of <code>0.8717 Hz</code> and <code>1.3316 Hz</code>?</strong>
+This is the classic <strong>picket-fence effect</strong> of finite-length DFTs! Over $T = 5.0\,\text{s}$, the discrete bin spacing is $\Delta f \approx 0.20\,\text{Hz}$, so any true tone falls within $\pm \Delta f/2 \approx \pm 0.10\,\text{Hz}$ of its nearest bin (<code>4 * 0.1998 = 0.7992 Hz</code> and <code>7 * 0.1998 = 1.3986 Hz</code>). Both off-bin scalloping and light viscous decay over the $5\,\text{s}$ window also explain why the Hann-windowed peak amplitudes (<code>0.0422 m</code> and <code>0.0395 m</code>) sit just below the initial $0.050\,\text{m}$ modal amplitudes (with Mode 2 slightly lower than Mode 1 because $\zeta_2 &gt; \zeta_1$). See <strong>Experiment 1</strong> below to sharpen $\Delta f$ fourfold!</p>
+</blockquote>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the example:</strong> Choose <strong>File &gt; Examples &gt; Diagrams &amp; Analysis &gt; FFT Spectrum Analysis</strong> (<code>assets/examples/diagrams/fft_spectrum_analysis.msim</code>).</li>
+<li><strong>Inspect the plant in the 3D Viewport:</strong> Observe the two carriages (<code>mass1</code> in blue, <code>mass2</code> in amber) mounted on the $2\,\text{m}$ rail with <code>mass1</code> noticeably offset toward the center (<code>spring_left</code> stretched, <code>spring_coupling</code> compressed).</li>
+<li><strong>Run the simulation (<code>F5</code>):</strong></li>
+<li>Watch the carriages trade oscillatory energy back and forth over the $5.0\,\text{s}$ run as the two normal modes beat in and out of phase.</li>
+<li>In <strong>Plot 1</strong> (<code>Coupled Mass Displacements</code>), notice <code>mass1.position.x</code> oscillating around <code>-0.45 m</code> and <code>mass2.position.x</code> oscillating around <code>+0.45 m</code> with modulated envelopes.</li>
+<li><strong>Inspect the Spectrum tab:</strong></li>
+<li>Click the <strong>Spectrum</strong> tab in the bottom dock. It is preconfigured for <code>mass1.position.x</code>, <code>window = hann</code>, and <strong>Remove DC mean</strong> checked.</li>
+<li>Read the header diagnostics (<code>samples = 1001</code>, <code>resolution = 0.1998 Hz</code>, <code>coherent_gain = 0.5</code>) and zoom the frequency axis to <code>[0, 3] Hz</code> to clearly inspect the two twin peaks at <strong><code>0.7992 Hz</code></strong> (amplitude <code>0.0422 m</code>) and <strong><code>1.3986 Hz</code></strong> (amplitude <code>0.0395 m</code>).</li>
+<li><strong>Verify modal decomposition directly in Spectrum using <code>{signal}</code> expressions:</strong></li>
+<li>In the <strong>Spectrum</strong> panel's expression input, enter <code>{mass1.position.x} + {mass2.position.x}</code> to isolate the <strong>symmetric mode</strong>—watch the <code>1.3986 Hz</code> peak completely vanish, leaving only the <code>0.7992 Hz</code> peak!</li>
+<li>Then enter <code>{mass1.position.x} - {mass2.position.x}</code> to isolate the <strong>antisymmetric mode</strong>—the <code>0.7992 Hz</code> peak vanishes and only <code>1.3986 Hz</code> remains!</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless execution (<code>msim-editor --headless</code>):</p>
+<ul>
+<li><strong>Execution:</strong> <code>state = finished</code>, <code>1000 / 1000</code> steps (<code>final_time = 5.0 s</code>), <code>1001</code> samples, <code>0</code> invalid samples, <code>104</code> recorded signals, <code>0</code> errors/warnings.</li>
+<li><strong>Constraint accuracy (final step):</strong> Max position residual $= 2.0583 \times 10^{-19}$, max velocity residual $= 1.0300 \times 10^{-18}$.</li>
+<li><strong>Energy balance (<code>analysis.energy</code>):</strong></li>
+<li>Kinetic energy: $0 \to 0.1522\,\text{J}$</li>
+<li>Potential energy: $0 \to 0.0018\,\text{J}$</li>
+<li>Elastic energy: $0.3750 \to 0.0770\,\text{J}$</li>
+<li>Total mechanical energy: $0.3750 \to 0.2311\,\text{J}$</li>
+<li>Dissipated energy (linear dampers): $0 \to 0.1439\,\text{J}$</li>
+<li>External work: $0 \to -2.9695 \times 10^{-17}\,\text{J}$</li>
+<li><strong>Energy balance drift:</strong> <strong><code>1.1937e-06 J</code></strong> ($0.2311 + 0.1439 = 0.3750\,\text{J}$ conserved to 6 significant figures!).</li>
+<li><strong>FFT verification (<code>analysis.fft</code>):</strong> <code>samples = 1001</code>, <code>resolution = 0.1998 Hz</code>, <code>window = hann</code>, <code>coherent_gain = 0.5</code>; detected peaks:</li>
+<li>Peak 1: <strong><code>f = 0.7992 Hz</code></strong> (<code>amp = 0.0422</code>, <code>bin = 4</code>)</li>
+<li>Peak 2: <strong><code>f = 1.3986 Hz</code></strong> (<code>amp = 0.0395</code>, <code>bin = 7</code>)</li>
+</ul>
+<h3 id="key-recorded-signals">Key Recorded Signals<a class="headerlink" href="#key-recorded-signals" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start ($t=0$)</th>
+<th>End ($t=5\,\text{s}$)</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mass1.position.x</code></td>
+<td>m</td>
+<td><code>-0.3500</code></td>
+<td><code>-0.4975</code></td>
+<td><code>-0.5302</code></td>
+<td><code>-0.3500</code></td>
+<td><code>-0.4492</code></td>
+<td><code>0.4515</code></td>
+</tr>
+<tr>
+<td><code>mass1.velocity.x</code></td>
+<td>m/s</td>
+<td><code>0.0000</code></td>
+<td><code>0.0742</code></td>
+<td><code>-0.6533</code></td>
+<td><code>0.6179</code></td>
+<td><code>-0.0294</code></td>
+<td><code>0.3214</code></td>
+</tr>
+<tr>
+<td><code>mass2.position.x</code></td>
+<td>m</td>
+<td><code>0.4500</code></td>
+<td><code>0.4435</code></td>
+<td><code>0.3690</code></td>
+<td><code>0.5450</code></td>
+<td><code>0.4522</code></td>
+<td><code>0.4543</code></td>
+</tr>
+<tr>
+<td><code>mass2.velocity.x</code></td>
+<td>m/s</td>
+<td><code>0.0000</code></td>
+<td><code>-0.4444</code></td>
+<td><code>-0.6059</code></td>
+<td><code>0.6428</code></td>
+<td><code>-0.0015</code></td>
+<td><code>0.3055</code></td>
+</tr>
+<tr>
+<td><code>spring_left.spring_damper.length</code></td>
+<td>m</td>
+<td><code>0.6000</code></td>
+<td><code>0.4525</code></td>
+<td><code>0.4198</code></td>
+<td><code>0.6000</code></td>
+<td><code>0.5008</code></td>
+<td><code>0.5030</code></td>
+</tr>
+<tr>
+<td><code>spring_left.spring_damper.force</code></td>
+<td>N</td>
+<td><code>-4.5000</code></td>
+<td><code>2.1330</code></td>
+<td><code>-4.5000</code></td>
+<td><code>3.6085</code></td>
+<td><code>-0.0350</code></td>
+<td><code>2.0791</code></td>
+</tr>
+<tr>
+<td><code>spring_coupling.spring_damper.length</code></td>
+<td>m</td>
+<td><code>0.8000</code></td>
+<td><code>0.9410</code></td>
+<td><code>0.8000</code></td>
+<td><code>0.9978</code></td>
+<td><code>0.9014</code></td>
+<td><code>0.9035</code></td>
+</tr>
+<tr>
+<td><code>spring_coupling.spring_damper.force</code></td>
+<td>N</td>
+<td><code>3.0000</code></td>
+<td><code>-1.2046</code></td>
+<td><code>-2.9333</code></td>
+<td><code>3.0000</code></td>
+<td><code>-0.0435</code></td>
+<td><code>1.8473</code></td>
+</tr>
+<tr>
+<td><code>spring_right.spring_damper.length</code></td>
+<td>m</td>
+<td><code>0.5000</code></td>
+<td><code>0.5065</code></td>
+<td><code>0.4050</code></td>
+<td><code>0.5810</code></td>
+<td><code>0.4978</code></td>
+<td><code>0.4997</code></td>
+</tr>
+<tr>
+<td><code>spring_right.spring_damper.force</code></td>
+<td>N</td>
+<td><code>0.0000</code></td>
+<td><code>-0.3287</code></td>
+<td><code>-3.6437</code></td>
+<td><code>4.2761</code></td>
+<td><code>0.1003</code></td>
+<td><code>1.9622</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Refine Frequency Resolution to Match Exact Eigenfrequencies:</strong> Open <strong>Model &gt; Solver</strong> and increase <code>end_time</code> from <code>5.0 s</code> to <code>20.0 s</code> (<code>4000</code> steps). Re-run (<code>F5</code>) and inspect <strong>Spectrum</strong>: the DFT bin width drops from <code>0.1998 Hz</code> to <code>0.0500 Hz</code>, snapping the two peaks right onto <strong><code>0.85–0.90 Hz</code></strong> and <strong><code>1.35 Hz</code></strong> (and at <code>end_time = 40 s</code>, $\Delta f = 0.025\,\text{Hz}$, resolving <code>0.875 Hz</code> and <code>1.325 Hz</code> within $0.007\,\text{Hz}$ of theory!).</li>
+<li><strong>Compare All 5 FFT Window Functions &amp; Mean Removal:</strong> Without re-running, switch the <strong>Spectrum</strong> window dropdown among <code>rectangular</code>, <code>hann</code>, <code>hamming</code>, <code>blackman</code>, and <code>flat_top</code> (and toggle <strong>Log Y</strong> on) to inspect the classic trade-off between main-lobe width and sidelobe leakage. Then uncheck <strong>Remove DC mean</strong> to see the giant $0.45\,\text{m}$ DC spike appear at $0\,\text{Hz}$ and leak into adjacent bins.</li>
+<li><strong>Excite Pure Individual Normal Modes:</strong> Change <code>mass2</code>'s initial X position from <code>0.45</code> to <code>0.55</code> (so both <code>mass1</code> and <code>mass2</code> start displaced $+0.10\,\text{m}$ in the same direction) and re-run—<code>spring_coupling</code> stays inert and only the symmetric mode ($\approx 0.87\,\text{Hz}$) appears in the FFT! Then change <code>mass2</code> to <code>0.35</code> (displaced $-0.10\,\text{m}$, opposite <code>mass1</code>) and verify that only the antisymmetric mode ($\approx 1.33\,\text{Hz}$) is excited.</li>
+</ol>
+<hr />
+<p><strong>Related Documentation:</strong>
+- <a href="../../../simulation-and-analysis/">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices</a>
+- <a href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control</a>
+- Previous example: <a href="../phase_portrait_and_plots/">Phase Portrait &amp; Saved Plots</a>
+- Next example: <a href="../sensors_trails_and_states/">Sensors, Trails &amp; Pose States</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../phase_portrait_and_plots/" class="btn btn-neutral float-left" title="Phase Portrait & Saved Plots"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../sensors_trails_and_states/" class="btn btn-neutral float-right" title="Sensors, Trails & Pose States">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../phase_portrait_and_plots/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../sensors_trails_and_states/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

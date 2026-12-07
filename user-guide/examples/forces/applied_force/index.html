@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/forces/applied_force/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Applied Force - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Applied Force";
+        var mkdocs_page_input_path = "user-guide\\examples\\forces\\applied_force.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/forces/applied_force/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Forces & Contact (9)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Applied Force</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-force-element-purpose">1. Physical Overview &amp; Force Element Purpose</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-joints-colliders-force-elements">2. Model Anatomy (Bodies, Joints, Colliders &amp; Force Elements)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-governing-force-law-sign-conventions">3. Governing Force Law &amp; Sign Conventions</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-gui-inspection-simulation-walkthrough">4. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-verified-simulation-results">5. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-experiments-to-try">6. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Forces & Contact (9)</li>
+      <li class="breadcrumb-item active">Applied Force</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/forces/applied_force.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../gravity_force/" class="btn btn-neutral float-left" title="Gravity Force"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../applied_torque/" class="btn btn-neutral float-right" title="Applied Torque">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="applied-force">Applied Force<a class="headerlink" href="#applied-force" title="Permanent link">&para;</a></h1>
+<p>Drive a 1-DOF thruster sled along a spring-centered linear rail using a time-varying sinusoidal <strong><code>applied_force</code></strong> element evaluated from a symbolic expression.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/forces/applied_force.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Forces &amp; Contact (<code>forces</code>)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td><code>force</code>, <code>applied-force</code>, <code>expression</code>, <code>planar</code></td>
+</tr>
+<tr>
+<td><strong>Mode / Analysis</strong></td>
+<td>Planar (2D, $Y$-up) / Dynamic</td>
+</tr>
+<tr>
+<td><strong>Verified Bodies / Constraints / DOF</strong></td>
+<td>2 bodies (6 coords) / 5 constraint eqs (3 ground + 2 prismatic) / <strong>1 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size ($\Delta t$)</strong></td>
+<td>$t \in [0,\; 4.0]\text{ s}$, $\Delta t = 0.01\text{ s}$ (400 steps)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td><code>settings.gravity = [0, 0, 0]</code>; active <code>Force</code> entity <code>gravity</code>: $[0,\; -9.81,\; 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Collision World</strong></td>
+<td>Inactive (0 colliders)</td>
+</tr>
+<tr>
+<td><strong>Force Element Highlighted</strong></td>
+<td><code>Force</code> (<code>type: applied_force</code>, <code>frame: world</code>, <code>expression: "sin(2*pi*0.5*t)"</code>)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Units</strong></td>
+<td>RK4 with Baumgarte stabilization ($\alpha = 10$, $\beta = 10$), MKS (<code>m</code>, <code>s</code>, <code>N</code>, <code>deg</code> display)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-force-element-purpose">1. Physical Overview &amp; Force Element Purpose<a class="headerlink" href="#1-physical-overview-force-element-purpose" title="Permanent link">&para;</a></h2>
+<p>This example demonstrates the <strong><code>Force</code> (<code>type: applied_force</code>)</strong> component driving a classic forced, damped, 1-DOF mechanical oscillator. A $2\text{ kg}$ thruster sled (<code>thruster_sled</code>) slides horizontally along a fixed prismatic guide rail (<code>rail_guide</code>), restrained by a linear <code>SpringDamper</code> (<code>centering_spring</code>) anchored to the left end of the rail. A world-frame sinusoidal external force <code>thruster_force</code> pushes the sled back and forth at $f = 0.5\text{ Hz}$ ($\omega = \pi\text{ rad/s}$).</p>
+<p>Crucially, notice the forcing frequency relative to the sled's natural frequency:</p>
+<p>$$
+\omega_n = \sqrt{\frac{k}{m}} = \sqrt{\frac{20\text{ N/m}}{2\text{ kg}}} = \sqrt{10} \approx 3.1623\text{ rad/s} \quad (f_n \approx 0.5033\text{ Hz})
+$$</p>
+<p>Because the excitation frequency $f = 0.5\text{ Hz}$ ($\omega = 3.1416\text{ rad/s}$) sits right on <strong>resonance</strong> ($\omega / \omega_n \approx 0.9935$) with light viscous damping ($\zeta = \frac{c}{2\sqrt{km}} = \frac{1.5}{2\sqrt{40}} \approx 0.1186$), the sled builds up large-amplitude oscillations—even passing briefly past the spring anchor at $x = -0.9\text{ m}$ to $x_{\min} = -3.055\text{ m}$, showcasing nonlinear geometric line-of-action reversal of a 2D point-to-point <code>SpringDamper</code>!</p>
+<p>For full reference documentation, see <a href="../../../forces-and-contact/">Forces, Springs, Dampers &amp; Penalty Contact</a> and <a href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Force Elements</a>.</p>
+<hr />
+<h2 id="2-model-anatomy-bodies-joints-colliders-force-elements">2. Model Anatomy (Bodies, Joints, Colliders &amp; Force Elements)<a class="headerlink" href="#2-model-anatomy-bodies-joints-colliders-force-elements" title="Permanent link">&para;</a></h2>
+<p>The scene has <strong>6 entities</strong> total: 2 bodies, 1 prismatic joint, 1 native linear <code>SpringDamper</code>, and 2 <code>Force</code> elements (<code>thruster_force</code> and <code>gravity</code>). There are 0 colliders, 0 drivers, and 0 signal blocks.</p>
+<pre><code class="language-mermaid">flowchart LR
+    GR[&quot;Body: ground (Fixed)\nLinear Rail 2 m&quot;] ---|&quot;Joint: rail_guide\nPrismatic along +X\n(2 constraint eqs)&quot;| SL[&quot;Body: thruster_sled\nm = 2 kg, Izz = 0.06 kg·m²&quot;]
+    GR ---|&quot;SpringDamper: centering_spring\nk = 20 N/m, c = 1.5 N·s/m, l0 = 0.9 m&quot;| SL
+    TF[&quot;Force: thruster_force\napplied_force (world)\nF0 = [14, 0, 0] N × sin(2*pi*0.5*t)&quot;] --&gt;|&quot;Action on CG (pi = [0,0,0])&quot;| SL
+    GV[&quot;Force: gravity\n[0, -9.81, 0] m/s²&quot;] --&gt;|&quot;Weight (reacted by rail)&quot;| SL
+</code></pre>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Orientation</th>
+<th>Initial Velocity $\mathbf{v}$ / $\boldsymbol{\omega}$</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>1</td>
+<td>$[1,\; 1,\; 1]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega} = [0, 0, 0]$</td>
+<td><code>true</code></td>
+<td><code>meshes/linear_rail_2m.glb</code></td>
+</tr>
+<tr>
+<td><code>thruster_sled</code></td>
+<td>No</td>
+<td>2</td>
+<td>$[1,\; 1,\; 0.06]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega} = [0, 0, 0]$</td>
+<td><code>true</code></td>
+<td><code>meshes/thruster_sled.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>DOF Accounting:</strong> 2 planar bodies give $2 \times 3 = 6$ coordinates. Ground fixed constraints remove 3 DOF and the planar prismatic joint <code>rail_guide</code> removes 2 DOF (restricting $y$ translation and $\phi$ rotation), leaving $6 - 5 = \mathbf{1\text{ DOF}}$ (translation along $X$).</p>
+</blockquote>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rail_guide</code></td>
+<td><code>prismatic</code></td>
+<td><code>ground</code></td>
+<td><code>thruster_sled</code></td>
+<td>$[-1,\; 0,\; 0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[1,\; 0,\; 0]$</td>
+<td>$0$</td>
+</tr>
+</tbody>
+</table>
+<h3 id="linear-spring-dampers">Linear Spring-Dampers<a class="headerlink" href="#linear-spring-dampers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$k$ (N/m)</th>
+<th>$c$ (N·s/m)</th>
+<th>$l_0$ (m)</th>
+<th>$F_{\text{act}}$ (N)</th>
+<th>Enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>centering_spring</code></td>
+<td><code>ground</code></td>
+<td><code>thruster_sled</code></td>
+<td>$[-0.9,\; 0,\; 0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$20$</td>
+<td>$1.5$</td>
+<td>$0.9$</td>
+<td>$0$</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p>At $t = 0$, the distance between <code>ground</code>'s anchor $[-0.9, 0, 0]$ and <code>thruster_sled</code>'s origin $[0, 0, 0]$ is $l(0) = 0.9\text{ m} = l_0$, so the spring starts completely unloaded ($F_s(0) = 0\text{ N}$).</p>
+<h3 id="force-elements">Force Elements<a class="headerlink" href="#force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Enabled</th>
+<th>Target Body</th>
+<th>Application Point $\mathbf{p}_i$</th>
+<th>Frame</th>
+<th>Base Vector</th>
+<th>Scalar Expression $f(t)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thruster_force</code></td>
+<td><code>applied_force</code></td>
+<td><code>true</code></td>
+<td><code>thruster_sled</code></td>
+<td>$[0,\; 0,\; 0]$</td>
+<td><code>world</code></td>
+<td>$\mathbf{F}_0 = [14,\; 0,\; 0]\text{ N}$</td>
+<td><code>sin(2*pi*0.5*t)</code></td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td><code>gravity</code></td>
+<td><code>true</code></td>
+<td>Global</td>
+<td>—</td>
+<td>World</td>
+<td>$\mathbf{g} = [0,\; -9.81,\; 0]\text{ m/s}^2$</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-governing-force-law-sign-conventions">3. Governing Force Law &amp; Sign Conventions<a class="headerlink" href="#3-governing-force-law-sign-conventions" title="Permanent link">&para;</a></h2>
+<h3 id="applied-force-forceruncpp">Applied Force (<code>forcerun.cpp</code>)<a class="headerlink" href="#applied-force-forceruncpp" title="Permanent link">&para;</a></h3>
+<p>At each step boundary $t$, <code>ForceSystem::EvaluateForceElement</code> evaluates the compiled symbolic scalar expression $f(t)$ and scales the base force vector $\mathbf{F}_0$:</p>
+<p>$$
+\mathbf{F}_w(t) = f(t) \cdot
+\begin{cases}
+\mathbf{F}_0 &amp; \text{if }\texttt{frame = world} \\
+\mathbf{R}(\mathbf{q}_i)\,\mathbf{F}_0 &amp; \text{if }\texttt{frame = local}
+\end{cases}
+$$</p>
+<p>For <code>thruster_force</code> (<code>frame = world</code>, $\mathbf{F}_0 = [14, 0, 0]^T\text{ N}$, $f(t) = \sin(\pi t)$):</p>
+<p>$$
+\mathbf{F}_w(t) = \begin{bmatrix} 14\sin(\pi t) \\ 0 \end{bmatrix}\text{ N}
+$$</p>
+<p>The moment induced on <code>body_i</code> about its CG is $\mathbf{T}_i = (\mathbf{R}(\mathbf{q}_i)\,\mathbf{p}_i) \times \mathbf{F}_w$. Because $\mathbf{p}_i = [0, 0, 0]^T$, <code>thruster_force</code> produces zero torque on the sled. If an optional reaction body <code>body_j</code> were specified, <code>ForceSystem</code> would automatically apply the equal-and-opposite wrench $(-\mathbf{F}_w,\; -(\mathbf{R}(\mathbf{q}_j)\mathbf{p}_j) \times \mathbf{F}_w)$ to <code>body_j</code>.</p>
+<h3 id="coupled-linear-spring-damper-msim-core-springdamper2dh">Coupled Linear Spring-Damper (<code>msim-core</code> <code>springdamper2d.h</code>)<a class="headerlink" href="#coupled-linear-spring-damper-msim-core-springdamper2dh" title="Permanent link">&para;</a></h3>
+<p>The native <code>centering_spring</code> element is evaluated at all four RK4 sub-stages along $\mathbf{d} = \mathbf{r}_{P_j} - \mathbf{r}_{P_i} = [x + 0.9,\; y]^T$ with $l = \|\mathbf{d}\|$, $\hat{\mathbf{u}} = \mathbf{d}/l$, and $\dot{l} = \hat{\mathbf{u}}\cdot \dot{\mathbf{d}}$:</p>
+<p>$$
+F_s = k\,(l_0 - l) - c\,\dot{l} + F_{\text{act}} = 20\,(0.9 - l) - 1.5\,\dot{l}, \qquad \mathbf{F}_{\text{spring}} = F_s\,\hat{\mathbf{u}}
+$$</p>
+<p>Using <code>msim-core</code>'s <strong>compression-positive</strong> convention, $\mathbf{F}_{\text{spring}}$ pushes <code>thruster_sled</code> away from the anchor when $l &lt; 0.9\text{ m}$ ($F_s &gt; 0$) and pulls it toward the anchor when $l &gt; 0.9\text{ m}$ ($F_s &lt; 0$). Combining both horizontal forces yields the 1-DOF equation of motion along $x$ (while $x &gt; -0.9\text{ m}$ so $\hat{\mathbf{u}} = [+1, 0]^T$):</p>
+<p>$$
+m\ddot{x} + c\dot{x} + k x = 14\sin(\pi t) \quad \Longleftrightarrow \quad 2\ddot{x} + 1.5\dot{x} + 20 x = 14\sin(\pi t)
+$$</p>
+<p>When resonant oscillation drives the sled past the left spring anchor ($x &lt; -0.9\text{ m}$), the unit vector $\hat{\mathbf{u}}$ flips to $[-1, 0]^T$ because a point-to-point spring pulls radially toward $[-0.9, 0]$ from <em>either</em> side. That geometric flip produces the asymmetric excursion $x \in [-3.055,\; 0.9685]\text{ m}$ seen in the verified results below!</p>
+<hr />
+<h2 id="4-gui-inspection-simulation-walkthrough">4. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#4-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open &amp; Validate:</strong> Load <code>assets/examples/forces/applied_force.msim</code> via <strong>File &gt; Open</strong>. Confirm the Status Bar reads <strong>1 DOF</strong> with zero warnings.</li>
+<li><strong>Inspect the Expression Force:</strong> Select <code>thruster_force</code> in the <strong>Model</strong> tree. In the <strong>Properties</strong> panel, verify <code>type = applied_force</code>, <code>body_i = thruster_sled</code>, <code>frame = world</code>, <code>force = [14, 0, 0]</code>, and <code>expression = sin(2*pi*0.5*t)</code>.</li>
+<li><strong>Run the Simulation:</strong> Press <strong>F5</strong> (Play) to integrate 400 steps over $4.0\text{ s}$ (two full excitation cycles at $0.5\text{ Hz}$). Watch the sled accelerate on the first positive half-cycle and then swing strongly past the anchor on the negative half-cycle due to near-resonant pumping.</li>
+<li><strong>Plot Displacement, Velocity, and Spring Force:</strong></li>
+<li>Open <strong>Plot 1</strong> and plot <code>thruster_sled.position.x</code> and <code>thruster_sled.velocity.x</code>.</li>
+<li>Add <code>centering_spring.spring_damper.length</code> and <code>centering_spring.spring_damper.force</code> to observe the sharp sign/slope transition whenever $x$ crosses the anchor at $x = -0.9\text{ m}$ ($l \to 0.0155\text{ m}$).</li>
+<li>Plot the recorded force element channel <code>thruster_force.force.fx</code> to confirm the exact $\pm 14\text{ N}$ sine wave at $0.5\text{ Hz}$.</li>
+<li><strong>Inspect Energy Breakdown:</strong> Open <strong>Console</strong> or check <code>system.energy.*</code> channels in <strong>Plot 1</strong> (<code>system.energy.kinetic</code>, <code>system.energy.elastic</code>, <code>system.energy.dissipated</code>) to track how external thrust energy pumps mechanical energy and dissipates $57.54\text{ J}$ through <code>centering_spring</code>'s viscous damper.</li>
+</ol>
+<hr />
+<h2 id="5-verified-simulation-results">5. Verified Simulation Results<a class="headerlink" href="#5-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code>:</p>
+<ul>
+<li><strong>Validation:</strong> <code>valid = true</code>, <code>0</code> errors, <code>0</code> warnings; <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 0</code>.</li>
+<li><strong>Execution:</strong> <code>state = finished</code>, <code>400 / 400</code> steps, <code>final_time = 4.0 s</code>, <code>401</code> samples, <code>0</code> invalid samples, <code>74</code> recorded signals, <code>collision_world = false</code>.</li>
+<li><strong>Final-Step Constraint Residuals:</strong> Position max residual = <code>0</code>, velocity max residual = <code>0</code>.</li>
+</ul>
+<h3 id="system-energy-audit-analysisenergy">System Energy Audit (<code>analysis.energy</code>)<a class="headerlink" href="#system-energy-audit-analysisenergy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Energy Quantity</th>
+<th style="text-align: right;">Start ($t = 0\text{ s}$)</th>
+<th style="text-align: right;">End ($t = 4.0\text{ s}$)</th>
+<th>Physical Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kinetic Energy (KE)</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$10.1793\text{ J}$</td>
+<td>Matches $\frac{1}{2}(2)(-3.1905)^2 = 10.179\text{ J}$ at $t = 4\text{ s}$.</td>
+</tr>
+<tr>
+<td>Potential Energy (PE)</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$0.011\text{ J}$</td>
+<td>Tiny $\sim 0.6\text{ mm}$ Baumgarte-stabilized vertical compliance under gravity on the prismatic rail.</td>
+</tr>
+<tr>
+<td>Elastic Energy</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$4.9382\text{ J}$</td>
+<td>Matches $\frac{1}{2}(20)(0.1973 - 0.9)^2 = 4.938\text{ J}$ stored in <code>centering_spring</code>.</td>
+</tr>
+<tr>
+<td>Total Mechanical Energy</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$15.1284\text{ J}$</td>
+<td>Active energy in the oscillator at $t = 4\text{ s}$.</td>
+</tr>
+<tr>
+<td>Dissipated Energy (<code>SpringDamper</code>)</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$57.5449\text{ J}$</td>
+<td>Integrated viscous work $\int_0^4 c\dot{l}^2\,dt$ in <code>centering_spring</code>.</td>
+</tr>
+<tr>
+<td>External Work / Balance Drift</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$-1.185\times 10^{-18}\text{ J}$ / $72.6733\text{ J}$</td>
+<td><code>analysis.energy</code> tallies driver work in <code>External Work</code>, not <code>ForceComponent</code> work; notice $\text{Mechanical} + \text{Dissipated} = 15.1284 + 57.5449 = 72.6733\text{ J}$, matching <code>balance_drift</code> identically—proving that <code>thruster_force</code> injected $72.6733\text{ J}$ of net mechanical work!</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verified-key-signal-ranges-analysissignal">Verified Key Signal Ranges (<code>analysis.signal</code>)<a class="headerlink" href="#verified-key-signal-ranges-analysissignal" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th style="text-align: right;">Start</th>
+<th style="text-align: right;">End</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">Max</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thruster_sled.position.x</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$-0.7027$</td>
+<td style="text-align: right;">$-3.055$</td>
+<td style="text-align: right;">$0.9685$</td>
+<td style="text-align: right;">$-0.4506$</td>
+<td style="text-align: right;">$1.3563$</td>
+</tr>
+<tr>
+<td><code>thruster_sled.position.y</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.0006$</td>
+<td style="text-align: right;">$-0.0008$</td>
+<td style="text-align: right;">$0.0024$</td>
+<td style="text-align: right;">$0.0004$</td>
+<td style="text-align: right;">$0.0011$</td>
+</tr>
+<tr>
+<td><code>thruster_sled.position.phi</code></td>
+<td><code>angle</code> (rad)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>thruster_sled.velocity.x</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$-3.1905$</td>
+<td style="text-align: right;">$-4.8465$</td>
+<td style="text-align: right;">$5.0532$</td>
+<td style="text-align: right;">$-0.1792$</td>
+<td style="text-align: right;">$3.0951$</td>
+</tr>
+<tr>
+<td><code>thruster_sled.velocity.y</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.0025$</td>
+<td style="text-align: right;">$-0.004$</td>
+<td style="text-align: right;">$0.0039$</td>
+<td style="text-align: right;">$0.0001$</td>
+<td style="text-align: right;">$0.0025$</td>
+</tr>
+<tr>
+<td><code>thruster_sled.velocity.phi</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>centering_spring.spring_damper.length</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$0.9$</td>
+<td style="text-align: right;">$0.1973$</td>
+<td style="text-align: right;">$0.0155$</td>
+<td style="text-align: right;">$2.155$</td>
+<td style="text-align: right;">$1.232$</td>
+<td style="text-align: right;">$1.3559$</td>
+</tr>
+<tr>
+<td><code>centering_spring.spring_damper.force</code></td>
+<td><code>force</code> (N)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$18.8401$</td>
+<td style="text-align: right;">$-26.0868$</td>
+<td style="text-align: right;">$24.0271$</td>
+<td style="text-align: right;">$-6.3772$</td>
+<td style="text-align: right;">$14.0537$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-experiments-to-try">6. Experiments to Try<a class="headerlink" href="#6-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Detune Away from Resonance:</strong> Edit <code>thruster_force.expression</code> from <code>sin(2*pi*0.5*t)</code> to <code>sin(2*pi*1.5*t)</code> (3× above $f_n \approx 0.503\text{ Hz}$). Re-run and observe the dramatic drop in oscillation amplitude—the sled now stays strictly inside $x &gt; -0.9\text{ m}$ and behaves as a textbook linear harmonic oscillator.</li>
+<li><strong>Step / Smooth Ramp Response:</strong> Replace <code>thruster_force.expression</code> with a unit step <code>step(t - 0.2)</code> (note that <code>step(x)</code> takes a single argument and switches from <code>0</code> to <code>1</code> at $x = 0$) or a smooth ramp <code>0.5 * (1 + tanh((t - 0.35) / 0.05))</code>. Verify that the sled settles to the static equilibrium displacement $x_{\text{eq}} = F_0 / k = 14 / 20 = +0.70\text{ m}$ ($l = 1.60\text{ m}$).</li>
+<li><strong>Critical Damping Test:</strong> Increase <code>centering_spring.damping</code> from <code>1.5</code> to the critical damping value $c_{\text{cr}} = 2\sqrt{k m} = 2\sqrt{40} \approx 12.65\text{ N}\cdot\text{s/m}$ (note: $c\,h/m = 12.65 \times 0.01 / 2 = 0.063 \le 0.1$, well within stability limits). Compare peak sled amplitude and phase lag against the underdamped baseline.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../gravity_force/" class="btn btn-neutral float-left" title="Gravity Force"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../applied_torque/" class="btn btn-neutral float-right" title="Applied Torque">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../gravity_force/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../applied_torque/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

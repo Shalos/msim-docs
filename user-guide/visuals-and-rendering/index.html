@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/visuals-and-rendering/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Visuals, Assets & Rendering - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Visuals, Assets \u0026 Rendering";
+        var mkdocs_page_input_path = "user-guide\\visuals-and-rendering.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/visuals-and-rendering/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Visuals, Assets & Rendering</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-3d-meshes-pbr-materials-the-assets-panel">1. 3D Meshes, PBR Materials &amp; the Assets Panel</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#importing-gltf-20-meshes-procedural-primitives">Importing glTF 2.0 Meshes &amp; Procedural Primitives</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#metallic-roughness-pbr-materials-material">Metallic-Roughness PBR Materials (Material)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#managing-project-files-with-the-assets-panel">Managing Project Files with the Assets Panel</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-hdri-sky-lighting-shadows-cameras">2. HDRI Sky, Lighting, Shadows &amp; Cameras</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#environment-image-based-lighting-environment">Environment &amp; Image-Based Lighting (Environment)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#scene-lights-light-cameras-camera">Scene Lights (Light) &amp; Cameras (Camera)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-mechanism-visualization-modes-visual-overrides">3. Mechanism Visualization Modes &amp; Visual Overrides</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#customizing-simplified-shapes-with-the-visual-component">Customizing Simplified Shapes with the Visual Component</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-graphics-quality-presets-headless-screenshots">4. Graphics Quality Presets &amp; Headless Screenshots</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#selecting-a-vulkan-device-capturing-headless-screenshots">Selecting a Vulkan Device &amp; Capturing Headless Screenshots</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Visuals, Assets & Rendering</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/visuals-and-rendering.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../simulation-and-analysis/" class="btn btn-neutral float-left" title="Simulation, Playback & Analysis"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../scripting-and-automation/" class="btn btn-neutral float-right" title="Scripting, AI Agents & Standalone Export">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="visuals-3d-assets-environments-graphics-quality">Visuals, 3D Assets, Environments &amp; Graphics Quality<a class="headerlink" href="#visuals-3d-assets-environments-graphics-quality" title="Permanent link">&para;</a></h1>
+<p><code>msim-gui</code> includes a physically based <strong>Vulkan 1.3</strong> renderer that scales seamlessly from fast stick-and-glyph wireframe diagnostics up to lit CAD assemblies with metallic-roughness PBR materials, HDRI sky lighting, soft cascaded shadows, screen-space ambient occlusion (SSAO), and MSAA—all while keeping rendering completely decoupled from physics determinism.</p>
+<hr />
+<h2 id="1-3d-meshes-pbr-materials-the-assets-panel">1. 3D Meshes, PBR Materials &amp; the Assets Panel<a class="headerlink" href="#1-3d-meshes-pbr-materials-the-assets-panel" title="Permanent link">&para;</a></h2>
+<h3 id="importing-gltf-20-meshes-procedural-primitives">Importing glTF 2.0 Meshes &amp; Procedural Primitives<a class="headerlink" href="#importing-gltf-20-meshes-procedural-primitives" title="Permanent link">&para;</a></h3>
+<p>Attach a <strong><code>Mesh</code></strong> component to a <code>Body</code> (or to a child entity beneath a <code>Body</code> to offset CAD geometry cleanly from the center of mass) and set <code>Mesh.asset</code>:</p>
+<ul>
+<li><strong>glTF 2.0 Assets (<code>.gltf</code> / <code>.glb</code>):</strong> Place <code>.gltf</code> or <code>.glb</code> files inside your model's project directory and reference them by relative path (or open one directly via <code>msim-editor --open assembly.glb</code> to import it into a new document). Use <code>submesh</code> (<code>-1</code> = all submeshes, or <code>0..N-1</code> for a single part) and <code>visible</code> to toggle visibility.</li>
+<li><strong>Procedural Mesh Primitives:</strong> Build clean geometry without external CAD files by setting <code>Mesh.asset</code> to any of the 8 built-in primitives:</li>
+<li><code>primitive:sphere</code></li>
+<li><code>primitive:box</code></li>
+<li><code>primitive:cylinder</code></li>
+<li><code>primitive:capsule</code></li>
+<li><code>primitive:plane</code></li>
+<li><code>primitive:arrow</code></li>
+<li><code>primitive:axis_triad</code></li>
+<li><code>primitive:spring_coil</code></li>
+</ul>
+<h3 id="metallic-roughness-pbr-materials-material">Metallic-Roughness PBR Materials (<code>Material</code>)<a class="headerlink" href="#metallic-roughness-pbr-materials-material" title="Permanent link">&para;</a></h3>
+<p>Add a <strong><code>Material</code></strong> component to control surface appearance using the standard glTF 2.0 PBR model:</p>
+<ul>
+<li><strong>Colour &amp; Surface:</strong> <code>base_color</code> (<code>[r, g, b, a]</code> linear), <code>metallic</code> (<code>0</code> dielectric to <code>1</code> metal), <code>roughness</code> (<code>0</code> mirror to <code>1</code> matte; clamped at <code>0.045</code> minimum), and <code>double_sided</code>.</li>
+<li><strong>Emission:</strong> <code>emissive</code> (<code>[r, g, b]</code> linear) and <code>emissive_strength</code> for self-lit indicators or glowing surfaces.</li>
+<li><strong>Transparency:</strong> <code>alpha_mode</code> (<code>opaque</code>, <code>mask</code> with <code>alpha_cutoff</code>, or <code>blend</code>).</li>
+<li><strong>5 Texture Maps:</strong> <code>base_color_texture</code> (sRGB), <code>metallic_roughness_texture</code> (G = roughness, B = metallic, linear), <code>normal_texture</code> + <code>normal_scale</code>, <code>occlusion_texture</code> (R channel) + <code>occlusion_strength</code>, and <code>emissive_texture</code> (sRGB). Texture paths can point to <code>.png</code>/<code>.jpg</code> files relative to the model or embedded glTF textures (<code>&lt;model.glb&gt;#texture&lt;N&gt;</code>).</li>
+</ul>
+<h3 id="managing-project-files-with-the-assets-panel">Managing Project Files with the <code>Assets</code> Panel<a class="headerlink" href="#managing-project-files-with-the-assets-panel" title="Permanent link">&para;</a></h3>
+<p>The <strong>Assets</strong> panel in the bottom dock scans your model's directory and groups files by kind (<strong>glTF</strong>, <strong>Images</strong>, <strong>HDRI</strong>, <strong>Lua scripts</strong>):</p>
+<ul>
+<li><strong>Import &amp; Hot-Reload:</strong> Import new files into the project folder or reload edited meshes, textures, and HDRIs without restarting the editor.</li>
+<li><strong>Drag-and-Drop:</strong> Drag a <code>.gltf</code>/<code>.glb</code> directly onto the Viewport or a Model tree row, or drag an image, <code>.hdr</code>, or <code>.lua</code> file straight onto the corresponding asset field in <strong>Properties</strong>.</li>
+</ul>
+<hr />
+<h2 id="2-hdri-sky-lighting-shadows-cameras">2. HDRI Sky, Lighting, Shadows &amp; Cameras<a class="headerlink" href="#2-hdri-sky-lighting-shadows-cameras" title="Permanent link">&para;</a></h2>
+<h3 id="environment-image-based-lighting-environment">Environment &amp; Image-Based Lighting (<code>Environment</code>)<a class="headerlink" href="#environment-image-based-lighting-environment" title="Permanent link">&para;</a></h3>
+<p>Add an <strong><code>Environment</code></strong> entity (under the <strong>Scene</strong> folder) to illuminate your scene with realistic sky reflections and post-processing:</p>
+<ul>
+<li><strong>HDRI Panorama (<code>hdri</code>):</strong> Point to any equirectangular Radiance <code>.hdr</code> file (for example, the bundled <code>assets/hdri/kloofendal_48d_partly_cloudy_puresky_1k.hdr</code>). Leave empty for a clean uniform neutral-grey studio lighting environment.</li>
+<li><strong>Lighting &amp; Sky Controls:</strong> Adjust <code>intensity</code>, <code>rotation</code> (radians about $+Y$), <code>sky_visible</code> (toggle skybox background), <code>exposure</code> (in photographic stops, $2\times$ brightness per stop), and <code>tonemapper</code> (<strong><code>aces</code></strong> Hill's fit or <strong><code>agx</code></strong>).</li>
+<li><strong>Screen-Space Ambient Occlusion (SSAO):</strong> Tune <code>ssao_enabled</code>, <code>ssao_radius</code>, and <code>ssao_intensity</code> to accentuate contact creases and joints under ambient light.</li>
+<li><strong>Directional Shadow Reach:</strong> Set <code>shadow_distance</code> (<code>0</code> = automatic fit to all shadow casters; specify a manual distance when a very large floor plane stretches directional shadow cascades thin).</li>
+</ul>
+<h3 id="scene-lights-light-cameras-camera">Scene Lights (<code>Light</code>) &amp; Cameras (<code>Camera</code>)<a class="headerlink" href="#scene-lights-light-cameras-camera" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>Light</code>:</strong> Supports <code>directional</code>, <code>point</code>, and <code>spot</code> lights with linear <code>color</code>, photometric <code>intensity</code> (lux for directional, candela for point/spot), <code>range</code>, and spot <code>inner_cone_angle</code>/<code>outer_cone_angle</code>. Directional and spot lights shine along the entity's local <strong><code>-Z</code> axis</strong>.</li>
+<li><em>Shadow Casters:</em> The first shadow-casting <code>directional</code> light (with soft-shadow <code>source_angle</code>) and up to the first <strong>4</strong> shadow-casting <code>spot</code> lights (with <code>source_radius</code>) receive shadow maps. Point lights do not cast shadows.</li>
+<li><strong><code>Camera</code>:</strong> Looks along local <strong><code>-Z</code></strong> with <strong><code>+Y</code></strong> up. Configure <code>projection</code> (<code>perspective</code> with <code>field_of_view</code> or <code>orthographic</code> with <code>orthographic_size</code>), <code>near_plane</code>, <code>far_plane</code>, and <code>primary</code> (the default camera used by standalone exported runtimes when switching to the scene camera with <code>C</code>).</li>
+</ul>
+<hr />
+<h2 id="3-mechanism-visualization-modes-visual-overrides">3. Mechanism Visualization Modes &amp; <code>Visual</code> Overrides<a class="headerlink" href="#3-mechanism-visualization-modes-visual-overrides" title="Permanent link">&para;</a></h2>
+<p>You do not need to model CAD parts before testing a mechanism—<code>msim-gui</code> automatically generates shaded 3D mechanism geometry from your bodies, attachment points, joints, springs, and sensors, sized proportionally to your model's spatial extent.</p>
+<p>Switch between the <strong>4 mechanism display modes</strong> from <strong>View</strong> or the Viewport's floating toolbar:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What Is Drawn</th>
+<th>Best Used For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Meshes</code></strong> <em>(default)</em></td>
+<td>Full glTF/primitive <code>Mesh</code> components on bodies that have them, plus lit simplified shapes for meshless bodies and mechanism elements (optional translucent shape overlay via <code>mesh_shapes_opacity</code>).</td>
+<td>Final presentations and CAD-backed models.</td>
+</tr>
+<tr>
+<td><strong><code>Shapes</code></strong></td>
+<td>Suppresses body meshes and renders every body (bars, plates, mass blocks), ground anchor, joint glyph, spring coil/damper tube, and sensor as lit, shadow-casting simplified shapes.</td>
+<td>Rapid prototyping and visually checking linkage geometry without CAD clutter.</td>
+</tr>
+<tr>
+<td><strong><code>Wires</code></strong></td>
+<td>Minimalist stick-and-glyph wireframe view showing body links from origin to attachment points, joint axes, spring coils, and rings.</td>
+<td>Inspecting internal joints obscured by solid geometry or maximizing visual clarity.</td>
+</tr>
+<tr>
+<td><strong><code>Shapes and wires</code> (<code>Both</code>)</strong></td>
+<td>Draws lit simplified shapes overlaid with wireframe links and glyphs.</td>
+<td>Debugging joint axes and assembly alignment alongside solid silhouettes.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Double pendulum rendered in Shapes mode with custom Visual overrides: thickened upper bar, custom red box lower link, spring coil, and ground anchor" src="../../assets/images/gui/shapes.png" /></p>
+<p><img alt="The same double pendulum rendered in Wires (stick-and-glyph wireframe) mode" src="../../assets/images/gui/wires.png" /></p>
+<h3 id="customizing-simplified-shapes-with-the-visual-component">Customizing Simplified Shapes with the <code>Visual</code> Component<a class="headerlink" href="#customizing-simplified-shapes-with-the-visual-component" title="Permanent link">&para;</a></h3>
+<p>Add a <strong><code>Visual</code></strong> component to any body, joint, spring-damper, sensor, or attachment point (or use the <strong>Simplified</strong> shape tab in Properties) to customize its procedural shape without affecting simulation physics:</p>
+<ul>
+<li><strong><code>mode</code>:</strong> <code>auto</code> (generated geometry), <code>custom</code> (explicit <code>box</code>, <code>cylinder</code>, <code>sphere</code>, or <code>capsule</code> with <code>size</code> and body-frame <code>offset</code>), or <code>hidden</code> (hides this element only).</li>
+<li><strong><code>thickness</code>:</strong> Scales bar/plate/joint/coil thickness in <code>auto</code> mode while preserving exact geometric lengths.</li>
+<li><strong><code>use_color</code> &amp; <code>color</code>:</strong> Override the default category color with a custom linear RGB color.</li>
+<li><strong><code>opacity</code>:</strong> Controls per-entity simplified-shape translucency (<code>0</code> invisible to <code>1</code> opaque). Separately, when viewing a model in <code>Meshes</code> mode, Properties also provides a contextual <strong><code>Ghost 30%</code></strong> quick action that sets the viewport overlay <code>mesh_shapes_opacity</code> to <code>0.3</code> (<code>view.set_overlays {"mesh_shapes_opacity": 0.3}</code>) so simplified element shapes (joints, sensors, attachment points) appear faintly alongside CAD meshes.</li>
+</ul>
+<hr />
+<h2 id="4-graphics-quality-presets-headless-screenshots">4. Graphics Quality Presets &amp; Headless Screenshots<a class="headerlink" href="#4-graphics-quality-presets-headless-screenshots" title="Permanent link">&para;</a></h2>
+<p>Open <strong>Edit &gt; Preferences &gt; Graphics</strong> to tune rendering quality. Graphics quality is an <strong>editor preference</strong> (stored in <code>preferences.json</code>, never inside <code>.msim</code> model files); when exporting a standalone executable, you separately choose the default quality preset bundled in the pack.</p>
+<p><img alt="Floating Graphics quality settings panel showing the default 'high' preset and per-setting overrides" src="../../assets/images/gui/graphics.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th><code>low</code></th>
+<th><code>medium</code></th>
+<th><code>high</code> <em>(default)</em></th>
+<th><code>ultra</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shadows</strong></td>
+<td>Off</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+</tr>
+<tr>
+<td><strong>Shadow Map / Cascades</strong></td>
+<td>1024 / 1</td>
+<td>1024 / 2</td>
+<td>1024 / 3</td>
+<td>2048 / 4</td>
+</tr>
+<tr>
+<td><strong>Shadow Filter (blocker / taps)</strong></td>
+<td>Hard (1 / 1)</td>
+<td>Soft (8 / 8)</td>
+<td>Soft (12 / 16)</td>
+<td>Soft Wide (16 / 32)</td>
+</tr>
+<tr>
+<td><strong>Ambient Occlusion (slices × steps)</strong></td>
+<td>Off</td>
+<td>Low (1×4)</td>
+<td>Medium (2×4)</td>
+<td>High (3×6)</td>
+</tr>
+<tr>
+<td><strong>Anti-Aliasing</strong></td>
+<td>FXAA</td>
+<td>FXAA</td>
+<td>FXAA</td>
+<td>MSAA 4× <em>(also None, MSAA 2×/8×)</em></td>
+</tr>
+<tr>
+<td><strong>Resolution Scale</strong></td>
+<td><code>0.75</code></td>
+<td><code>1.0</code></td>
+<td><code>1.0</code></td>
+<td><code>1.0</code> <em>(adjustable <code>0.25..2.0</code>)</em></td>
+</tr>
+<tr>
+<td><strong>Frame Cap (FPS)</strong></td>
+<td><code>30</code></td>
+<td><code>60</code></td>
+<td><code>0</code> (uncapped)</td>
+<td><code>0</code> (uncapped)</td>
+</tr>
+<tr>
+<td><strong>VSync</strong></td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p>Any individual setting can be overridden below the preset buttons (switching the preset label to custom). Scripts and agents can query or adjust quality via <code>view.get_quality</code> and <code>view.set_quality</code>.</p>
+<h3 id="selecting-a-vulkan-device-capturing-headless-screenshots">Selecting a Vulkan Device &amp; Capturing Headless Screenshots<a class="headerlink" href="#selecting-a-vulkan-device-capturing-headless-screenshots" title="Permanent link">&para;</a></h3>
+<p>By default, <code>msim-editor</code> automatically prioritizes <strong>discrete GPU → integrated GPU → virtual GPU → CPU rasterizer</strong>. To force a specific device (for example, Mesa's deterministic CPU rasterizer <strong>lavapipe</strong> in CI), set the <code>MSE_VK_DEVICE</code> environment variable to a device index or substring of its name:</p>
+<pre><code class="language-bash">MSE_VK_DEVICE=llvmpipe msim-editor --headless \
+  --open assets/examples/models/crankslider.msim \
+  --width 1600 --height 900 --frames 3 --screenshot crank.png
+</code></pre>
+<p>In an active socket or MCP session, you can also capture PNGs of the full window, viewport, or individual plot panels with <code>msimctl screenshot viewport out.png</code> or the <code>agent.screenshot</code> command.</p>
+<hr />
+<p><strong>Next:</strong> Unlock Lua 5.4 scripting, headless CLI/MCP automation, and standalone executable export in <a href="../scripting-and-automation/">Scripting, AI Agents &amp; Standalone Export</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../simulation-and-analysis/" class="btn btn-neutral float-left" title="Simulation, Playback & Analysis"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../scripting-and-automation/" class="btn btn-neutral float-right" title="Scripting, AI Agents & Standalone Export">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../simulation-and-analysis/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../scripting-and-automation/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

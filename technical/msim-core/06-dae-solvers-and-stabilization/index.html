@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/06-dae-solvers-and-stabilization/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lecture 6: DAE Solvers, Stabilization & Schur Reduction - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lecture 6: DAE Solvers, Stabilization \u0026 Schur Reduction";
+        var mkdocs_page_input_path = "technical\\msim-core\\06-dae-solvers-and-stabilization.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/06-dae-solvers-and-stabilization/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-learning-objectives-context">1. Learning Objectives &amp; Context</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-the-index-3-dae-problem-constraint-drift">2. The Index-3 DAE Problem &amp; Constraint Drift</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-why-constrained-multibody-dynamics-is-an-index-3-dae">2.1 Why Constrained Multibody Dynamics Is an Index-3 DAE</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-why-pure-index-1-integration-exhibits-quadratic-constraint-drift">2.2 Why Pure Index-1 Integration Exhibits Quadratic Constraint Drift</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-baumgarte-constraint-stabilization">3. Baumgarte Constraint Stabilization</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-derivation-of-the-stabilized-error-ode">3.1 Derivation of the Stabilized Error ODE</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-characteristic-roots-critical-damping-tuning-trade-offs">3.2 Characteristic Roots, Critical Damping &amp; Tuning Trade-Offs</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#33-exact-msim-core-defaults-implementation">3.3 Exact msim-core Defaults &amp; Implementation</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-schur-complement-kkt-linear-solver-srcschursolvehcpp">4. Schur Complement KKT Linear Solver (src/schursolve.h/.cpp)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#41-algebraic-derivation-spd-theorem">4.1 Algebraic Derivation &amp; SPD Theorem</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#42-column-major-assembly-sparsity-pattern-size-based-dispatch">4.2 Column-Major Assembly, Sparsity Pattern &amp; Size-Based Dispatch</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#43-conditioning-one-step-augmented-iterative-refinement">4.3 Conditioning &amp; One-Step Augmented Iterative Refinement</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#44-elimination-of-resting-fixed-bodies-c12-optimization">4.4 Elimination of Resting Fixed Bodies (C12 Optimization)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#45-augmented-lu-fallback-solveaugmented">4.5 Augmented LU Fallback (solveAugmented)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-explicit-rk4-time-integration-substepping-numerical-stability">5. Explicit RK4 Time Integration, Substepping &amp; Numerical Stability</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#51-first-order-state-space-conversion">5.1 First-Order State-Space Conversion</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#52-classical-rk4-mlrk4step-fixed-substepping">5.2 Classical RK4 (ml::RK4::Step) &amp; Fixed Substepping</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#53-quaternion-norm-drift-analysis-no-post-step-renormalization">5.3 Quaternion Norm Drift Analysis (No Post-Step Renormalization)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#54-rk4-stability-stiffness-comparison-with-thesis-ode45">5.4 RK4 Stability, Stiffness &amp; Comparison with Thesis ode45</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-theory-to-code-cross-reference">6. Theory-to-Code Cross-Reference</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#7-review-exercises">7. Review Exercises</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/06-dae-solvers-and-stabilization.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../05-dynamics-and-forces/" class="btn btn-neutral float-left" title="Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../07-software-architecture-and-api/" class="btn btn-neutral float-right" title="Lecture 7: Software Architecture, C++ & Python API">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lecture-6-dae-index-reduction-baumgarte-stabilization-schur-complement-rk4-integration">Lecture 6: DAE Index Reduction, Baumgarte Stabilization, Schur Complement &amp; RK4 Integration<a class="headerlink" href="#lecture-6-dae-index-reduction-baumgarte-stabilization-schur-complement-rk4-integration" title="Permanent link">&para;</a></h1>
+<p><em>Part of the <a href="../"><code>msim-core</code> Theory &amp; Engine Course</a> · Previous: <a href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Force Elements</a> · Next: <a href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ &amp; Python API</a></em></p>
+<hr />
+<h2 id="1-learning-objectives-context">1. Learning Objectives &amp; Context<a class="headerlink" href="#1-learning-objectives-context" title="Permanent link">&para;</a></h2>
+<p>In <a href="../05-dynamics-and-forces/">Lecture 5</a>, we derived the constrained equations of motion $\mathbf{M}\dot{\mathbf{v}} + \mathbf{C}_q^T \boldsymbol{\lambda} = \mathbf{Q}_e$ subject to algebraic position constraints $\mathbf{C}(\mathbf{q}, t) = \mathbf{0}$. Turning this system into a fast, accurate, deterministic numerical simulation requires solving three fundamental challenges of computational multibody dynamics:</p>
+<ol>
+<li><strong>Differential–Algebraic Equation (DAE) Index &amp; Drift:</strong> Constrained mechanics is an <strong>Index-3 DAE</strong>, not an ordinary differential equation. Differentiating constraints twice reduces it to Index 1—making it solvable by standard ODE integrators—but introduces catastrophic <strong>constraint drift</strong> unless stabilized.</li>
+<li><strong>Saddle-Point Linear Algebra:</strong> At every Runge–Kutta stage (four times per substep), we must solve a $(B + J) \times (B + J)$ indefinite KKT system for $(\dot{\mathbf{v}}, \boldsymbol{\lambda})$ quickly, accurately, and without heap allocations.</li>
+<li><strong>Time Integration &amp; Stability:</strong> We must march the state vector $\mathbf{Y} = [\mathbf{q}; \mathbf{v}]$ forward in time deterministically while controlling numerical stiffness, Baumgarte eigenvalues, and 3D Euler-parameter norm drift.</li>
+</ol>
+<p>By the end of this lecture, you will understand every mathematical derivation and algorithmic detail inside <code>msim-core</code>'s dynamic solvers (<code>src/schursolve.h/.cpp</code>, <code>src/2D/simenvironment2d.cpp</code>, <code>src/3D/simenvironment.cpp</code>) and its <code>msim-mathlib</code> numerical foundation (<a href="../../mathlib/solvers-and-integrators/"><code>ml::LU</code>, <code>ml::Cholesky</code>, <code>ml::RK4</code></a>).</p>
+<hr />
+<h2 id="2-the-index-3-dae-problem-constraint-drift">2. The Index-3 DAE Problem &amp; Constraint Drift<a class="headerlink" href="#2-the-index-3-dae-problem-constraint-drift" title="Permanent link">&para;</a></h2>
+<h3 id="21-why-constrained-multibody-dynamics-is-an-index-3-dae">2.1 Why Constrained Multibody Dynamics Is an Index-3 DAE<a class="headerlink" href="#21-why-constrained-multibody-dynamics-is-an-index-3-dae" title="Permanent link">&para;</a></h3>
+<p>Write the constrained multibody system in unified notation (where $\mathbf{v} = \dot{\mathbf{q}} \in \mathbb{R}^{3n_b}$ in 2D, and $\mathbf{v} = [\dot{\mathbf{R}}_i; \boldsymbol{\omega}'_i] \in \mathbb{R}^{6n_b}$ with $\dot{\mathbf{q}} = \mathbf{H}(\mathbf{q})\mathbf{v}$ in 3D):</p>
+<p>$$
+\begin{aligned}
+\dot{\mathbf{q}} &amp;= \mathbf{H}(\mathbf{q})\,\mathbf{v} \\
+\mathbf{M}\,\dot{\mathbf{v}} + \mathbf{C}_q^T \boldsymbol{\lambda} &amp;= \mathbf{Q}_e(\mathbf{q}, \mathbf{v}, t) \\
+\mathbf{C}(\mathbf{q}, t) &amp;= \mathbf{0}
+\end{aligned}
+$$</p>
+<p>Notice that the Lagrange multipliers $\boldsymbol{\lambda}$ appear <strong>algebraically</strong>—there is no differential equation for $\dot{\boldsymbol{\lambda}}$, and $\boldsymbol{\lambda}$ does not even appear in the algebraic equation $\mathbf{C}(\mathbf{q}, t) = \mathbf{0}$!</p>
+<p>In DAE theory, the <strong>differential index</strong> is the minimum number of time differentiations of the algebraic equations required to obtain an explicit ODE for <em>all</em> variables (including $\dot{\boldsymbol{\lambda}}$):</p>
+<table>
+<thead>
+<tr>
+<th>Differentiation Level</th>
+<th>Constraint Equation</th>
+<th>DAE Index</th>
+<th>Algebraic Appearance of $\boldsymbol{\lambda}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Level 0 (Position)</strong></td>
+<td>$\mathbf{C}(\mathbf{q}, t) = \mathbf{0}$</td>
+<td><strong>Index 3</strong></td>
+<td>Absent (depends only on $\mathbf{q}$)</td>
+</tr>
+<tr>
+<td><strong>Level 1 (Velocity)</strong></td>
+<td>$\dot{\mathbf{C}} = \mathbf{C}_q \mathbf{v} + \mathbf{C}_t = \mathbf{0}$</td>
+<td><strong>Index 2</strong></td>
+<td>Absent (depends on $\mathbf{q}, \mathbf{v}$)</td>
+</tr>
+<tr>
+<td><strong>Level 2 (Acceleration)</strong></td>
+<td>$\ddot{\mathbf{C}} = \mathbf{C}_q \dot{\mathbf{v}} - \boldsymbol{\gamma} = \mathbf{0}$</td>
+<td><strong>Index 1</strong></td>
+<td>Appears implicitly via $\dot{\mathbf{v}} = \mathbf{M}^{-1}(\mathbf{Q}_e - \mathbf{C}_q^T \boldsymbol{\lambda})$!</td>
+</tr>
+<tr>
+<td><strong>Level 3 (Jerk)</strong></td>
+<td>$\dddot{\mathbf{C}} = \mathbf{0}$</td>
+<td><strong>Index 0 (ODE)</strong></td>
+<td>Explicit ODE for $\dot{\boldsymbol{\lambda}}$</td>
+</tr>
+</tbody>
+</table>
+<p>Because Level 2 makes $(\dot{\mathbf{v}}, \boldsymbol{\lambda})$ uniquely solvable as a linear system at every state $(\mathbf{q}, \mathbf{v}, t)$ (whenever $\mathbf{C}_q$ has full row rank), replacing $\mathbf{C} = \mathbf{0}$ with $\mathbf{C}_q \dot{\mathbf{v}} = \boldsymbol{\gamma}$ achieves <strong>Index-3 $\to$ Index-1 reduction</strong>, converting the DAE into an explicit ODE $\dot{\mathbf{Y}} = \mathbf{f}(t, \mathbf{Y})$ ready for Runge–Kutta integration.</p>
+<h3 id="22-why-pure-index-1-integration-exhibits-quadratic-constraint-drift">2.2 Why Pure Index-1 Integration Exhibits Quadratic Constraint Drift<a class="headerlink" href="#22-why-pure-index-1-integration-exhibits-quadratic-constraint-drift" title="Permanent link">&para;</a></h3>
+<p>Reducing Index 3 to Index 1 has a dangerous mathematical side effect: <strong>differentiation discards integration constants</strong>. The equation $\ddot{\mathbf{C}} = \mathbf{0}$ does not enforce $\mathbf{C}(t) = \mathbf{0}$; its general solution is:</p>
+<p>$$
+\ddot{\mathbf{C}}(t) = \mathbf{0} \implies \mathbf{C}(t) = \mathbf{C}_0 + \dot{\mathbf{C}}_0\,t
+$$</p>
+<p>In exact arithmetic with perfectly consistent initial conditions ($\mathbf{C}_0 = \mathbf{0}, \dot{\mathbf{C}}_0 = \mathbf{0}$), the trajectory would remain on the constraint manifold forever. In floating-point arithmetic, however, every numerical integration step introduces tiny local truncation and round-off errors:</p>
+<ol>
+<li>A single small velocity residual $\dot{\mathbf{C}}_0 \neq \mathbf{0}$ grows <strong>linearly</strong> in position error: $\mathbf{C}(t) = \dot{\mathbf{C}}_0 t$.</li>
+<li>Even worse, systematic acceleration truncation error $\ddot{\mathbf{C}} \approx \boldsymbol{\epsilon}_a$ (for instance, centripetal acceleration error on a fast-spinning crank) integrates twice into <strong>quadratic drift</strong>:
+   $$
+   \mathbf{C}(t) \approx \mathbf{C}_0 + \dot{\mathbf{C}}_0\,t + \frac{1}{2}\boldsymbol{\epsilon}_a\,t^2
+   $$</li>
+</ol>
+<p>Physically, the constraint manifold $\mathcal{M} = \{(\mathbf{q}, \mathbf{v}) : \mathbf{C} = \mathbf{0},\; \dot{\mathbf{C}} = \mathbf{0}\}$ is <strong>neutrally unstable</strong> (double eigenvalue at $s = 0$): once a joint drifts apart by even $10^{-10}\text{ m}$, the pure Index-1 solver has <em>zero restoring force</em> to pull it back, and joints visibly separate over multi-second simulations.</p>
+<hr />
+<h2 id="3-baumgarte-constraint-stabilization">3. Baumgarte Constraint Stabilization<a class="headerlink" href="#3-baumgarte-constraint-stabilization" title="Permanent link">&para;</a></h2>
+<h3 id="31-derivation-of-the-stabilized-error-ode">3.1 Derivation of the Stabilized Error ODE<a class="headerlink" href="#31-derivation-of-the-stabilized-error-ode" title="Permanent link">&para;</a></h3>
+<p>In 1972, J. Baumgarte proposed borrowing an elementary idea from feedback control theory (Thesis Ch. 4.2.1, Eq. 4.21): instead of letting the constraint violation $\mathbf{e}(t) \equiv \mathbf{C}(\mathbf{q}(t), t)$ obey the neutrally unstable ODE $\ddot{\mathbf{e}} = \mathbf{0}$, force it to obey an <strong>asymptotically stable damped second-order linear ODE</strong>:</p>
+<p>$$
+\ddot{\mathbf{e}} + 2\alpha\,\dot{\mathbf{e}} + \beta^2\,\mathbf{e} = \mathbf{0}
+$$</p>
+<p>where $\alpha \ge 0$ and $\beta \ge 0$ are scalar stabilization gains. Substituting $\mathbf{e} = \mathbf{C}$, $\dot{\mathbf{e}} = \mathbf{C}_q \mathbf{v} + \mathbf{C}_t$, and $\ddot{\mathbf{e}} = \mathbf{C}_q \dot{\mathbf{v}} - \boldsymbol{\gamma}$ gives:</p>
+<p>$$
+\left(\mathbf{C}_q \dot{\mathbf{v}} - \boldsymbol{\gamma}\right) + 2\alpha\left(\mathbf{C}_q \mathbf{v} + \mathbf{C}_t\right) + \beta^2\,\mathbf{C} = \mathbf{0}
+$$</p>
+<p>Moving all known state-dependent terms to the right-hand side defines the <strong>Baumgarte-stabilized acceleration RHS</strong> $\boldsymbol{\gamma}^*$:</p>
+<p>$$
+\mathbf{C}_q \dot{\mathbf{v}} = \boldsymbol{\gamma}^* \equiv \boldsymbol{\gamma} - 2\alpha\left(\mathbf{C}_q \mathbf{v} + \mathbf{C}_t\right) - \beta^2\,\mathbf{C}
+$$</p>
+<p>Look at what this feedback law does physically: it attaches a virtual proportional-derivative (PD) controller directly in constraint space—a restoring "spring" $-\beta^2 \mathbf{C}$ pulling drifted joints back together, and a "damper" $-2\alpha \dot{\mathbf{C}}$ dissipating constraint separation velocity—<em>without changing the exact solution</em> whenever $\mathbf{C} = \mathbf{0}$ and $\dot{\mathbf{C}} = \mathbf{0}$.</p>
+<h3 id="32-characteristic-roots-critical-damping-tuning-trade-offs">3.2 Characteristic Roots, Critical Damping &amp; Tuning Trade-Offs<a class="headerlink" href="#32-characteristic-roots-critical-damping-tuning-trade-offs" title="Permanent link">&para;</a></h3>
+<p>The homogeneous error equation $\ddot{e} + 2\alpha \dot{e} + \beta^2 e = 0$ has the characteristic polynomial:</p>
+<p>$$
+s^2 + 2\alpha s + \beta^2 = 0 \implies s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \beta^2}
+$$</p>
+<p>Identifying the natural frequency $\omega_n = \beta$ and damping ratio $\zeta = \alpha / \beta$ reveals three regimes:</p>
+<ul>
+<li><strong>Underdamped ($0 &lt; \alpha &lt; \beta$):</strong> Complex conjugate roots $s = -\alpha \pm i\sqrt{\beta^2 - \alpha^2}$; constraint error rings oscillatorily as it decays.</li>
+<li><strong>Overdamped ($\alpha &gt; \beta &gt; 0$):</strong> Two distinct negative real roots; the slower root $-\alpha + \sqrt{\alpha^2 - \beta^2}$ retards convergence.</li>
+<li><strong>Critically damped ($\alpha = \beta &gt; 0$, $\zeta = 1$):</strong> Repeated real root $s_{1,2} = -\alpha$, producing the <strong>fastest non-oscillatory decay</strong> of any initial position or velocity error:
+  $$
+  \mathbf{e}(t) = \left[\mathbf{e}_0 + \left(\dot{\mathbf{e}}_0 + \alpha\,\mathbf{e}_0\right)t\right] e^{-\alpha t}
+  $$
+  with characteristic relaxation time $\tau = 1/\alpha$.</li>
+</ul>
+<h4 id="the-fundamental-tuning-trade-off-drift-suppression-vs-numerical-stiffness">The Fundamental Tuning Trade-Off (Drift Suppression vs. Numerical Stiffness)<a class="headerlink" href="#the-fundamental-tuning-trade-off-drift-suppression-vs-numerical-stiffness" title="Permanent link">&para;</a></h4>
+<p>Why not simply set $\alpha = \beta = 10{,}000$ to crush constraint error instantaneously?</p>
+<ol>
+<li><strong>Explicit Integrator Stability Limit:</strong> Baumgarte's feedback inserts real eigenvalues $s = -\alpha$ directly into the system ODE Jacobian. For classical explicit RK4 with substep $h$, real-axis stability requires $|h s| \le 2.785$ (Section 5.4). At the default substep $h = 0.001\text{ s}$, any $\alpha &gt; 2785\text{ s}^{-1}$ is <strong>immediately unstable</strong>, and even $\alpha &gt; 200$ begins distorting RK4 phase/energy accuracy.</li>
+<li><strong>Artificial Energy Injection:</strong> Because Baumgarte stabilization modifies accelerations through constraint reactions $\boldsymbol{\lambda}$, aggressive gains on an initially unassembled or stiffly oscillating mechanism can pump noticeable artificial kinetic energy into the physical degrees of freedom.</li>
+<li><strong>Practical Choice:</strong> Critically damped gains $\alpha = \beta \in [1, 50]\text{ s}^{-1}$ balance drift control ($\tau \in [0.02, 1.0]\text{ s}$) against RK4 stability ($\alpha h \in [0.001, 0.05] \ll 2.785$).</li>
+</ol>
+<h3 id="33-exact-msim-core-defaults-implementation">3.3 Exact <code>msim-core</code> Defaults &amp; Implementation<a class="headerlink" href="#33-exact-msim-core-defaults-implementation" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>2D (<code>msim::planar::SimEnvironment</code>)</th>
+<th>3D (<code>msim::spatial::SimEnvironment</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default $(\alpha, \beta)$</td>
+<td><strong><code>(10.0, 10.0)</code></strong> ($\tau = 0.1\text{ s}$)</td>
+<td><strong><code>(1.0, 1.0)</code></strong> ($\tau = 1.0\text{ s}$, matching Thesis Ch. 4.2.1)</td>
+</tr>
+<tr>
+<td>Runtime configuration</td>
+<td><code>SetStabilization(double alpha, double beta)</code></td>
+<td>Same (<code>Simulation</code> base interface)</td>
+</tr>
+<tr>
+<td>Validation rule</td>
+<td>Requires finite $\alpha \ge 0, \beta \ge 0$; invalid input prints an error and changes neither</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Disabling stabilization</td>
+<td><code>SetStabilization(0.0, 0.0)</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Coordinate / velocity projection</td>
+<td><strong>None</strong> (Baumgarte is the sole drift control)</td>
+<td><strong>None</strong></td>
+</tr>
+</tbody>
+</table>
+<p>In both <code>odefun</code> (<code>msim-core/src/2D/simenvironment2d.cpp:128-133</code>) and <code>odefunspat</code> (<code>msim-core/src/3D/simenvironment.cpp</code>), $\boldsymbol{\gamma}^*$ is assembled <strong>allocation-free</strong> using two pre-sized $J\times 1$ workspace vectors <code>mCvelerror</code> and <code>mBaumgarte</code>:</p>
+<ol>
+<li>Compute $\dot{\mathbf{C}} = \mathbf{C}_q \mathbf{v} + \mathbf{C}_t$ into <code>mCvelerror</code>.</li>
+<li>Scale <code>mCvelerror</code> by $-2\alpha$, compute $+\beta^2 \mathbf{C}$ in <code>mBaumgarte</code>, and subtract <code>mBaumgarte</code> from <code>mCvelerror</code> (yielding $-2\alpha\dot{\mathbf{C}} - \beta^2\mathbf{C}$).</li>
+<li>Add <code>mCvelerror</code> into <code>ISData.Qd</code> ($\boldsymbol{\gamma} \leftarrow \boldsymbol{\gamma}^*$) and copy into the bottom $J$ entries of <code>ISData.Qe</code>.</li>
+</ol>
+<hr />
+<h2 id="4-schur-complement-kkt-linear-solver-srcschursolvehcpp">4. Schur Complement KKT Linear Solver (<code>src/schursolve.h/.cpp</code>)<a class="headerlink" href="#4-schur-complement-kkt-linear-solver-srcschursolvehcpp" title="Permanent link">&para;</a></h2>
+<p>Replacing $\boldsymbol{\gamma}$ by $\boldsymbol{\gamma}^*$ yields the $(B + J) \times (B + J)$ <strong>saddle-point KKT system</strong> solved at every RK4 stage:</p>
+<p>$$
+\begin{bmatrix}
+\mathbf{M} &amp; \mathbf{C}_q^T \\
+\mathbf{C}_q &amp; \mathbf{0}
+\end{bmatrix}
+\begin{bmatrix}
+\dot{\mathbf{v}} \\
+\boldsymbol{\lambda}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf{Q}_e \\
+\boldsymbol{\gamma}^*
+\end{bmatrix}
+$$</p>
+<p>The 2011 MATLAB thesis (<code>RKCalcDyn2D/3D.m</code>) formed this full $(B + J) \times (B + J)$ matrix and solved it directly with MATLAB's backslash operator (<code>MATRIX \ RHS</code>), costing $O\!\left(\frac{2}{3}(B + J)^3\right)$ flops and requiring pivoting across the zero lower-right block. Modern <code>msim-core</code> exploits the <strong>strictly diagonal mass matrix $\mathbf{M}$</strong> from <a href="../05-dynamics-and-forces/">Lecture 5</a> via block Gaussian elimination—the <strong>Schur complement reduction</strong> implemented in <code>msim-core/src/schursolve.h</code> and <code>msim-core/src/schursolve.cpp</code>.</p>
+<h3 id="41-algebraic-derivation-spd-theorem">4.1 Algebraic Derivation &amp; SPD Theorem<a class="headerlink" href="#41-algebraic-derivation-spd-theorem" title="Permanent link">&para;</a></h3>
+<p>Because $\mathbf{M} = \operatorname{diag}(m_0, m_1, \dots, m_{B-1})$ is diagonal, whenever every $m_j$ is finite and nonzero, $\mathbf{M}^{-1} = \operatorname{diag}(m_0^{-1}, \dots, m_{B-1}^{-1})$ is immediate ($B$ scalar divisions).</p>
+<ol>
+<li>
+<p><strong>Special case — unconstrained system ($J = 0$):</strong> No linear system is factored at all (<code>schursolve.cpp:112-117</code>):
+   $$
+   \dot{v}_j = \frac{Q_{e, j}}{m_j}, \qquad j = 0, \dots, B - 1
+   $$</p>
+</li>
+<li>
+<p><strong>Constrained system ($J &gt; 0$):</strong> Solve the first block row for $\dot{\mathbf{v}}$:
+   $$
+   \dot{\mathbf{v}} = \mathbf{M}^{-1}\left(\mathbf{Q}_e - \mathbf{C}_q^T \boldsymbol{\lambda}\right)
+   $$
+   Substitute $\dot{\mathbf{v}}$ into the second block row $\mathbf{C}_q \dot{\mathbf{v}} = \boldsymbol{\gamma}^*$:
+   $$
+   \mathbf{C}_q \mathbf{M}^{-1} \mathbf{Q}_e - \left(\mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T\right) \boldsymbol{\lambda} = \boldsymbol{\gamma}^*
+   $$
+   Rearranging produces the $J \times J$ <strong>Schur complement system</strong>:
+   $$
+   \mathbf{W}\,\boldsymbol{\lambda} = \mathbf{R}, \qquad
+   \mathbf{W} \equiv \mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T \in \mathbb{R}^{J \times J}, \qquad
+   \mathbf{R} \equiv \mathbf{C}_q \mathbf{M}^{-1} \mathbf{Q}_e - \boldsymbol{\gamma}^* \in \mathbb{R}^J
+   $$
+   Once $\boldsymbol{\lambda}$ is found, back-substitution recovers $\dot{\mathbf{v}} = \mathbf{M}^{-1}(\mathbf{Q}_e - \mathbf{C}_q^T \boldsymbol{\lambda})$ in $O(\mathrm{nnz}(\mathbf{C}_q))$ time.</p>
+</li>
+</ol>
+<h4 id="theorem-symmetric-positive-definiteness-of-mathbfw">Theorem (Symmetric Positive Definiteness of $\mathbf{W}$)<a class="headerlink" href="#theorem-symmetric-positive-definiteness-of-mathbfw" title="Permanent link">&para;</a></h4>
+<p><em>If every diagonal mass/inertia entry satisfies $m_j &gt; 0$ and the constraint Jacobian $\mathbf{C}_q \in \mathbb{R}^{J \times B}$ has full row rank ($\operatorname{rank}(\mathbf{C}_q) = J$), then $\mathbf{W} = \mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T$ is </em><em>Symmetric Positive Definite (SPD)</em><em>.</em></p>
+<p><strong>Proof:</strong>
+1. <strong>Symmetry:</strong> $\mathbf{W}^T = (\mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T)^T = \mathbf{C}_q (\mathbf{M}^{-1})^T \mathbf{C}_q^T = \mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T = \mathbf{W}$.
+2. <strong>Positive Definiteness:</strong> Since $m_j &gt; 0$, $\mathbf{M}^{-1/2} = \operatorname{diag}(m_0^{-1/2}, \dots, m_{B-1}^{-1/2})$ is real and invertible. For any nonzero vector $\mathbf{x} \in \mathbb{R}^J$:
+   $$
+   \mathbf{x}^T \mathbf{W} \mathbf{x} = \mathbf{x}^T \mathbf{C}_q \mathbf{M}^{-1/2} \mathbf{M}^{-1/2} \mathbf{C}_q^T \mathbf{x} = \left\|\mathbf{M}^{-1/2} \mathbf{C}_q^T \mathbf{x}\right\|_2^2 \ge 0
+   $$
+   Equality holds if and only if $\mathbf{C}_q^T \mathbf{x} = \mathbf{0}$. Because $\mathbf{C}_q$ has full row rank, $\ker(\mathbf{C}_q^T) = \{\mathbf{0}\}$, so $\mathbf{x}^T \mathbf{W} \mathbf{x} &gt; 0$ for all $\mathbf{x} \neq \mathbf{0}$. $\square$</p>
+<p>The payoff is huge: instead of LU-factoring an indefinite $(B + J)\times(B + J)$ matrix in $\frac{2}{3}(B + J)^3$ flops, we can <strong>Cholesky-factor</strong> ($\mathbf{W} = \mathbf{L}\mathbf{L}^T$) an SPD $J \times J$ matrix in $\frac{1}{3}J^3$ flops—for a typical mechanism with $B \approx J$, a <strong>16× reduction in factorization flops</strong>!</p>
+<h3 id="42-column-major-assembly-sparsity-pattern-size-based-dispatch">4.2 Column-Major Assembly, Sparsity Pattern &amp; Size-Based Dispatch<a class="headerlink" href="#42-column-major-assembly-sparsity-pattern-size-based-dispatch" title="Permanent link">&para;</a></h3>
+<p>Because <code>ml::DynamicMatrix&lt;double&gt;</code> stores entries in <strong>column-major order</strong>, <code>msim-core</code> assembles $\mathbf{W}$ as a sum of rank-1 outer products over the columns $j = 0, \dots, B - 1$ of $\mathbf{C}_q$:</p>
+<p>$$
+\mathbf{W} = \sum_{j=0}^{B-1} \frac{1}{m_j}\,(\mathbf{C}_q)_{:,j}\,(\mathbf{C}_q)_{:,j}^T, \qquad
+\mathbf{R} = -\boldsymbol{\gamma}^* + \sum_{j=0}^{B-1} \frac{Q_{e,j}}{m_j}\,(\mathbf{C}_q)_{:,j}
+$$</p>
+<p>Each column $(\mathbf{C}_q)_{:,j}$ is contiguous in memory! Furthermore, every joint touches at most two bodies (<code>Bodyi</code> and <code>Bodyj</code>), so most entries of $(\mathbf{C}_q)_{:,j}$ are structural zeros. At <code>SimBegin()</code>, <code>msim::recordCqPattern</code> (<code>src/schursolve.h:140-163</code>) scans the joint topology once and records merged ascending row runs <code>[begin, end)</code> for every column $j$ in two compact <code>uint32_t</code> arrays:</p>
+<ul>
+<li><code>Start</code> ($(B + 1) \times 1$): column $j$'s runs sit at indices $p \in [\text{Start}(j), \text{Start}(j + 1))$.</li>
+<li><code>Ranges</code> ($2 n_{\text{runs}} \times 1$): run $p$ spans constraint rows $[\text{Ranges}(2p), \text{Ranges}(2p + 1))$.</li>
+</ul>
+<h4 id="exact-compile-time-dispatch-thresholds-srcschursolveh45-85">Exact Compile-Time Dispatch Thresholds (<code>src/schursolve.h:45-85</code>)<a class="headerlink" href="#exact-compile-time-dispatch-thresholds-srcschursolveh45-85" title="Permanent link">&para;</a></h4>
+<p><code>msim::schurSolve</code> dispatches statically to explicit template instantiations <code>schurSolveWith&lt;SchurBuild, Factorization&gt;</code> using three <strong>benchmark-calibrated compile-time thresholds</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Constraint Rows $J$</th>
+<th>Threshold Constant</th>
+<th>Assembly Build (<code>SchurBuild</code>)</th>
+<th>Factorization (<code>tol = 1e-12</code>)</th>
+<th>Empirical Rationale (<code>src/schursolve.h</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$J &lt; 6$</td>
+<td><code>PatternFrom = 6</code></td>
+<td><code>SchurBuild::Full</code> (all $J$ rows, skipping <code>cqj[i] == 0.0</code>)</td>
+<td><code>ml::LU</code> (full square $\mathbf{W}$)</td>
+<td>Below 6 rows, pattern loop overhead costs 2–3% per step on small models.</td>
+</tr>
+<tr>
+<td>$6 \le J &lt; 12$</td>
+<td><code>CholeskyFrom = 12</code></td>
+<td><code>SchurBuild::Pattern</code> (outer $i$ over pattern; inner $k \in [0, J)$)</td>
+<td><code>ml::LU</code> (full square $\mathbf{W}$)</td>
+<td>Cholesky's <code>sqrt</code> critical path is slower than LU on tiny matrices ($J = 5$: 114 ns vs. 96 ns).</td>
+</tr>
+<tr>
+<td>$12 \le J &lt; 24$</td>
+<td><code>PatternInnerFrom = 24</code></td>
+<td><code>SchurBuild::Pattern</code> (outer $i$ over pattern; inner $k \ge i$ only)</td>
+<td><code>ml::Cholesky</code> (lower triangle only)</td>
+<td>Cholesky pulls ahead ($J = 23$: 1571 ns vs. 1719 ns); only lower triangle $k \ge i$ assembled.</td>
+</tr>
+<tr>
+<td>$J \ge 24$</td>
+<td>—</td>
+<td><code>SchurBuild::PatternInner</code> (both $i$ and $k$ over pattern)</td>
+<td><code>ml::Cholesky</code> (lower triangle only)</td>
+<td>Exploits chain sparsity in $\mathbf{W}$ and $\mathbf{R}$ ($J = 103$: 49.9 µs vs. 77.7 µs).</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Bit-Identical Non-Finite Guard (<code>schursolve.cpp</code>):</strong> In <code>PatternInner</code>, if the column multiplier $v = C_q(i,j)/m_j$ or $u = Q_e(j)/m_j$ is <code>NaN</code> or <code>Inf</code>, the inner loop falls back to iterating all $J$ rows so IEEE-754 <code>0.0 * NaN = NaN</code> matches the full build bit-for-bit.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Stage KKT System&lt;br/&gt;M, Cq, Qe, gamma*&quot;] --&gt; D{&quot;C12 Resting Fixed&lt;br/&gt;Bodies Eliminated?&lt;br/&gt;(FreeCols &lt; BodyDOF)&quot;}
+    D -- Yes --&gt; E[&quot;solveFreeSystem:&lt;br/&gt;Gather reduced Cq', M', Qe'&lt;br/&gt;(active size B' + J')&quot;]
+    D -- No --&gt; F[&quot;Full Active System&lt;br/&gt;(active size B + J)&quot;]
+    E --&gt; B{&quot;Active constraint rows&lt;br/&gt;J_act == 0?&quot;}
+    F --&gt; B
+    B -- Yes --&gt; C[&quot;Direct Divide:&lt;br/&gt;qdd[j] = Qe[j] / m[j]&lt;br/&gt;(0.0 for C12 held bodies)&quot;]
+    B -- No --&gt; H{&quot;schurSolve(J_act):&lt;br/&gt;Check finite nonzero m_j&lt;br/&gt;&amp; dispatch on J_act&quot;}
+    H -- &quot;J_act &lt; 6&quot; --&gt; H1[&quot;Full + ml::LU&quot;]
+    H -- &quot;6 &lt;= J_act &lt; 12&quot; --&gt; H2[&quot;Pattern + ml::LU&quot;]
+    H -- &quot;12 &lt;= J_act &lt; 24&quot; --&gt; H3[&quot;Pattern (lower) + ml::Cholesky&quot;]
+    H -- &quot;J_act &gt;= 24&quot; --&gt; H4[&quot;PatternInner (lower) + ml::Cholesky&quot;]
+    H1 &amp; H2 &amp; H3 &amp; H4 --&gt; I{&quot;Factor ok&lt;br/&gt;(tol = 1e-12)?&quot;}
+    I -- Yes --&gt; J[&quot;Initial solve + 1-Step&lt;br/&gt;Augmented Iterative Refinement&quot;]
+    J --&gt; K[&quot;Scatter to ANS&lt;br/&gt;(0.0 for C12 held bodies)&quot;]
+    I -- &quot;No (zero/indefinite mass&lt;br/&gt;or singular W)&quot; --&gt; L[&quot;Augmented LU Fallback:&lt;br/&gt;Fill Cq, Cq^T in AugMat&lt;br/&gt;ml::LU::Factor(tol = 1e-12)&quot;]
+    L --&gt; M{&quot;LU ok?&quot;}
+    M -- Yes --&gt; K
+    M -- No --&gt; N[&quot;Print error &amp;&lt;br/&gt;ANS.Zero() (see B44)&quot;]
+</code></pre>
+<h3 id="43-conditioning-one-step-augmented-iterative-refinement">4.3 Conditioning &amp; One-Step Augmented Iterative Refinement<a class="headerlink" href="#43-conditioning-one-step-augmented-iterative-refinement" title="Permanent link">&para;</a></h3>
+<p>A classic subtlety of normal-equation / Schur-complement methods is <strong>condition-number squaring</strong>:</p>
+<p>$$
+\kappa(\mathbf{W}) = \kappa\!\left(\mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T\right) \le \kappa(\mathbf{C}_q)^2 \cdot \frac{\max_j m_j}{\min_j m_j}
+$$</p>
+<p>For example, in the built-in 2D four-bar model <code>crankslider_c7</code>, the unreduced Schur complement reaches $\kappa(\mathbf{W}) \in [4 \times 10^5,\, 2.5 \times 10^6]$, whereas the original augmented KKT matrix has $\kappa \in [400,\, 2300]$. Without refinement, solving $\mathbf{W}\boldsymbol{\lambda} = \mathbf{R}$ alone can lose 3–4 digits of precision relative to direct augmented LU.</p>
+<p><code>msim-core</code> eliminates this accuracy gap at almost zero cost by performing <strong>exactly one step of iterative refinement on the full augmented system</strong>, reusing the already-computed <code>LU</code> or <code>Cholesky</code> factors of $\mathbf{W}$ (<code>src/schursolve.cpp:124-174</code>):</p>
+<ol>
+<li><strong>Initial Schur solution:</strong>
+   $$
+   \boldsymbol{\lambda}^{(0)} = \mathbf{W}^{-1} \mathbf{R}, \qquad
+   \dot{\mathbf{v}}^{(0)} = \mathbf{M}^{-1}\left(\mathbf{Q}_e - \mathbf{C}_q^T \boldsymbol{\lambda}^{(0)}\right)
+   $$</li>
+<li><strong>Compute both augmented KKT residuals</strong> (in the same pass):
+   $$
+   \mathbf{r}_1 = \mathbf{Q}_e - \mathbf{M}\dot{\mathbf{v}}^{(0)} - \mathbf{C}_q^T \boldsymbol{\lambda}^{(0)}, \qquad
+   \mathbf{r}_2 = \mathbf{C}_q \dot{\mathbf{v}}^{(0)} - \boldsymbol{\gamma}^*
+   $$</li>
+<li><strong>Solve the Schur correction system using the existing factor of $\mathbf{W}$:</strong>
+   $$
+   \delta\boldsymbol{\lambda} = \mathbf{W}^{-1}\left(\mathbf{C}_q \mathbf{M}^{-1}\mathbf{r}_1 + \mathbf{r}_2\right), \qquad
+   \delta\dot{\mathbf{v}} = \mathbf{M}^{-1}\left(\mathbf{r}_1 - \mathbf{C}_q^T \delta\boldsymbol{\lambda}\right)
+   $$</li>
+<li><strong>Update solution:</strong>
+   $$
+   \dot{\mathbf{v}} = \dot{\mathbf{v}}^{(0)} + \delta\dot{\mathbf{v}}, \qquad
+   \boldsymbol{\lambda} = \boldsymbol{\lambda}^{(0)} + \delta\boldsymbol{\lambda}
+   $$</li>
+</ol>
+<p>Verified by <code>msim-core</code>'s <code>test_schur</code> suite, this single cheap triangular back-solve restores componentwise backward error within $2(n + 2)u$ (near IEEE-754 machine epsilon $u \approx 1.11 \times 10^{-16}$) whenever $\kappa(\mathbf{W}) u \le 10^{-6}$.</p>
+<h3 id="44-elimination-of-resting-fixed-bodies-c12-optimization">4.4 Elimination of Resting Fixed Bodies (C12 Optimization)<a class="headerlink" href="#44-elimination-of-resting-fixed-bodies-c12-optimization" title="Permanent link">&para;</a></h3>
+<p>Almost every mechanical model includes at least one stationary ground body attached to a <code>fixed</code> joint (<code>planar::fixed</code> or <code>spatial::fixed</code>). Keeping a stationary ground body inside the KKT system wastes rows and columns, injects tiny $10^{-24}\text{–}10^{-35}$ round-off velocities into ground, and—when a ground body has a default mass/inertia orders of magnitude different from moving links—inflates $\kappa(\mathbf{W})$.</p>
+<p>At <code>SimBegin()</code>, <code>msim::recordFreeSystem</code> (<code>src/schursolve.h:165-274</code>, <code>src/schursolve.cpp:196-267</code>) identifies every body $b$ that satisfies <strong>both</strong> conditions:</p>
+<ol>
+<li>At least one joint has <code>joint.CalcMatrices == fixed&lt;double&gt;().CalcMatrices</code> and <code>joint.Bodyi == b</code>, <strong>and</strong></li>
+<li>Every initial velocity component of body $b$ is <strong>exact <code>0.0</code></strong>.</li>
+</ol>
+<p>All such bodies and all of their fixed joints' constraint rows are excluded from <code>mFreeCols</code> ($B' \times 1$) and <code>mFreeRows</code> ($J' \times 1$):</p>
+<ul>
+<li><strong>Dynamic solves (<code>msim::solveFreeSystem</code>):</strong> Gathers the reduced Jacobian $\mathbf{C}'_q = \mathbf{C}_q(\text{FreeRows}, \text{FreeCols})$, reduced masses, and reduced RHS, runs <code>schurSolve</code> (using $J'$ for threshold dispatch!) with augmented LU fallback, and writes exact <code>+0.0</code> into <code>ANS</code> for every eliminated coordinate and fixed-joint multiplier.</li>
+<li><strong>2D Kinematic solves (<code>msim::solveFreeNewton</code>):</strong> Gathers $\mathbf{C}'_q$ and $-\mathbf{C}'$, factors/solves the smaller $J'\times B'$ Newton step, and sets <code>+0.0</code> updates on held bodies.</li>
+<li><strong>Exact reaction recovery (<code>msim::heldBodyReactions</code>, <code>src/evaluateresults.h:101-128</code>):</strong> When <code>EvaluateResults()</code> runs, the eliminated fixed body's exact reaction force is recovered analytically from static equilibrium:
+  $$
+  \mathbf{0} = \mathbf{Q}_{e,b} + \mathbf{F}_{\text{other joints}, b} - \boldsymbol{\lambda}_{\text{fix}, b} \implies \boldsymbol{\lambda}_{\text{fix}, b} = \mathbf{Q}_{e,b} + \mathbf{F}_{\text{other joints}, b}
+  $$
+  and assigned to body $b$'s first <code>fixed</code> joint.</li>
+</ul>
+<p><strong>Measured impact:</strong> Ground bodies remain bit-for-bit stationary, duplicate <code>fixed</code> joints on the same resting ground body become harmless instead of singular, and conditioning improves dramatically—in <code>crankslider_c7</code>, $\kappa(\mathbf{W})$ drops from <strong>$4.2 \times 10^5$ down to $235$</strong>!</p>
+<blockquote>
+<p><strong>Nonzero-Velocity Edge Case:</strong> If a body attached to a <code>fixed</code> joint starts with <em>nonzero</em> initial velocity, <code>recordFreeSystem</code> deliberately <strong>keeps</strong> it in the active solve so Baumgarte stabilization pulls it smoothly back to its initial reference pose.</p>
+</blockquote>
+<h3 id="45-augmented-lu-fallback-solveaugmented">4.5 Augmented LU Fallback (<code>solveAugmented</code>)<a class="headerlink" href="#45-augmented-lu-fallback-solveaugmented" title="Permanent link">&para;</a></h3>
+<p><code>msim-core</code> never adds artificial Tikhonov regularization ($\epsilon\mathbf{I}$) to $\mathbf{W}$. Instead, if <code>schurSolve</code> declines (returns <code>false</code>) for any reason—a zero or non-finite mass/inertia entry, a negative mass making $\mathbf{W}$ indefinite on the Cholesky path, or a singular/near-singular pivot below <code>tol = 1e-12</code>—the solver transparently falls back to factoring the full $(B + J) \times (B + J)$ (or $(B' + J') \times (B' + J')$) augmented matrix <code>AugMat</code> with <code>ml::LU::Factor(..., 1e-12, err)</code> (scaled partial pivoting, <a href="../../mathlib/solvers-and-integrators/">Chapra &amp; Canale Fig. 10.2</a>):</p>
+<ul>
+<li>The off-diagonal blocks <code>AugMat(B + i, j) = AugMat(j, B + i) = Cq(i, j)</code> are populated only on this fallback path (avoiding unnecessary writes on the fast Schur path).</li>
+<li>If full augmented LU also fails (<code>err == -1</code>, truly singular/lock-up configuration), the solver prints <code>"Error in LU decomposition"</code> to <code>std::cout</code> and zeroes <code>ANS</code> (see <a href="../07-software-architecture-and-api/#6-known-implementation-notes-and-edge-cases">Open Bug B44</a>).</li>
+</ul>
+<hr />
+<h2 id="5-explicit-rk4-time-integration-substepping-numerical-stability">5. Explicit RK4 Time Integration, Substepping &amp; Numerical Stability<a class="headerlink" href="#5-explicit-rk4-time-integration-substepping-numerical-stability" title="Permanent link">&para;</a></h2>
+<h3 id="51-first-order-state-space-conversion">5.1 First-Order State-Space Conversion<a class="headerlink" href="#51-first-order-state-space-conversion" title="Permanent link">&para;</a></h3>
+<p>With the KKT solver returning $\dot{\mathbf{v}}(\mathbf{q}, \mathbf{v}, t)$ at any state, the second-order constrained dynamics become a first-order explicit ODE $\dot{\mathbf{Y}} = \mathbf{f}(t, \mathbf{Y})$:</p>
+<ul>
+<li><strong>2D Planar (<code>msim::planar</code>, $\mathbf{Y} \in \mathbb{R}^{6n_b}$):</strong>
+  $$
+  \mathbf{Y} = \begin{bmatrix} \mathbf{q} \\ \dot{\mathbf{q}} \end{bmatrix}, \qquad
+  \dot{\mathbf{Y}} = \begin{bmatrix} \dot{\mathbf{q}} \\ \ddot{\mathbf{q}} \end{bmatrix}
+  $$</li>
+<li><strong>3D Spatial (<code>msim::spatial</code>, $\mathbf{Y} \in \mathbb{R}^{13n_b}$):</strong>
+  $$
+  \mathbf{Y} = \begin{bmatrix} \mathbf{q} \\ \mathbf{v} \end{bmatrix}, \qquad
+  \dot{\mathbf{Y}} =
+  \begin{bmatrix}
+  \left\{\dot{\mathbf{R}}_i,\; \frac{1}{2}\mathbf{L}_i(\mathbf{p}_i)^T \boldsymbol{\omega}'_i\right\}_{i=0}^{n_b - 1} \\
+  \left\{\ddot{\mathbf{R}}_i,\; \dot{\boldsymbol{\omega}}'_i\right\}_{i=0}^{n_b - 1}
+  \end{bmatrix}
+  $$</li>
+</ul>
+<h3 id="52-classical-rk4-mlrk4step-fixed-substepping">5.2 Classical RK4 (<code>ml::RK4::Step</code>) &amp; Fixed Substepping<a class="headerlink" href="#52-classical-rk4-mlrk4step-fixed-substepping" title="Permanent link">&para;</a></h3>
+<p>Over each internal substep $h$, <code>msim-core</code> advances $\mathbf{Y}$ using the classical 4th-order Runge–Kutta integrator <code>ml::RK4::Step</code> (<code>msim-mathlib/include/mathlib/RK4.h:24-44</code>):</p>
+<p>$$
+\begin{aligned}
+\mathbf{K}_1 &amp;= \mathbf{f}\!\left(t,\; \mathbf{Y}\right) \\
+\mathbf{K}_2 &amp;= \mathbf{f}\!\left(t + \tfrac{1}{2}h,\; \mathbf{Y} + \tfrac{1}{2}h\,\mathbf{K}_1\right) \\
+\mathbf{K}_3 &amp;= \mathbf{f}\!\left(t + \tfrac{1}{2}h,\; \mathbf{Y} + \tfrac{1}{2}h\,\mathbf{K}_2\right) \\
+\mathbf{K}_4 &amp;= \mathbf{f}\!\left(t + h,\; \mathbf{Y} + h\,\mathbf{K}_3\right) \\
+\mathbf{Y}_{n+1} &amp;= \mathbf{Y}_n + \frac{h}{6}\left(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4\right)
+\end{aligned}
+$$</p>
+<p>Each call to <code>Simulation::Step()</code> advances by $\Delta t = \text{GetStepSize()}$ (default <code>0.010</code> s, valid on $(0, 4294967.0]$ s) by dividing $\Delta t$ into $n$ equal substeps of size $h$:</p>
+<p>$$
+n = \max\!\left(1,\; \operatorname{round}\!\left(\frac{\Delta t}{0.001}\right)\right), \qquad h = \frac{\Delta t}{n}
+$$</p>
+<p>At the default step size $\Delta t = 0.010\text{ s}$, every <code>Step()</code> executes $n = 10$ RK4 substeps of $h = 0.001\text{ s}$ (40 RHS/KKT evaluations per step). Two subtle engineering invariants keep time stepping exact:</p>
+<ul>
+<li><strong>Drift-free integer clock (C5):</strong> Rather than accumulating <code>time += h</code> (which drifts over thousands of steps in IEEE-754 binary floating point), <code>SimEnvironment</code> tracks a 64-bit integer counter <code>mSubstepCount</code> relative to <code>mStartTime</code> and computes $t_k = \text{mStartTime} + k \cdot h$.</li>
+<li><strong>Post-substep state unpack (C6):</strong> Because RK4's 4th stage leaves stage-4 input $\mathbf{Y} + h\mathbf{K}_3$ inside <code>coord.q</code>/<code>coord.qd</code>, <code>DynSolver</code> explicitly unpacks the final updated <code>mISData.Y</code> back into <code>coord.q</code> and <code>coord.qd</code> after the substep loop finishes.</li>
+<li><strong>Zero-allocation warm steps:</strong> All RK4 stage buffers (<code>mK1..mK4</code>, <code>mYTemp</code>), Schur workspaces, and solver factorizations are pre-allocated once; every warm <code>Step()</code> performs <strong>0 heap allocations</strong> (enforced by <code>test_allocations</code>).</li>
+</ul>
+<h3 id="53-quaternion-norm-drift-analysis-no-post-step-renormalization">5.3 Quaternion Norm Drift Analysis (No Post-Step Renormalization)<a class="headerlink" href="#53-quaternion-norm-drift-analysis-no-post-step-renormalization" title="Permanent link">&para;</a></h3>
+<p>In <a href="../05-dynamics-and-forces/">Lecture 5</a>, we noted that <code>msim::spatial</code> does <strong>not</strong> append $\mathbf{p}_i^T \mathbf{p}_i - 1 = 0$ to the KKT matrix, nor does <code>msim-core</code> (<code>v0.7.1</code>) renormalize $\mathbf{p}_i \leftarrow \mathbf{p}_i / \|\mathbf{p}_i\|_2$ after each RK4 substep. Why does this work so well—and where are its limits?</p>
+<ol>
+<li><strong>Continuous exactness:</strong> Along the exact differential equation $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i(\mathbf{p}_i)^T \boldsymbol{\omega}'_i$, the norm squared is an exact analytical invariant:
+   $$
+   \frac{d}{dt}\left(\mathbf{p}_i^T \mathbf{p}_i\right) = 2\mathbf{p}_i^T \dot{\mathbf{p}}_i = \mathbf{p}_i^T \mathbf{L}_i^T \boldsymbol{\omega}'_i = \underbrace{\left(\mathbf{L}_i \mathbf{p}_i\right)^T}_{\mathbf{0}^T} \boldsymbol{\omega}'_i = 0
+   $$</li>
+<li><strong>Discrete RK4 truncation behavior:</strong> Classical RK4 is not a Lie-group or quadratic-invariant-preserving integrator. For constant angular velocity magnitude $\omega = \|\boldsymbol{\omega}'_i\|_2$, the exact solution is a rotation on the 4-sphere $S^3$ with eigenvalue $\pm i\omega/2$. The RK4 stability amplification factor $R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ evaluated at $z = i\frac{\omega h}{2}$ satisfies:
+   $$
+   |R(i\theta)|^2 = 1 - \frac{\theta^6}{72} + \frac{\theta^8}{576}, \qquad \theta = \frac{\omega h}{2}
+   $$
+   Notice the astonishing sixth-order accuracy in norm preservation! At $\omega = 10\text{ rad/s}$ and $h = 0.001\text{ s}$, $\theta = 0.005$, so the norm-squared drift per substep is only $\theta^6 / 72 \approx 2.2 \times 10^{-16}$—at the level of IEEE-754 double-precision round-off! Across multi-second 3D chains in <code>msim-core</code>'s <code>test_chains</code> suite at $h = 0.001\text{ s}$, $|\|\mathbf{p}_i\|^2 - 1|$ stays well below <strong>$10^{-8}$</strong>.</li>
+<li><strong>Engineering caution:</strong> Because there is no post-step renormalization in <code>v0.7.1</code>, simulations combining very high spin rates ($\omega \gtrsim 200\text{ rad/s}$) with large substeps or very long durations should reduce <code>SetStepSize</code> (or monitor $\|\mathbf{p}_i\|_2 - 1$ via <code>GetBodyEulerParameters(id)</code>) to ensure $\mathbf{A}(\mathbf{p}_i)$ remains orthogonal.</li>
+</ol>
+<h3 id="54-rk4-stability-stiffness-comparison-with-thesis-ode45">5.4 RK4 Stability, Stiffness &amp; Comparison with Thesis <code>ode45</code><a class="headerlink" href="#54-rk4-stability-stiffness-comparison-with-thesis-ode45" title="Permanent link">&para;</a></h3>
+<p>Applying RK4 to a linear test mode $\dot{y} = \mu y$ yields $y_{n+1} = R(\mu h)\,y_n$, which is stable when $|R(\mu h)| \le 1$:</p>
+<ul>
+<li><strong>Purely oscillatory mode ($\mu = \pm i\omega_n$, undamped spring–mass):</strong> Stable for:
+  $$
+  \omega_n\,h \le 2\sqrt{2} \approx 2.828
+  $$
+  <em>Worked check (<code>quarter_car</code> built-in model):</em> The stiffest mode is the unsprung wheel ($m_w = 35\text{ kg}$) on the tire spring ($k_t = 160{,}000\text{ N/m}$) plus suspension ($k_s = 16{,}000\text{ N/m}$):
+  $$
+  \omega_{\max} \approx \sqrt{\frac{k_t + k_s}{m_w}} = \sqrt{\frac{176{,}000}{35}} \approx 70.9\text{ rad/s} \implies \omega_{\max}\,h \approx 0.071 \ll 2.828
+  $$
+  So <code>quarter_car</code> is comfortably stable and accurate at $h = 0.001\text{ s}$!</li>
+<li><strong>Purely damped / Baumgarte mode ($\mu = -\alpha$):</strong> Stable for:
+  $$
+  \alpha\,h \le 2.785
+  $$
+  At $h = 0.001\text{ s}$, even $\alpha = 10$ gives $\alpha h = 0.01 \ll 2.785$.</li>
+</ul>
+<blockquote>
+<p><strong>Why Fixed-Step RK4 Instead of the Thesis's Adaptive <code>ode45</code>?</strong>
+John Dye's 2011 MATLAB thesis used MATLAB's adaptive Dormand–Prince RK4(5) solver (<code>ode45</code>). Modern <code>msim-core</code> deliberately chose <strong>deterministic fixed-step RK4</strong> (<code>ml::RK4::Step</code>) for three engineering reasons:
+1. <strong>Real-time interactive stepping:</strong> Predictable, bounded wall-clock cost per <code>Step()</code> for <code>msim-gui</code>'s real-time loop and closed-loop signal-block controllers.
+2. <strong>Zero-allocation execution:</strong> Fixed substep buffers eliminate dynamic trajectory resizing during stepping.
+3. <strong>Bit-for-bit determinism:</strong> Identical step sequences enable SHA-256 regression testing (<code>tests/scenarios</code>) across builds.</p>
+<p>As seen in the thesis's 2D FEM beam-pendulum study (<a href="../05-dynamics-and-forces/#64-multiphysics-extensibility-2d-fem-flexible-beam-and-pendulum-coupling">Lecture 5</a>), any explicit Runge–Kutta method—fixed or adaptive—will struggle on severely stiff systems ($\omega_{\max} \gg 10^3\text{ rad/s}$), where smaller step sizes (e.g., <code>SetStepSize(0.0001)</code> giving $h = 10^{-4}\text{ s}$) or future implicit DAE integrators (BDF / HHT-$\alpha$ / Generalized-$\alpha$) are required.</p>
+</blockquote>
+<hr />
+<h2 id="6-theory-to-code-cross-reference">6. Theory-to-Code Cross-Reference<a class="headerlink" href="#6-theory-to-code-cross-reference" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Theoretical Concept</th>
+<th>Formula / Parameter</th>
+<th><code>msim-core</code> / <code>msim-mathlib</code> Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baumgarte stabilization</td>
+<td>$\boldsymbol{\gamma}^* = \boldsymbol{\gamma} - 2\alpha(\mathbf{C}_q\mathbf{v} + \mathbf{C}_t) - \beta^2\mathbf{C}$ (2D: <code>10, 10</code>; 3D: <code>1, 1</code>)</td>
+<td><code>msim-core/src/2D/simenvironment2d.cpp</code> (<code>odefun</code>), <code>src/3D/simenvironment.cpp</code> (<code>odefunspat</code>), <code>include/msim/simulation.h</code></td>
+</tr>
+<tr>
+<td>Schur complement reduction</td>
+<td>$\mathbf{W} = \mathbf{C}_q\mathbf{M}^{-1}\mathbf{C}_q^T$, $\mathbf{R} = \mathbf{C}_q\mathbf{M}^{-1}\mathbf{Q}_e - \boldsymbol{\gamma}^*$</td>
+<td><code>msim-core/src/schursolve.h</code>, <code>src/schursolve.cpp</code> (<code>schurSolve</code>, <code>schurSolveWith</code>)</td>
+</tr>
+<tr>
+<td>Structural sparsity pattern</td>
+<td>Column-wise merged row runs <code>Start</code>, <code>Ranges</code></td>
+<td><code>msim-core/src/schursolve.h</code> (<code>recordCqPattern</code>, <code>forEachCqRun</code>)</td>
+</tr>
+<tr>
+<td>Dispatch thresholds</td>
+<td><code>PatternFrom = 6</code>, <code>CholeskyFrom = 12</code>, <code>PatternInnerFrom = 24</code></td>
+<td><code>msim-core/src/schursolve.h:45-58</code></td>
+</tr>
+<tr>
+<td>1-step augmented iterative refinement</td>
+<td>$\delta\boldsymbol{\lambda} = \mathbf{W}^{-1}(\mathbf{C}_q\mathbf{M}^{-1}\mathbf{r}_1 + \mathbf{r}_2)$</td>
+<td><code>msim-core/src/schursolve.cpp:124-174</code></td>
+</tr>
+<tr>
+<td>Resting fixed-body elimination (C12)</td>
+<td>Omit resting <code>fixed</code> bodies; recover reactions statically</td>
+<td><code>msim-core/src/schursolve.h/.cpp</code> (<code>recordFreeSystem</code>, <code>solveFreeSystem</code>, <code>solveFreeNewton</code>), <code>src/evaluateresults.h</code> (<code>heldBodyReactions</code>)</td>
+</tr>
+<tr>
+<td>Augmented LU fallback</td>
+<td>Full <code>AugMat</code> with <code>ml::LU::Factor(..., 1e-12, err)</code></td>
+<td><code>msim-core/src/schursolve.cpp:269-295</code> (<code>solveAugmented</code>)</td>
+</tr>
+<tr>
+<td>Linear factorizations</td>
+<td>Scaled partial pivoting LU &amp; right-looking SPD Cholesky</td>
+<td><code>msim-mathlib/include/mathlib/LU.h</code>, <code>Cholesky.h</code></td>
+</tr>
+<tr>
+<td>Fixed-step RK4 &amp; substepping</td>
+<td><code>ml::RK4::Step</code>, $n = \max(1, \operatorname{round}(\Delta t / 0.001))$, integer clock</td>
+<td><code>msim-mathlib/include/mathlib/RK4.h</code>, <code>msim-core/src/2D/simenvironment2d.cpp</code>, <code>src/3D/simenvironment.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-review-exercises">7. Review Exercises<a class="headerlink" href="#7-review-exercises" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Drift Quantification:</strong> A planar pendulum of length $L = 1\text{ m}$ swings with constant numerical centripetal acceleration bias $\epsilon_a = 10^{-4}\text{ m/s}^2$ and zero stabilization ($\alpha = \beta = 0$). Assuming $\mathbf{C}_0 = \mathbf{0}, \dot{\mathbf{C}}_0 = \mathbf{0}$, how far has the pin joint separated after $t = 10\text{ s}$? Now set $\alpha = \beta = 10\text{ s}^{-1}$ and compute the steady-state offset $e_{\text{ss}}$ from $\ddot{e} + 2\alpha\dot{e} + \beta^2 e = \epsilon_a$.</li>
+<li><strong>Schur Flop Comparison:</strong> For a 10-body 3D spatial chain connected by 9 spherical joints plus 1 resting fixed ground body ($B' = 54$, $J' = 27$), compare the approximate cubic factorization cost $\frac{2}{3}(B' + J')^3$ of full augmented LU against $\frac{1}{3}J'^3$ of Cholesky Schur complement.</li>
+<li><strong>Iterative Refinement Algebra:</strong> Show that if $\dot{\mathbf{v}}^{(0)}$ and $\boldsymbol{\lambda}^{(0)}$ are updated by $\delta\dot{\mathbf{v}} = \mathbf{M}^{-1}(\mathbf{r}_1 - \mathbf{C}_q^T\delta\boldsymbol{\lambda})$ and $\delta\boldsymbol{\lambda} = \mathbf{W}^{-1}(\mathbf{C}_q\mathbf{M}^{-1}\mathbf{r}_1 + \mathbf{r}_2)$, then in exact arithmetic $(\dot{\mathbf{v}}^{(0)} + \delta\dot{\mathbf{v}},\, \boldsymbol{\lambda}^{(0)} + \delta\boldsymbol{\lambda})$ satisfies the original KKT system identically.</li>
+<li><strong>RK4 Stability Budget:</strong> Suppose you model a stiff contact spring with $k = 10^7\text{ N/m}$ on a $m = 1\text{ kg}$ body using <code>msim-core</code>. Compute $\omega_n = \sqrt{k/m}$ and determine the maximum safe <code>SetStepSize</code> (recall $h = \Delta t / \max(1, \operatorname{round}(\Delta t / 0.001))$) that satisfies $\omega_n h &lt; 2.828$.</li>
+</ol>
+<hr />
+<p><em>Previous: <a href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Force Elements</a> · Next: <a href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ &amp; Python API</a> · <a href="../">Course Index</a></em></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../05-dynamics-and-forces/" class="btn btn-neutral float-left" title="Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../07-software-architecture-and-api/" class="btn btn-neutral float-right" title="Lecture 7: Software Architecture, C++ & Python API">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../05-dynamics-and-forces/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../07-software-architecture-and-api/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/03-spatial-constraints/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lecture 3: Spatial Constraint Primitives & Joints (3D) - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lecture 3: Spatial Constraint Primitives \u0026 Joints (3D)";
+        var mkdocs_page_input_path = "technical\\msim-core\\03-spatial-constraints.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/03-spatial-constraints/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-modular-constraint-philosophy-quasi-velocity-jacobians">1. Modular Constraint Philosophy &amp; Quasi-Velocity Jacobians</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#11-why-dot-products-beat-cross-products">1.1 Why Dot Products Beat Cross Products</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#12-spatial-mobility-formula">1.2 Spatial Mobility Formula</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#13-differentiating-constraints-with-respect-to-6-quasi-velocities">1.3 Differentiating Constraints with Respect to 6 Quasi-Velocities</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-the-four-spatial-building-blocks-primitivesh">2. The Four Spatial Building Blocks (primitives.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-orthonormal-basis-construction-perpendicularpairs-w-v">2.1 Orthonormal Basis Construction — perpendicularPair(s, w, v)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-primitive-1-point-coincidence-sphericalrows-3-equations">2.2 Primitive 1: Point Coincidence — sphericalRows (3 Equations)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#23-primitive-2-orthogonal-axes-dot-1-perpendicular1rows-1-equation">2.3 Primitive 2: Orthogonal Axes (Dot-1) — perpendicular1Rows (1 Equation)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#24-primitive-3-axis-orthogonal-to-connecting-vector-dot-2-perpendicular2rows-1-equation">2.4 Primitive 3: Axis Orthogonal to Connecting Vector (Dot-2) — perpendicular2Rows (1 Equation)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-complete-catalog-of-all-7-spatial-joints-in-msimspatial">3. Complete Catalog of All 7 Spatial Joints in msim::spatial</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-fixed-joint-msimspatialfixedt-fixedh-6-rows">3.1 Fixed Joint — msim::spatial::fixed&lt;T&gt; (fixed.h, 6 Rows)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-spherical-ball-and-socket-joint-msimspatialsphericalt-sphericalh-3-rows">3.2 Spherical (Ball-and-Socket) Joint — msim::spatial::spherical&lt;T&gt; (spherical.h, 3 Rows)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#33-revolute-hinge-joint-msimspatialrevolutet-revoluteh-5-rows">3.3 Revolute (Hinge) Joint — msim::spatial::revolute&lt;T&gt; (revolute.h, 5 Rows)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#34-cylindrical-joint-msimspatialcylindricalt-cylindricalh-4-rows">3.4 Cylindrical Joint — msim::spatial::cylindrical&lt;T&gt; (cylindrical.h, 4 Rows)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#35-prismatic-translational-joint-msimspatialprismatict-prismatich-5-rows">3.5 Prismatic (Translational) Joint — msim::spatial::prismatic&lt;T&gt; (prismatic.h, 5 Rows)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#36-distance-sphericalspherical-massless-link-joint-msimspatialdistancet-distanceh-1-row">3.6 Distance (Spherical–Spherical / Massless Link) Joint — msim::spatial::distance&lt;T&gt; (distance.h, 1 Row)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#37-universal-hooke-cardan-joint-msimspatialuniversalt-universalh-4-rows">3.7 Universal (Hooke / Cardan) Joint — msim::spatial::universal&lt;T&gt; (universal.h, 4 Rows)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-spatial-driving-constraints-driverh">4. Spatial Driving Constraints (driver.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#41-translational-drivers-xdriverjoint-ydriverjoint-zdriverjoint">4.1 Translational Drivers — XDriverJoint, YDriverJoint, ZDriverJoint</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#42-euler-parameter-drivers-e1driverjoint-e2driverjoint-e3driverjoint">4.2 Euler-Parameter Drivers — E1DriverJoint, E2DriverJoint, E3DriverJoint</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-why-msim-core-does-not-need-the-7th-euler-parameter-normalization-constraint">5. Why msim-core Does Not Need the 7th Euler-Parameter Normalization Constraint</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Lecture 3: Spatial Constraint Primitives & Joints (3D)</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/03-spatial-constraints.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../02-planar-constraints/" class="btn btn-neutral float-left" title="Lecture 2: Planar Kinematic Constraints (2D)"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../04-kinematic-analysis/" class="btn btn-neutral float-right" title="Lecture 4: Kinematic Analysis & Inverse Dynamics">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lecture-3-spatial-constraint-primitives-3d-joints-drivers">Lecture 3: Spatial Constraint Primitives, 3D Joints &amp; Drivers<a class="headerlink" href="#lecture-3-spatial-constraint-primitives-3d-joints-drivers" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Learning Objectives</strong></p>
+<p>By the end of this lecture, you will be able to:
+1. Explain why 3D multibody constraints are constructed from <strong>dot-product perpendicular primitives</strong> rather than cross-product parallel conditions.
+2. Derive the position residual $\mathbf{C}$, compact <strong>6-quasi-velocity Jacobian</strong> $\mathbf{C}_{\mathbf{q}}$, and acceleration right-hand side $\boldsymbol{\gamma}$ for the three spatial primitives (<code>sphericalRows</code>, <code>perpendicular1Rows</code>, <code>perpendicular2Rows</code>).
+3. Compose all <strong>7 spatial joints</strong> (<code>fixed</code>, <code>spherical</code>, <code>revolute</code>, <code>cylindrical</code>, <code>prismatic</code>, <code>distance</code>, <code>universal</code>) and <strong>6 spatial drivers</strong> (<code>X/Y/ZDriverJoint</code>, <code>E1/E2/E3DriverJoint</code>) in <code>msim::spatial</code> from these building blocks.
+4. Prove the exact Euler-parameter acceleration identity $\ddot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\dot{\boldsymbol{\omega}}' - \frac{1}{4}\|\boldsymbol{\omega}'\|^2\mathbf{p}$ underlying <code>E1/E2/E3DriverJoint</code>.
+5. Explain why <code>msim-core</code>'s 6-quasi-velocity architecture eliminates the 7th Euler-parameter normalization constraint $\mathbf{p}^T\mathbf{p} - 1 = 0$.</p>
+</blockquote>
+<hr />
+<h2 id="1-modular-constraint-philosophy-quasi-velocity-jacobians">1. Modular Constraint Philosophy &amp; Quasi-Velocity Jacobians<a class="headerlink" href="#1-modular-constraint-philosophy-quasi-velocity-jacobians" title="Permanent link">&para;</a></h2>
+<h3 id="11-why-dot-products-beat-cross-products">1.1 Why Dot Products Beat Cross Products<a class="headerlink" href="#11-why-dot-products-beat-cross-products" title="Permanent link">&para;</a></h3>
+<p>Suppose we wish to force a body-fixed unit vector $\mathbf{s}_j = \mathbf{A}_j\mathbf{s}'_j$ on body $j$ to stay <strong>parallel</strong> to a body-fixed axis $\mathbf{s}_i = \mathbf{A}_i\mathbf{s}'_i$ on body $i$ (as required by revolute, cylindrical, and prismatic joints). Physically, aligning two unit vectors in $\mathbb{R}^3$ removes <strong>2 rotational degrees of freedom</strong>.</p>
+<p>A naive formulation would write the cross-product condition $\mathbf{s}_i \times \mathbf{s}_j = \mathbf{0}$. That yields <strong>3 scalar equations</strong> for only <strong>2 independent restrictions</strong> — the three rows are linearly dependent whenever the joint is assembled, making the constraint Jacobian $\mathbf{C}_{\mathbf{q}}$ permanently rank-deficient!</p>
+<p>Instead, following Nikravesh, Haug, and Lankarani (and John Dye's 2011 thesis), we construct two local unit vectors $\mathbf{w}'_i, \mathbf{v}'_i$ fixed in body $i$ that are mutually orthogonal and perpendicular to $\mathbf{s}'_i$, and impose <strong>two independent scalar dot-product equations</strong>:</p>
+<p>$$
+(\mathbf{A}_i \mathbf{w}'_i)^T (\mathbf{A}_j \mathbf{s}'_j) = 0, \qquad (\mathbf{A}_i \mathbf{v}'_i)^T (\mathbf{A}_j \mathbf{s}'_j) = 0
+$$</p>
+<p>Because $(\mathbf{w}'_i, \mathbf{v}'_i, \hat{\mathbf{s}}'_i)$ spans $\mathbb{R}^3$, forcing $\mathbf{A}_j\mathbf{s}'_j$ to be orthogonal to both $\mathbf{A}_i\mathbf{w}'_i$ and $\mathbf{A}_i\mathbf{v}'_i$ forces it to lie strictly along $\mathbf{A}_i\hat{\mathbf{s}}'_i$ using <strong>exactly 2 linearly independent rows</strong>.</p>
+<h3 id="12-spatial-mobility-formula">1.2 Spatial Mobility Formula<a class="headerlink" href="#12-spatial-mobility-formula" title="Permanent link">&para;</a></h3>
+<p>In <code>msim::spatial</code>, each body $i \in \{0, \dots, n_b - 1\}$ has 6 velocity degrees of freedom (<code>BodyDOFd</code> $= 6 n_b$). With $J$ independent scalar constraint equations, the spatial Grübler–Kutzbach mobility formula is:</p>
+<p>$$
+M = 6 n_b - J = 6(n_b - 1) - J_{\text{internal}}
+$$</p>
+<p>where the 6 constraints of a <code>fixed</code> joint on ground (<code>ID = 0</code>) account for the $-6$ term.</p>
+<h3 id="13-differentiating-constraints-with-respect-to-6-quasi-velocities">1.3 Differentiating Constraints with Respect to 6 Quasi-Velocities<a class="headerlink" href="#13-differentiating-constraints-with-respect-to-6-quasi-velocities" title="Permanent link">&para;</a></h3>
+<p>In Lecture 1, we showed that <code>msim::spatial</code> stores 7 position coordinates per body ($\mathbf{q}_i = [\mathbf{R}_i^T, \mathbf{p}_i^T]^T$) but 6 <strong>quasi-velocities</strong> per body:</p>
+<p>$$
+\mathbf{v}_i = \begin{bmatrix} \dot{\mathbf{R}}_i \\ \boldsymbol{\omega}'_i \end{bmatrix} \in \mathbb{R}^6, \qquad
+\dot{\mathbf{v}}_i = \begin{bmatrix} \ddot{\mathbf{R}}_i \\ \dot{\boldsymbol{\omega}}'_i \end{bmatrix} \in \mathbb{R}^6
+$$</p>
+<p>Correspondingly, an infinitesimal <strong>virtual displacement</strong> of body $i$ is $[\delta\mathbf{R}_i^T,\; \delta\boldsymbol{\pi}'^T_i]^T \in \mathbb{R}^6$, where $\delta\boldsymbol{\pi}'_i$ is the infinitesimal rotation vector expressed in body $i$'s local frame (matching $\boldsymbol{\omega}'_i\,dt$). For any constant body-fixed vector $\mathbf{s}'_i$ with global image $\mathbf{s}_i = \mathbf{A}_i\mathbf{s}'_i$:</p>
+<p>$$
+\dot{\mathbf{s}}_i = \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i = -\mathbf{A}_i\tilde{\mathbf{s}}'_i\boldsymbol{\omega}'_i
+\qquad \Longleftrightarrow \qquad
+\delta\mathbf{s}_i = -\mathbf{A}_i\tilde{\mathbf{s}}'_i\,\delta\boldsymbol{\pi}'_i
+$$</p>
+<p>$$
+\ddot{\mathbf{s}}_i = -\mathbf{A}_i\tilde{\mathbf{s}}'_i\dot{\boldsymbol{\omega}}'_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i
+$$</p>
+<p>This single formula makes computing spatial constraint Jacobians remarkably clean: differentiate any constraint $\mathbf{C}(\mathbf{q}, t) = \mathbf{0}$ once with respect to time, collect the coefficients of $\mathbf{v}_i = [\dot{\mathbf{R}}_i^T, \boldsymbol{\omega}'^T_i]^T$ and $\mathbf{v}_j = [\dot{\mathbf{R}}_j^T, \boldsymbol{\omega}'^T_j]^T$ to obtain the $J \times 6 n_b$ Jacobian $\mathbf{C}_{\mathbf{q}}$, and differentiate once more to move all quadratic angular-velocity terms into $\boldsymbol{\gamma}$ (<code>ISData.Qd</code>)!</p>
+<hr />
+<h2 id="2-the-four-spatial-building-blocks-primitivesh">2. The Four Spatial Building Blocks (<code>primitives.h</code>)<a class="headerlink" href="#2-the-four-spatial-building-blocks-primitivesh" title="Permanent link">&para;</a></h2>
+<p>All composite 3D joints in <code>msim-core</code> are built from four template helpers in <code>msim-core/include/msim/3D/constraints/primitives.h</code>:</p>
+<blockquote>
+<p><strong>Notation Note for §§2–3:</strong> To match the C++ parameter names in <code>primitives.h</code> and the joint headers (<code>Pi</code>, <code>Pj</code>, <code>a</code>, <code>b</code>, <code>s</code>, <code>w</code>, <code>v</code>), Sections 2 and 3 drop primes on local body-fixed joint geometry vectors ($\mathbf{P}_i, \mathbf{P}_j, \mathbf{a}, \mathbf{b}, \mathbf{s}_i, \mathbf{w}_i, \mathbf{v}_i$ are all constant body-frame vectors, while their global images are written explicitly as $\mathbf{A}_i\mathbf{P}_i$, $\mathbf{A} = \mathbf{A}_i\mathbf{a}$, $\mathbf{B} = \mathbf{A}_j\mathbf{b}$, etc.). Angular velocities $\boldsymbol{\omega}'_i, \boldsymbol{\omega}'_j$ retain primes throughout.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    PP[&quot;perpendicularPair(s, w, v)&lt;br/&gt;Right-handed orthonormal triad&quot;]
+    SPH[&quot;sphericalRows (3 eqs)&lt;br/&gt;Point coincidence&quot;]
+    P1[&quot;perpendicular1Rows (1 eq)&lt;br/&gt;(Ai*a)^T (Aj*b) = 0&quot;]
+    P2[&quot;perpendicular2Rows (1 eq)&lt;br/&gt;(Ai*a)^T d_ij = 0&quot;]
+
+    SPH --&gt; J_SPH[&quot;spherical (3)&quot;]
+    SPH --&gt; J_REV[&quot;revolute (5)&quot;]
+    P1 --&gt; J_REV
+    PP --&gt; J_REV
+
+    P2 --&gt; J_CYL[&quot;cylindrical (4)&quot;]
+    P1 --&gt; J_CYL
+    PP --&gt; J_CYL
+
+    P2 --&gt; J_PRIS[&quot;prismatic (5)&quot;]
+    P1 --&gt; J_PRIS
+    PP --&gt; J_PRIS
+
+    SPH --&gt; J_UNI[&quot;universal (4)&quot;]
+    P1 --&gt; J_UNI
+</code></pre>
+<h3 id="21-orthonormal-basis-construction-perpendicularpairs-w-v">2.1 Orthonormal Basis Construction — <code>perpendicularPair(s, w, v)</code><a class="headerlink" href="#21-orthonormal-basis-construction-perpendicularpairs-w-v" title="Permanent link">&para;</a></h3>
+<p>Given an arbitrary nonzero body-frame axis vector $\mathbf{s} \in \mathbb{R}^3$, <code>perpendicularPair</code> constructs two mutually orthogonal unit vectors $\mathbf{w}, \mathbf{v}$ perpendicular to $\mathbf{s}$ so that $(\mathbf{w}, \mathbf{v}, \hat{\mathbf{s}})$ is a right-handed orthonormal triad:</p>
+<ol>
+<li>Compute $b = \max(|s_x|, |s_y|, |s_z|)$. If $b = 0$, return $\mathbf{w} = \mathbf{v} = \mathbf{0}$ (writing zero rows so the solver cleanly flags a singular matrix).</li>
+<li>Scale $\mathbf{r} = \mathbf{s}/b$ (eliminating overflow/underflow for very large or tiny axis vectors) and normalize $\hat{\mathbf{u}} = \mathbf{r}/\|\mathbf{r}\|_2$.</li>
+<li>Select the coordinate unit vector $\mathbf{e}_k \in \{\hat{\mathbf{i}}, \hat{\mathbf{j}}, \hat{\mathbf{k}}\}$ corresponding to the <strong>smallest</strong> $|\hat{u}_k|$. Because $\hat{u}_x^2 + \hat{u}_y^2 + \hat{u}_z^2 = 1$, the smallest component satisfies $|\hat{u}_k| \le 1/\sqrt{3}$, which guarantees:
+   $$
+   \|\hat{\mathbf{u}} \times \mathbf{e}_k\|_2 = \sqrt{1 - \hat{u}_k^2} \ge \sqrt{\frac{2}{3}} \approx 0.8165
+   $$
+   Thus the cross product <strong>never degenerates</strong> for any $\mathbf{s} \neq \mathbf{0}$! <em>(This replaces the 2011 thesis's <code>twoperpvect3D.m</code>, which could degenerate along specific directions.)</em></li>
+<li>Set $\mathbf{c} = \tilde{\hat{\mathbf{u}}}\mathbf{e}_k$, $\mathbf{w} = \mathbf{c}/\|\mathbf{c}\|_2$, and $\mathbf{v} = \tilde{\hat{\mathbf{u}}}\mathbf{w}$.</li>
+</ol>
+<hr />
+<h3 id="22-primitive-1-point-coincidence-sphericalrows-3-equations">2.2 Primitive 1: Point Coincidence — <code>sphericalRows</code> (3 Equations)<a class="headerlink" href="#22-primitive-1-point-coincidence-sphericalrows-3-equations" title="Permanent link">&para;</a></h3>
+<p>Constrains point $\mathbf{P}_i$ fixed in body $i$ to coincide with point $\mathbf{P}_j$ fixed in body $j$.</p>
+<h4 id="position-constraint-mathbfc">Position Constraint $\mathbf{C}$<a class="headerlink" href="#position-constraint-mathbfc" title="Permanent link">&para;</a></h4>
+<p>$$
+\mathbf{\Phi}^{\text{sph}} = \mathbf{R}_i + \mathbf{A}_i \mathbf{P}_i - \mathbf{R}_j - \mathbf{A}_j \mathbf{P}_j = \mathbf{0} \in \mathbb{R}^3
+$$</p>
+<h4 id="velocity-jacobian-mathbfc_mathbfq">Velocity &amp; Jacobian $\mathbf{C}_{\mathbf{q}}$<a class="headerlink" href="#velocity-jacobian-mathbfc_mathbfq" title="Permanent link">&para;</a></h4>
+<p>Differentiating once using $\dot{\mathbf{s}}_k = -\mathbf{A}_k\tilde{\mathbf{P}}_k\boldsymbol{\omega}'_k$:</p>
+<p>$$
+\dot{\mathbf{\Phi}}^{\text{sph}} = \dot{\mathbf{R}}_i - \mathbf{A}_i\tilde{\mathbf{P}}_i\boldsymbol{\omega}'_i - \dot{\mathbf{R}}_j + \mathbf{A}_j\tilde{\mathbf{P}}_j\boldsymbol{\omega}'_j = \mathbf{0}
+$$</p>
+<p>Therefore, the $3\times 6$ Jacobian blocks on body $i$ (cols <code>6*i..6*i+5</code>) and body $j$ (cols <code>6*j..6*j+5</code>) are:</p>
+<p>$$
+\mathbf{\Phi}_{\mathbf{q}_i}^{\text{sph}} = \begin{bmatrix} \mathbf{I}_3 &amp; -\mathbf{A}_i\tilde{\mathbf{P}}_i \end{bmatrix}, \qquad
+\mathbf{\Phi}_{\mathbf{q}_j}^{\text{sph}} = \begin{bmatrix} -\mathbf{I}_3 &amp; +\mathbf{A}_j\tilde{\mathbf{P}}_j \end{bmatrix}
+$$</p>
+<h4 id="acceleration-right-hand-side-boldsymbolgamma">Acceleration &amp; Right-Hand Side $\boldsymbol{\gamma}$<a class="headerlink" href="#acceleration-right-hand-side-boldsymbolgamma" title="Permanent link">&para;</a></h4>
+<p>Differentiating once more using $\ddot{\mathbf{s}}_k = -\mathbf{A}_k\tilde{\mathbf{P}}_k\dot{\boldsymbol{\omega}}'_k + \mathbf{A}_k\tilde{\boldsymbol{\omega}}'_k\tilde{\boldsymbol{\omega}}'_k\mathbf{P}_k$:</p>
+<p>$$
+\ddot{\mathbf{\Phi}}^{\text{sph}} = \ddot{\mathbf{R}}_i - \mathbf{A}_i\tilde{\mathbf{P}}_i\dot{\boldsymbol{\omega}}'_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{P}_i - \ddot{\mathbf{R}}_j + \mathbf{A}_j\tilde{\mathbf{P}}_j\dot{\boldsymbol{\omega}}'_j - \mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{P}_j = \mathbf{0}
+$$</p>
+<p>Moving the centripetal terms to the right-hand side gives:</p>
+<p>$$
+\boldsymbol{\gamma}^{\text{sph}} = -\mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{P}_i + \mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{P}_j
+$$</p>
+<hr />
+<h3 id="23-primitive-2-orthogonal-axes-dot-1-perpendicular1rows-1-equation">2.3 Primitive 2: Orthogonal Axes (Dot-1) — <code>perpendicular1Rows</code> (1 Equation)<a class="headerlink" href="#23-primitive-2-orthogonal-axes-dot-1-perpendicular1rows-1-equation" title="Permanent link">&para;</a></h3>
+<p>Constrains a constant vector $\mathbf{a}$ fixed in body $i$ to remain perpendicular to a constant vector $\mathbf{b}$ fixed in body $j$. Define their global images and time derivatives:</p>
+<p>$$
+\mathbf{A} \equiv \mathbf{A}_i\mathbf{a}, \qquad \mathbf{B} \equiv \mathbf{A}_j\mathbf{b}, \qquad
+\dot{\mathbf{A}} = \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{a} = -\mathbf{A}_i\tilde{\mathbf{a}}\boldsymbol{\omega}'_i, \qquad
+\dot{\mathbf{B}} = \mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\mathbf{b} = -\mathbf{A}_j\tilde{\mathbf{b}}\boldsymbol{\omega}'_j
+$$</p>
+<h4 id="position-constraint-c">Position Constraint $C$<a class="headerlink" href="#position-constraint-c" title="Permanent link">&para;</a></h4>
+<p>$$
+\Phi^{\perp 1} = \mathbf{A}^T \mathbf{B} = (\mathbf{A}_i\mathbf{a})^T(\mathbf{A}_j\mathbf{b}) = 0
+$$</p>
+<h4 id="velocity-jacobian-mathbfc_mathbfq_1">Velocity &amp; Jacobian $\mathbf{C}_{\mathbf{q}}$<a class="headerlink" href="#velocity-jacobian-mathbfc_mathbfq_1" title="Permanent link">&para;</a></h4>
+<p>By the product rule:</p>
+<p>$$
+\dot{\Phi}^{\perp 1} = \dot{\mathbf{A}}^T\mathbf{B} + \mathbf{A}^T\dot{\mathbf{B}} = \mathbf{B}^T(-\mathbf{A}_i\tilde{\mathbf{a}}\boldsymbol{\omega}'_i) + \mathbf{A}^T(-\mathbf{A}_j\tilde{\mathbf{b}}\boldsymbol{\omega}'_j) = 0
+$$</p>
+<p>Translation does not affect relative orientation, so the translational columns vanish identically, leaving the $1\times 6$ Jacobian blocks:</p>
+<p>$$
+\mathbf{\Phi}_{\mathbf{q}_i}^{\perp 1} = \begin{bmatrix} \mathbf{0}_{1\times 3} &amp; -\mathbf{B}^T\mathbf{A}_i\tilde{\mathbf{a}} \end{bmatrix}, \qquad
+\mathbf{\Phi}_{\mathbf{q}_j}^{\perp 1} = \begin{bmatrix} \mathbf{0}_{1\times 3} &amp; -\mathbf{A}^T\mathbf{A}_j\tilde{\mathbf{b}} \end{bmatrix}
+$$</p>
+<h4 id="acceleration-right-hand-side-boldsymbolgamma_1">Acceleration &amp; Right-Hand Side $\boldsymbol{\gamma}$<a class="headerlink" href="#acceleration-right-hand-side-boldsymbolgamma_1" title="Permanent link">&para;</a></h4>
+<p>Differentiating once more:</p>
+<p>$$
+\ddot{\Phi}^{\perp 1} = \ddot{\mathbf{A}}^T\mathbf{B} + 2\dot{\mathbf{A}}^T\dot{\mathbf{B}} + \mathbf{A}^T\ddot{\mathbf{B}} = 0
+$$</p>
+<p>Substituting $\ddot{\mathbf{A}} = -\mathbf{A}_i\tilde{\mathbf{a}}\dot{\boldsymbol{\omega}}'_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{a}$ and $\ddot{\mathbf{B}} = -\mathbf{A}_j\tilde{\mathbf{b}}\dot{\boldsymbol{\omega}}'_j + \mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{b}$, then moving every velocity-only term to the right-hand side yields:</p>
+<p>$$
+\gamma^{\perp 1} = -2\dot{\mathbf{A}}^T\dot{\mathbf{B}} - \mathbf{B}^T\mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{a} - \mathbf{A}^T\mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{b}
+$$</p>
+<hr />
+<h3 id="24-primitive-3-axis-orthogonal-to-connecting-vector-dot-2-perpendicular2rows-1-equation">2.4 Primitive 3: Axis Orthogonal to Connecting Vector (Dot-2) — <code>perpendicular2Rows</code> (1 Equation)<a class="headerlink" href="#24-primitive-3-axis-orthogonal-to-connecting-vector-dot-2-perpendicular2rows-1-equation" title="Permanent link">&para;</a></h3>
+<p>Constrains a constant vector $\mathbf{a}$ fixed in body $i$ to remain perpendicular to the point-to-point connecting vector $\mathbf{d}_{ij}$ running from point $\mathbf{P}_i$ on body $i$ to point $\mathbf{P}_j$ on body $j$:</p>
+<p>$$
+\mathbf{d}_{ij} \equiv \mathbf{R}_j + \mathbf{A}_j\mathbf{P}_j - \mathbf{R}_i - \mathbf{A}_i\mathbf{P}_i
+$$</p>
+<p>Define $\mathbf{A} = \mathbf{A}_i\mathbf{a}$, $\dot{\mathbf{A}} = \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{a}$, and the velocity and centripetal parts of $\mathbf{d}_{ij}$:</p>
+<p>$$
+\dot{\mathbf{d}}_{ij} = \dot{\mathbf{R}}_j + \mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\mathbf{P}_j - \dot{\mathbf{R}}_i - \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{P}_i, \qquad
+\mathbf{e} \equiv \mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{P}_j - \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{P}_i
+$$</p>
+<h4 id="position-constraint-c_1">Position Constraint $C$<a class="headerlink" href="#position-constraint-c_1" title="Permanent link">&para;</a></h4>
+<p>$$
+\Phi^{\perp 2} = \mathbf{A}^T\mathbf{d}_{ij} = (\mathbf{A}_i\mathbf{a})^T\mathbf{d}_{ij} = 0
+$$</p>
+<h4 id="velocity-jacobian-mathbfc_mathbfq_2">Velocity &amp; Jacobian $\mathbf{C}_{\mathbf{q}}$<a class="headerlink" href="#velocity-jacobian-mathbfc_mathbfq_2" title="Permanent link">&para;</a></h4>
+<p>Differentiating by the product rule:</p>
+<p>$$
+\dot{\Phi}^{\perp 2} = \dot{\mathbf{A}}^T\mathbf{d}_{ij} + \mathbf{A}^T\dot{\mathbf{d}}_{ij}
+= \mathbf{d}_{ij}^T(-\mathbf{A}_i\tilde{\mathbf{a}}\boldsymbol{\omega}'_i) + \mathbf{A}^T\left(\dot{\mathbf{R}}_j - \mathbf{A}_j\tilde{\mathbf{P}}_j\boldsymbol{\omega}'_j - \dot{\mathbf{R}}_i + \mathbf{A}_i\tilde{\mathbf{P}}_i\boldsymbol{\omega}'_i\right) = 0
+$$</p>
+<p>Now observe the elegant cancellation on the last term for body $i$ using $\mathbf{A}_i^T\mathbf{A}_i = \mathbf{I}_3$:</p>
+<p>$$
+\mathbf{A}^T \mathbf{A}_i \tilde{\mathbf{P}}_i = (\mathbf{A}_i\mathbf{a})^T \mathbf{A}_i \tilde{\mathbf{P}}_i = \mathbf{a}^T (\mathbf{A}_i^T\mathbf{A}_i) \tilde{\mathbf{P}}_i = \mathbf{a}^T \tilde{\mathbf{P}}_i
+$$</p>
+<p>Collecting the coefficients of $[\dot{\mathbf{R}}_i^T, \boldsymbol{\omega}'^T_i]$ and $[\dot{\mathbf{R}}_j^T, \boldsymbol{\omega}'^T_j]$ gives the exact $1\times 6$ Jacobian blocks implemented in <code>primitives.h:151-159</code>:</p>
+<p>$$
+\mathbf{\Phi}_{\mathbf{q}_i}^{\perp 2} = \begin{bmatrix} -\mathbf{A}^T &amp; -\mathbf{d}_{ij}^T\mathbf{A}_i\tilde{\mathbf{a}} + \mathbf{a}^T\tilde{\mathbf{P}}_i \end{bmatrix}, \qquad
+\mathbf{\Phi}_{\mathbf{q}_j}^{\perp 2} = \begin{bmatrix} +\mathbf{A}^T &amp; -\mathbf{A}^T\mathbf{A}_j\tilde{\mathbf{P}}_j \end{bmatrix}
+$$</p>
+<h4 id="acceleration-right-hand-side-boldsymbolgamma_2">Acceleration &amp; Right-Hand Side $\boldsymbol{\gamma}$<a class="headerlink" href="#acceleration-right-hand-side-boldsymbolgamma_2" title="Permanent link">&para;</a></h4>
+<p>Differentiating once more:</p>
+<p>$$
+\ddot{\Phi}^{\perp 2} = \ddot{\mathbf{A}}^T\mathbf{d}_{ij} + 2\dot{\mathbf{A}}^T\dot{\mathbf{d}}_{ij} + \mathbf{A}^T\ddot{\mathbf{d}}_{ij} = 0
+$$</p>
+<p>Since $\ddot{\mathbf{A}} = -\mathbf{A}_i\tilde{\mathbf{a}}\dot{\boldsymbol{\omega}}'_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{a}$ and $\ddot{\mathbf{d}}_{ij} = (\text{acceleration terms}) + \mathbf{e}$, moving all velocity-only terms to the right-hand side yields:</p>
+<p>$$
+\gamma^{\perp 2} = -\left(\mathbf{d}_{ij}^T\mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{a} + 2\dot{\mathbf{A}}^T\dot{\mathbf{d}}_{ij} + \mathbf{A}^T\mathbf{e}\right)
+$$</p>
+<blockquote>
+<p><strong>Performance Note (v0.6.0 Shared-Product Overloads):</strong> In <code>primitives.h</code>, each row helper provides a fast overload that accepts shared sub-expressions (<code>Aj*Wj</code>, <code>Ai*a</code>, <code>Aj*b</code>, <code>d</code>, <code>dd</code>, <code>e</code>) precomputed once by the owning joint. Because <code>A*B*x</code> associates as <code>(A*B)*x</code>, passing precomputed <code>AjWj = Aj * Wj</code> preserves exact IEEE-754 operation order — giving <strong>bit-for-bit identical</strong> results while avoiding redundant $3\times 3$ matrix multiplications across a 4- or 5-row joint.</p>
+</blockquote>
+<hr />
+<h2 id="3-complete-catalog-of-all-7-spatial-joints-in-msimspatial">3. Complete Catalog of All 7 Spatial Joints in <code>msim::spatial</code><a class="headerlink" href="#3-complete-catalog-of-all-7-spatial-joints-in-msimspatial" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Joint Class</th>
+<th>Header</th>
+<th>Rows (<code>jointdof</code>)</th>
+<th>DOF Remaining</th>
+<th>Geometric Composition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fixed&lt;T&gt;</code></td>
+<td><code>fixed.h</code></td>
+<td>6</td>
+<td>0</td>
+<td>Locks $\mathbf{R}_i = \mathbf{R}_{i,0}$ and $\mathbf{e}_i = \mathbf{e}_{i,0}$ ($\mathbf{C}_{\mathbf{q}_i} = \mathbf{I}_6$)</td>
+</tr>
+<tr>
+<td><code>spherical&lt;T&gt;</code></td>
+<td><code>spherical.h</code></td>
+<td>3</td>
+<td>3</td>
+<td>1× <code>sphericalRows(Pi, Pj)</code></td>
+</tr>
+<tr>
+<td><code>revolute&lt;T&gt;</code></td>
+<td><code>revolute.h</code></td>
+<td>5</td>
+<td>1</td>
+<td>1× <code>sphericalRows(Pi, Pj)</code> + 2× <code>perpendicular1Rows</code> ($\mathbf{w}_i\perp\mathbf{s}_j$, $\mathbf{v}_i\perp\mathbf{s}_j$)</td>
+</tr>
+<tr>
+<td><code>cylindrical&lt;T&gt;</code></td>
+<td><code>cylindrical.h</code></td>
+<td>4</td>
+<td>2</td>
+<td>2× <code>perpendicular2Rows</code> ($\mathbf{w}_i\perp\mathbf{d}_{ij}$, $\mathbf{v}_i\perp\mathbf{d}_{ij}$) + 2× <code>perpendicular1Rows</code> ($\mathbf{w}_i\perp\mathbf{s}_j$, $\mathbf{v}_i\perp\mathbf{s}_j$)</td>
+</tr>
+<tr>
+<td><code>prismatic&lt;T&gt;</code></td>
+<td><code>prismatic.h</code></td>
+<td>5</td>
+<td>1</td>
+<td>4× <code>cylindrical</code> rows + 1× <code>perpendicular1Rows</code> ($\mathbf{v}_i\perp\mathbf{h}_j$)</td>
+</tr>
+<tr>
+<td><code>distance&lt;T&gt;</code></td>
+<td><code>distance.h</code></td>
+<td>1</td>
+<td>5</td>
+<td>$\mathbf{d}_{ij}^T\mathbf{d}_{ij} - L^2 = 0$ (massless link)</td>
+</tr>
+<tr>
+<td><code>universal&lt;T&gt;</code></td>
+<td><code>universal.h</code></td>
+<td>4</td>
+<td>2</td>
+<td>1× <code>sphericalRows(Pi, Pj)</code> + 1× <code>perpendicular1Rows</code> ($\mathbf{s}_i\perp\mathbf{s}_j$)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-fixed-joint-msimspatialfixedt-fixedh-6-rows">3.1 Fixed Joint — <code>msim::spatial::fixed&lt;T&gt;</code> (<code>fixed.h</code>, 6 Rows)<a class="headerlink" href="#31-fixed-joint-msimspatialfixedt-fixedh-6-rows" title="Permanent link">&para;</a></h3>
+<p>Locks body $i$ (<code>Bodyj = 0</code>) to its initial defined pose <code>Bodies[i].Position</code> ($\mathbf{R}_{i,0}$) and <code>Bodies[i].ErulerP</code> ($[e_{0,0}, e_{1,0}, e_{2,0}, e_{3,0}]^T$):</p>
+<p>$$
+\mathbf{\Phi}^{\text{fix}} = \begin{bmatrix} x_i - x_{i,0} \\ y_i - y_{i,0} \\ z_i - z_{i,0} \\ e_{1,i} - e_{1,i,0} \\ e_{2,i} - e_{2,i,0} \\ e_{3,i} - e_{3,i,0} \end{bmatrix} = \mathbf{0}, \qquad
+\mathbf{\Phi}_{\mathbf{q}_i}^{\text{fix}} = \mathbf{I}_6, \qquad
+\boldsymbol{\gamma}^{\text{fix}} = \mathbf{0}
+$$</p>
+<blockquote>
+<p><strong>Subtlety on Rows 3–5:</strong> Notice that rows 3–5 evaluate the vector-part Euler-parameter residual $\mathbf{e}_i - \mathbf{e}_{i,0}$ while writing $\mathbf{I}_3$ (rather than $\frac{1}{2}(e_0\mathbf{I}_3 + \tilde{\mathbf{e}})$) in the $\boldsymbol{\omega}'_i$ columns. Under Baumgarte stabilization, this enforces $\dot{\boldsymbol{\omega}}'_i = -2\alpha\boldsymbol{\omega}'_i - \beta^2(\mathbf{e}_i - \mathbf{e}_{i,0})$, which has the exact same zero-velocity null space ($\boldsymbol{\omega}'_i = \mathbf{0}$) and exact static equilibrium at $\mathbf{e}_i = \mathbf{e}_{i,0}$. Better still, whenever body $i$ starts at rest (<code>Velocity == 0</code> and <code>AngularVelocity == 0</code>), <strong>C12 static elimination</strong> removes body $i$ and all 6 rows of its fixed joint from the linear solve entirely, guaranteeing bit-constant pose (<code>+0.0</code> drift) while recovering exact reaction forces and moments in <code>EvaluateResults()</code>.</p>
+</blockquote>
+<h3 id="32-spherical-ball-and-socket-joint-msimspatialsphericalt-sphericalh-3-rows">3.2 Spherical (Ball-and-Socket) Joint — <code>msim::spatial::spherical&lt;T&gt;</code> (<code>spherical.h</code>, 3 Rows)<a class="headerlink" href="#32-spherical-ball-and-socket-joint-msimspatialsphericalt-sphericalh-3-rows" title="Permanent link">&para;</a></h3>
+<p>Implements the three <code>sphericalRows</code> equations (§2.2) directly, constraining $\mathbf{P}_i$ on body $i$ to coincide with $\mathbf{P}_j$ on body $j$ while leaving all 3 relative rotational DOFs free. The Lagrange multiplier vector $\boldsymbol{\lambda} \in \mathbb{R}^3$ is the world-frame reaction force exerted by body $i$ <strong>on body $j$</strong>.</p>
+<h3 id="33-revolute-hinge-joint-msimspatialrevolutet-revoluteh-5-rows">3.3 Revolute (Hinge) Joint — <code>msim::spatial::revolute&lt;T&gt;</code> (<code>revolute.h</code>, 5 Rows)<a class="headerlink" href="#33-revolute-hinge-joint-msimspatialrevolutet-revoluteh-5-rows" title="Permanent link">&para;</a></h3>
+<p>Removes 3 translations and 2 rotations, leaving 1 relative rotation about a shared hinge axis. Given common point $(\mathbf{P}_i, \mathbf{P}_j)$ and second axis points $(\mathbf{Q}_i, \mathbf{Q}_j)$, define local axis vectors $\mathbf{s}_i = \mathbf{P}_i - \mathbf{Q}_i$ and $\mathbf{s}_j = \mathbf{P}_j - \mathbf{Q}_j$ (kept unnormalized as in <code>MotionSim</code>), construct $(\mathbf{w}_i, \mathbf{v}_i) = \texttt{perpendicularPair}(\mathbf{s}_i)$, and assemble:</p>
+<ul>
+<li><strong>Rows <code>dex .. dex+2</code>:</strong> <code>sphericalRows(Pi, Pj)</code> — pins the two hinge points together.</li>
+<li><strong>Row <code>dex+3</code>:</strong> <code>perpendicular1Rows(wi, sj)</code> — $(\mathbf{A}_i\mathbf{w}_i)^T(\mathbf{A}_j\mathbf{s}_j) = 0$.</li>
+<li><strong>Row <code>dex+4</code>:</strong> <code>perpendicular1Rows(vi, sj)</code> — $(\mathbf{A}_i\mathbf{v}_i)^T(\mathbf{A}_j\mathbf{s}_j) = 0$.</li>
+</ul>
+<p>If $\mathbf{Q}_i = \mathbf{P}_i$, then $\mathbf{s}_i = \mathbf{0} \implies \mathbf{w}_i = \mathbf{v}_i = \mathbf{0}$, writing zero rows so the linear solver flags a singular Jacobian.</p>
+<h3 id="34-cylindrical-joint-msimspatialcylindricalt-cylindricalh-4-rows">3.4 Cylindrical Joint — <code>msim::spatial::cylindrical&lt;T&gt;</code> (<code>cylindrical.h</code>, 4 Rows)<a class="headerlink" href="#34-cylindrical-joint-msimspatialcylindricalt-cylindricalh-4-rows" title="Permanent link">&para;</a></h3>
+<p>Allows simultaneous sliding along and rotation about a shared axis (2 DOF remaining). Using $\mathbf{s}_i = \mathbf{P}_i - \mathbf{Q}_i$, $\mathbf{s}_j = \mathbf{P}_j - \mathbf{Q}_j$, and $(\mathbf{w}_i, \mathbf{v}_i) = \texttt{perpendicularPair}(\mathbf{s}_i)$:</p>
+<ul>
+<li><strong>Rows <code>dex+0, dex+1</code>:</strong> <code>perpendicular2Rows(wi, Pi, Pj)</code> and <code>perpendicular2Rows(vi, Pi, Pj)</code> — forces the point-to-point vector $\mathbf{d}_{ij}$ to stay collinear with axis $\mathbf{s}_i$ (removing 2 transverse translations).</li>
+<li><strong>Rows <code>dex+2, dex+3</code>:</strong> <code>perpendicular1Rows(wi, sj)</code> and <code>perpendicular1Rows(vi, sj)</code> — forces axis $\mathbf{s}_j$ to stay parallel to axis $\mathbf{s}_i$ (removing 2 tilts).</li>
+</ul>
+<h3 id="35-prismatic-translational-joint-msimspatialprismatict-prismatich-5-rows">3.5 Prismatic (Translational) Joint — <code>msim::spatial::prismatic&lt;T&gt;</code> (<code>prismatic.h</code>, 5 Rows)<a class="headerlink" href="#35-prismatic-translational-joint-msimspatialprismatict-prismatich-5-rows" title="Permanent link">&para;</a></h3>
+<p>Adds 1 rotational lock to the 4 cylindrical rows to leave 1 pure translational DOF along the slide axis. To lock relative roll at the bodies' <strong>defined initial orientations</strong> $\mathbf{A}_{i0} = \mathbf{A}(\mathbf{p}_{i,0})$ and $\mathbf{A}_{j0} = \mathbf{A}(\mathbf{p}_{j,0})$, <code>prismatic.h</code> maps body $i$'s transverse basis vector $\mathbf{w}_i$ into body $j$'s local frame at $t = 0$:</p>
+<p>$$
+\mathbf{h}_j = \mathbf{A}_{j0}^T \mathbf{A}_{i0} \mathbf{w}_i
+$$</p>
+<p>and appends a 5th row:</p>
+<ul>
+<li><strong>Rows <code>dex+0 .. dex+3</code>:</strong> identical to <code>cylindrical</code>.</li>
+<li><strong>Row <code>dex+4</code>:</strong> <code>perpendicular1Rows(vi, hj)</code> — $(\mathbf{A}_i\mathbf{v}_i)^T(\mathbf{A}_j\mathbf{h}_j) = 0$.</li>
+</ul>
+<p>Verify that this locks twist cleanly: at initial pose, $(\mathbf{A}_{i0}\mathbf{v}_i)^T(\mathbf{A}_{j0}\mathbf{h}_j) = (\mathbf{A}_{i0}\mathbf{v}_i)^T(\mathbf{A}_{i0}\mathbf{w}_i) = \mathbf{v}_i^T\mathbf{w}_i = 0$. When the 4 cylindrical rows hold and body $j$ rotates by angle $\Delta\theta$ about the slide axis $\hat{\mathbf{s}}_i$, $(\mathbf{A}_i\mathbf{v}_i)^T(\mathbf{A}_j\mathbf{h}_j) = \sin(\Delta\theta) = 0$, locking $\Delta\theta = 0$! <em>(This resolves two bugs present in the 2011 MATLAB <code>MotionSim</code> code, where <code>BuildC3D.m</code> reused a prior joint's axis and <code>BuildCq3D.m</code> mixed a global vector into local coordinates.)</em></p>
+<h3 id="36-distance-sphericalspherical-massless-link-joint-msimspatialdistancet-distanceh-1-row">3.6 Distance (Spherical–Spherical / Massless Link) Joint — <code>msim::spatial::distance&lt;T&gt;</code> (<code>distance.h</code>, 1 Row)<a class="headerlink" href="#36-distance-sphericalspherical-massless-link-joint-msimspatialdistancet-distanceh-1-row" title="Permanent link">&para;</a></h3>
+<p>Maintains a constant Euclidean distance $L = \texttt{JointInfo.L} &gt; 0$ between point $\mathbf{P}_i$ on body $i$ and point $\mathbf{P}_j$ on body $j$ (modeling a rigid massless tie rod with spherical ends, removing 1 DOF). Let $\mathbf{d} = \mathbf{R}_j + \mathbf{A}_j\mathbf{P}_j - \mathbf{R}_i - \mathbf{A}_i\mathbf{P}_i$.</p>
+<h4 id="position-constraint">Position Constraint<a class="headerlink" href="#position-constraint" title="Permanent link">&para;</a></h4>
+<p>Using squared distance avoids square roots and division by $\|\mathbf{d}\|$:</p>
+<p>$$
+\Phi^{\text{dist}} = \mathbf{d}^T\mathbf{d} - L^2 = 0
+$$</p>
+<h4 id="velocity-jacobian-mathbfc_mathbfq_3">Velocity &amp; Jacobian $\mathbf{C}_{\mathbf{q}}$<a class="headerlink" href="#velocity-jacobian-mathbfc_mathbfq_3" title="Permanent link">&para;</a></h4>
+<p>Differentiating once gives $\dot{\Phi}^{\text{dist}} = 2\mathbf{d}^T\dot{\mathbf{d}} = 0$, where $\dot{\mathbf{d}} = \dot{\mathbf{R}}_j - \mathbf{A}_j\tilde{\mathbf{P}}_j\boldsymbol{\omega}'_j - \dot{\mathbf{R}}_i + \mathbf{A}_i\tilde{\mathbf{P}}_i\boldsymbol{\omega}'_i$:</p>
+<p>$$
+\mathbf{\Phi}_{\mathbf{q}_i}^{\text{dist}} = \begin{bmatrix} -2\mathbf{d}^T &amp; +2\mathbf{d}^T\mathbf{A}_i\tilde{\mathbf{P}}_i \end{bmatrix}, \qquad
+\mathbf{\Phi}_{\mathbf{q}_j}^{\text{dist}} = \begin{bmatrix} +2\mathbf{d}^T &amp; -2\mathbf{d}^T\mathbf{A}_j\tilde{\mathbf{P}}_j \end{bmatrix}
+$$</p>
+<h4 id="acceleration-right-hand-side-boldsymbolgamma_3">Acceleration &amp; Right-Hand Side $\boldsymbol{\gamma}$<a class="headerlink" href="#acceleration-right-hand-side-boldsymbolgamma_3" title="Permanent link">&para;</a></h4>
+<p>Differentiating once more gives $\ddot{\Phi}^{\text{dist}} = 2\dot{\mathbf{d}}^T\dot{\mathbf{d}} + 2\mathbf{d}^T\ddot{\mathbf{d}} = 0$. Substituting the centripetal part of $\ddot{\mathbf{d}}$ and moving all velocity terms to the RHS yields:</p>
+<p>$$
+\gamma^{\text{dist}} = -2\dot{\mathbf{d}}^T\dot{\mathbf{d}} - 2\mathbf{d}^T\left(\mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{P}_j - \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{P}_i\right)
+$$</p>
+<p><em>(Singularity note: if $L = 0$ or the two points ever coincide so $\mathbf{d} = \mathbf{0}$, the entire Jacobian row vanishes.)</em></p>
+<h3 id="37-universal-hooke-cardan-joint-msimspatialuniversalt-universalh-4-rows">3.7 Universal (Hooke / Cardan) Joint — <code>msim::spatial::universal&lt;T&gt;</code> (<code>universal.h</code>, 4 Rows)<a class="headerlink" href="#37-universal-hooke-cardan-joint-msimspatialuniversalt-universalh-4-rows" title="Permanent link">&para;</a></h3>
+<p>Recommended as future work in Chapter 6 of the 2011 thesis and fully implemented in <code>msim-core</code> (exercised in the built-in <code>cardan_shaft</code> and <code>spatial_slidercrank</code> models), a universal joint connects two shafts through a rigid cross whose yoke arms $\mathbf{s}_i = \mathbf{P}_i - \mathbf{Q}_i$ (on body $i$) and $\mathbf{s}_j = \mathbf{P}_j - \mathbf{Q}_j$ (on body $j$) intersect at the cross center $(\mathbf{P}_i, \mathbf{P}_j)$ and remain permanently perpendicular (leaving 2 rotational DOFs):</p>
+<ul>
+<li><strong>Rows <code>dex+0 .. dex+2</code>:</strong> <code>sphericalRows(Pi, Pj)</code> — keeps the cross center coincident.</li>
+<li><strong>Row <code>dex+3</code>:</strong> <code>perpendicular1Rows(si, sj)</code> — $(\mathbf{A}_i\mathbf{s}_i)^T(\mathbf{A}_j\mathbf{s}_j) = 0$ keeps the two yoke axes orthogonal.</li>
+</ul>
+<hr />
+<h2 id="4-spatial-driving-constraints-driverh">4. Spatial Driving Constraints (<code>driver.h</code>)<a class="headerlink" href="#4-spatial-driving-constraints-driverh" title="Permanent link">&para;</a></h2>
+<p>All six spatial drivers in <code>msim-core/include/msim/3D/constraints/driver.h</code> contribute <code>jointdof = 1</code>, act on <code>Bodyi</code> (<code>Bodyj = 0</code>), and support both plain <code>(Ft, Fdt, Fddt)</code> function pointers and v0.7.0 <code>CalcContextMatrices</code> callbacks (<code>void* Context</code>).</p>
+<h3 id="41-translational-drivers-xdriverjoint-ydriverjoint-zdriverjoint">4.1 Translational Drivers — <code>XDriverJoint</code>, <code>YDriverJoint</code>, <code>ZDriverJoint</code><a class="headerlink" href="#41-translational-drivers-xdriverjoint-ydriverjoint-zdriverjoint" title="Permanent link">&para;</a></h3>
+<p>For axis $k \in \{0, 1, 2\}$ ($x, y, z$):</p>
+<p>$$
+\Phi = R_{i,k} - F(t) = 0, \qquad
+\mathbf{\Phi}_{\mathbf{q}_i} = \mathbf{e}_k^T \text{ (i.e., } \texttt{Cq(dex, 6*i + k) = 1}\text{)}, \qquad
+C_t = -\dot{F}(t), \qquad
+C_{tt} = -\ddot{F}(t), \qquad
+\gamma = +\ddot{F}(t)
+$$</p>
+<p><em>(Fixes B38 and B39 corrected early bugs in <code>XDriverJoint</code> where the column index was <code>i * 7</code> instead of <code>i * 6</code> and <code>Qd</code> had the wrong sign.)</em></p>
+<h3 id="42-euler-parameter-drivers-e1driverjoint-e2driverjoint-e3driverjoint">4.2 Euler-Parameter Drivers — <code>E1DriverJoint</code>, <code>E2DriverJoint</code>, <code>E3DriverJoint</code><a class="headerlink" href="#42-euler-parameter-drivers-e1driverjoint-e2driverjoint-e3driverjoint" title="Permanent link">&para;</a></h3>
+<p>Prescribing an orientation component directly in Euler parameters uses the constraint ($k \in \{1, 2, 3\}$):</p>
+<p>$$
+\Phi = e_{k,i} - F(t) = 0
+$$</p>
+<p>Because <code>msim::spatial</code> differentiates constraints with respect to the <strong>body-frame angular velocity</strong> $\boldsymbol{\omega}'_i$ rather than $\dot{\mathbf{p}}_i$, we must apply the chain rule through Lecture 1's kinematic differential equation $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T\boldsymbol{\omega}'_i$!</p>
+<h4 id="exact-jacobian-row-derivation">Exact Jacobian Row Derivation<a class="headerlink" href="#exact-jacobian-row-derivation" title="Permanent link">&para;</a></h4>
+<p>Recall from Lecture 1:</p>
+<p>$$
+\dot{\mathbf{p}} = \begin{bmatrix} \dot{e}_0 \\ \dot{e}_1 \\ \dot{e}_2 \\ \dot{e}_3 \end{bmatrix}
+= \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'
+= \frac{1}{2}\begin{bmatrix}
+-e_1 &amp; -e_2 &amp; -e_3 \\
+ e_0 &amp; -e_3 &amp;  e_2 \\
+ e_3 &amp;  e_0 &amp; -e_1 \\
+-e_2 &amp;  e_1 &amp;  e_0
+\end{bmatrix}\begin{bmatrix} \omega'_x \\ \omega'_y \\ \omega'_z \end{bmatrix}
+$$</p>
+<p>Notice that the bottom $3\times 3$ block of $\frac{1}{2}\mathbf{L}^T$ is $\frac{1}{2}(e_0\mathbf{I}_3 + \tilde{\mathbf{e}})$. Differentiating $\Phi = e_k - F(t) = 0$ once gives $\dot{e}_k - \dot{F}(t) = 0$, so $C_t = -\dot{F}(t)$ and the three angular columns (<code>6*i + 3..5</code>) of $\mathbf{C}_{\mathbf{q}}$ are precisely <strong>row $k$ of $\frac{1}{2}\mathbf{L}^T$</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Driver Class</th>
+<th>Constraint $\Phi$</th>
+<th>Jacobian Row on $\boldsymbol{\omega}'_i$ (<code>6*i + 3, 4, 5</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E1DriverJoint</code></td>
+<td>$e_1 - F(t) = 0$</td>
+<td>$\left[\; +\tfrac{1}{2}e_0,\;\; -\tfrac{1}{2}e_3,\;\; +\tfrac{1}{2}e_2 \;\right]$</td>
+</tr>
+<tr>
+<td><code>E2DriverJoint</code></td>
+<td>$e_2 - F(t) = 0$</td>
+<td>$\left[\; +\tfrac{1}{2}e_3,\;\; +\tfrac{1}{2}e_0,\;\; -\tfrac{1}{2}e_1 \;\right]$</td>
+</tr>
+<tr>
+<td><code>E3DriverJoint</code></td>
+<td>$e_3 - F(t) = 0$</td>
+<td>$\left[\; -\tfrac{1}{2}e_2,\;\; +\tfrac{1}{2}e_1,\;\; +\tfrac{1}{2}e_0 \;\right]$</td>
+</tr>
+</tbody>
+</table>
+<h4 id="exact-acceleration-rhs-gamma-proof">Exact Acceleration RHS $\gamma$ Proof<a class="headerlink" href="#exact-acceleration-rhs-gamma-proof" title="Permanent link">&para;</a></h4>
+<p>Now differentiate $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}(\mathbf{p})^T\boldsymbol{\omega}'$ once more with respect to time:</p>
+<p>$$
+\ddot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\dot{\boldsymbol{\omega}}' + \frac{1}{2}\dot{\mathbf{L}}^T\boldsymbol{\omega}'
+$$</p>
+<p>Let us evaluate the velocity-quadratic term $\frac{1}{2}\dot{\mathbf{L}}^T\boldsymbol{\omega}'$ using $\dot{e}_0 = -\frac{1}{2}\mathbf{e}^T\boldsymbol{\omega}'$ and $\dot{\mathbf{e}} = \frac{1}{2}(\mathbf{e}\times\boldsymbol{\omega}' + e_0\boldsymbol{\omega}')$:</p>
+<ul>
+<li><strong>Scalar ($e_0$) component:</strong>
+  $$
+  -\frac{1}{2}\dot{\mathbf{e}}^T\boldsymbol{\omega}' = -\frac{1}{4}\left(\underbrace{(\mathbf{e}\times\boldsymbol{\omega}')^T\boldsymbol{\omega}'}_{0} + e_0\|\boldsymbol{\omega}'\|^2\right) = -\frac{1}{4}\|\boldsymbol{\omega}'\|^2 e_0
+  $$</li>
+<li><strong>Vector ($\mathbf{e}$) components:</strong> Using the BAC–CAB identity $(\mathbf{e}\times\boldsymbol{\omega}')\times\boldsymbol{\omega}' = (\mathbf{e}^T\boldsymbol{\omega}')\boldsymbol{\omega}' - \|\boldsymbol{\omega}'\|^2\mathbf{e}$:
+  $$
+  \frac{1}{2}\left(\dot{\mathbf{e}}\times\boldsymbol{\omega}' + \dot{e}_0\boldsymbol{\omega}'\right)
+  = \frac{1}{4}\left((\mathbf{e}\times\boldsymbol{\omega}')\times\boldsymbol{\omega}' + e_0\underbrace{(\boldsymbol{\omega}'\times\boldsymbol{\omega}')}_{\mathbf{0}} - (\mathbf{e}^T\boldsymbol{\omega}')\boldsymbol{\omega}'\right)
+  = -\frac{1}{4}\|\boldsymbol{\omega}'\|^2\mathbf{e}
+  $$</li>
+</ul>
+<p>Combining both blocks proves the remarkable exact identity:</p>
+<p>$$
+\ddot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\dot{\boldsymbol{\omega}}' - \frac{1}{4}\|\boldsymbol{\omega}'\|^2\mathbf{p}
+$$</p>
+<p>Taking component $k \in \{1, 2, 3\}$ in $\ddot{\Phi} = \ddot{e}_k - \ddot{F}(t) = 0$ and moving the quadratic velocity term and $-\ddot{F}(t)$ to the right-hand side yields the exact formula implemented in <code>driver.h</code> (lines 209, 274, 339):</p>
+<p>$$
+\frac{1}{2}(\mathbf{L}^T)_{k,:}\,\dot{\boldsymbol{\omega}}' = \gamma^{\text{Ek}} = \ddot{F}(t) + \frac{1}{4}\left({\omega'_x}^2 + {\omega'_y}^2 + {\omega'_z}^2\right)e_k
+$$</p>
+<blockquote>
+<p><strong>Singularity &amp; Historical Notes:</strong>
+- <strong>Parametrization limit:</strong> For a single-axis rotation about axis $k$, $e_k = \sin(\theta/2)$ has $de_k/d\theta = \frac{1}{2}\cos(\theta/2) = \frac{1}{2}e_0 = 0$ at $\theta = \pi$. At that half-turn, the entire Jacobian row vanishes and the linear solver reports a singular matrix; callers must keep $|F(t)| &lt; 1$.
+- <strong>Upgrade over 2011 <code>MotionSim</code>:</strong> The MATLAB thesis prototype placed a literal <code>1</code> at column $\omega'_k$ and set $\gamma = \ddot{F}$, which is inconsistent with the gradient of $C = e_k - F(t)$ and drifts at large angles. <code>msim-core</code>'s exact $\frac{1}{2}(\mathbf{L}^T)_{k,:}$ Jacobian and $+\frac{1}{4}\|\boldsymbol{\omega}'\|^2 e_k$ term are exact for arbitrary 3D rotations.</p>
+</blockquote>
+<hr />
+<h2 id="5-why-msim-core-does-not-need-the-7th-euler-parameter-normalization-constraint">5. Why <code>msim-core</code> Does Not Need the 7th Euler-Parameter Normalization Constraint<a class="headerlink" href="#5-why-msim-core-does-not-need-the-7th-euler-parameter-normalization-constraint" title="Permanent link">&para;</a></h2>
+<p>In Section 3.6.1.6 of John Dye's 2011 thesis (and in pure Euler-parameter textbooks such as Shabana and Nikravesh's kinematic formulation), every spatial body $i$ carries an explicit scalar normalization constraint:</p>
+<p>$$
+\Phi_i^{\text{EP}} = \mathbf{p}_i^T\mathbf{p}_i - 1 = 0, \qquad
+\mathbf{\Phi}_{\mathbf{q}_i}^{\text{EP}} = \begin{bmatrix} \mathbf{0}_{1\times 3} &amp; 2\mathbf{p}_i^T \end{bmatrix}, \qquad
+\gamma_i^{\text{EP}} = -2\dot{\mathbf{p}}_i^T\dot{\mathbf{p}}_i
+$$</p>
+<p>Why was that constraint mandatory in the thesis's <code>KinematicSim3D.m</code>, yet <strong>completely absent</strong> from <code>msim-core</code>?</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Pure 7-Coord Velocity Formulation (Thesis <code>KinematicSim3D.m</code>)</th>
+<th>6-Quasi-Velocity Formulation (<code>msim::spatial</code> Dynamics)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Velocity unknowns per body</td>
+<td>7 ($\dot{\mathbf{R}}_i \in \mathbb{R}^3$, $\dot{\mathbf{p}}_i \in \mathbb{R}^4$)</td>
+<td><strong>6</strong> ($\dot{\mathbf{R}}_i \in \mathbb{R}^3$, $\boldsymbol{\omega}'_i \in \mathbb{R}^3$)</td>
+</tr>
+<tr>
+<td>Can $\dot{\mathbf{p}}_i$ point off $S^3$?</td>
+<td><strong>Yes</strong> — an unconstrained $\dot{\mathbf{p}}_i \in \mathbb{R}^4$ has a radial component along $\mathbf{p}_i$ unless constrained by $2\mathbf{p}_i^T\dot{\mathbf{p}}_i = 0$</td>
+<td><strong>No</strong> — $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T\boldsymbol{\omega}'_i$ satisfies $\mathbf{p}_i^T\dot{\mathbf{p}}_i = \frac{1}{2}(\mathbf{L}_i\mathbf{p}_i)^T\boldsymbol{\omega}'_i \equiv 0$ identically!</td>
+</tr>
+<tr>
+<td>Extra rows &amp; multipliers</td>
+<td>$+n_b$ constraint rows, $+n_b$ Lagrange multipliers</td>
+<td><strong>$0$ extra rows</strong>, <strong>$0$ extra multipliers</strong></td>
+</tr>
+<tr>
+<td>Mass matrix</td>
+<td>State-dependent $4\times 4$ $\mathbf{J}^*_i = 4\mathbf{L}_i^T\mathbf{I}'_i\mathbf{L}_i$ (rank 3 — requires $\Phi^{\text{EP}}$ to make the KKT matrix nonsingular!)</td>
+<td>Constant, diagonal, strictly positive-definite $3\times 3$ $\mathbf{I}'_i = \operatorname{diag}(I_{xx}, I_{yy}, I_{zz})$</td>
+</tr>
+</tbody>
+</table>
+<p>By parameterizing velocities directly in the 3-dimensional Lie algebra $\mathfrak{so}(3)$ ($\boldsymbol{\omega}'_i \in \mathbb{R}^3$) instead of ambient $\mathbb{R}^4$ ($\dot{\mathbf{p}}_i$), <code>msim-core</code> removes all $n_b$ normalization constraints and their Lagrange multipliers at the source — shrinking both the KKT system and the Schur complement $\mathbf{W}$ while naturally preserving $\|\mathbf{p}_i\|_2 = 1$ to better than $10^{-8}$ under RK4.</p>
+<hr />
+<p><strong>Previous:</strong> <a href="../02-planar-constraints/">Lecture 2: Planar Holonomic &amp; Driving Constraints (2D)</a> | <strong>Next Lecture:</strong> <a href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis &amp; Inverse Dynamics</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../02-planar-constraints/" class="btn btn-neutral float-left" title="Lecture 2: Planar Kinematic Constraints (2D)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../04-kinematic-analysis/" class="btn btn-neutral float-right" title="Lecture 4: Kinematic Analysis & Inverse Dynamics">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../02-planar-constraints/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../04-kinematic-analysis/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

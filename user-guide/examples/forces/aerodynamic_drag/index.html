@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/forces/aerodynamic_drag/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Aerodynamic Drag - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Aerodynamic Drag";
+        var mkdocs_page_input_path = "user-guide\\examples\\forces\\aerodynamic_drag.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/forces/aerodynamic_drag/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Forces & Contact (9)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Aerodynamic Drag</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-force-element-purpose">1. Physical Overview &amp; Force Element Purpose</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-joints-colliders-force-elements">2. Model Anatomy (Bodies, Joints, Colliders &amp; Force Elements)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-governing-force-law-sign-conventions">3. Governing Force Law &amp; Sign Conventions</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-gui-inspection-simulation-walkthrough">4. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-verified-simulation-results">5. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-experiments-to-try">6. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Forces & Contact (9)</li>
+      <li class="breadcrumb-item active">Aerodynamic Drag</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/forces/aerodynamic_drag.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../bushing_force/" class="btn btn-neutral float-left" title="6-DOF Bushing Force"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../coulomb_viscous_friction/" class="btn btn-neutral float-right" title="Coulomb & Viscous Friction">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="aerodynamic-drag">Aerodynamic Drag<a class="headerlink" href="#aerodynamic-drag" title="Permanent link">&para;</a></h1>
+<p>Swing a bluff-body pendulum vane inside a steady horizontal crosswind using the <strong><code>drag</code></strong> force element with combined linear, quadratic, and rotational fluid resistance.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/forces/aerodynamic_drag.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Forces &amp; Contact (<code>forces</code>)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td><code>force</code>, <code>drag</code>, <code>aerodynamics</code>, <code>planar</code></td>
+</tr>
+<tr>
+<td><strong>Mode / Analysis</strong></td>
+<td>Planar (2D, $Y$-up) / Dynamic</td>
+</tr>
+<tr>
+<td><strong>Verified Bodies / Constraints / DOF</strong></td>
+<td>2 bodies (6 coords) / 5 constraint eqs (3 ground + 2 revolute) / <strong>1 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size ($\Delta t$)</strong></td>
+<td>$t \in [0,\; 4.0]\text{ s}$, $\Delta t = 0.005\text{ s}$ (800 steps)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td><code>settings.gravity = [0, 0, 0]</code>; active <code>Force</code> entity <code>gravity</code>: $[0,\; -9.81,\; 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Collision World</strong></td>
+<td>Inactive (0 colliders)</td>
+</tr>
+<tr>
+<td><strong>Force Element Highlighted</strong></td>
+<td><code>Force</code> (<code>type: drag</code>, steady crosswind $\mathbf{v}_f = [3, 0, 0]\text{ m/s}$ acting at center of pressure $\mathbf{p}_i = [0, -0.35, 0]\text{ m}$)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Units</strong></td>
+<td>RK4 with Baumgarte stabilization ($\alpha = 10$, $\beta = 10$), MKS (<code>m</code>, <code>s</code>, <code>N</code>, <code>deg</code> display)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-force-element-purpose">1. Physical Overview &amp; Force Element Purpose<a class="headerlink" href="#1-physical-overview-force-element-purpose" title="Permanent link">&para;</a></h2>
+<p>This example isolates the <strong><code>Force</code> (<code>type: drag</code>)</strong> element on a hinged weather-vane pendulum (<code>drag_vane</code>) exposed to a steady $+X$ horizontal crosswind of $3.0\text{ m/s}$. The vane starts released from rest at $\phi_0 = -45^\circ$ ($-0.7854\text{ rad}$, swung upwind to the left).</p>
+<p>Notice an essential aerodynamic design detail in this model: the drag force's local application point (center of pressure) is set to $\mathbf{p}_i = [0,\; -0.35,\; 0]\text{ m}$—located $0.35\text{ m}$ <strong>below</strong> the vane's center of mass ($L_{\text{cg}} = 0.5\text{ m}$ from the pivot), placing the center of pressure at $L_{\text{cp}} = 0.85\text{ m}$ from the pivot! Consequently, the crosswind exerts a strong downwind torque that sweeps the vane through bottom dead center, overshoots slightly to $+59.68^\circ$ ($1.0416\text{ rad}$), and damps rapidly to an exact wind-blown equilibrium angle of $+53.33^\circ$ ($0.9308\text{ rad}$).</p>
+<p>For complete conceptual and theoretical details, see <a href="../../../forces-and-contact/">Forces, Springs, Dampers &amp; Penalty Contact</a> and <a href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Force Elements</a>.</p>
+<hr />
+<h2 id="2-model-anatomy-bodies-joints-colliders-force-elements">2. Model Anatomy (Bodies, Joints, Colliders &amp; Force Elements)<a class="headerlink" href="#2-model-anatomy-bodies-joints-colliders-force-elements" title="Permanent link">&para;</a></h2>
+<p>The scene contains <strong>5 entities</strong> total: 2 bodies, 1 revolute joint, and 2 <code>Force</code> elements (<code>crosswind_drag</code> and <code>gravity</code>). There are 0 spring-dampers, 0 colliders, 0 drivers, and 0 signal blocks.</p>
+<pre><code class="language-mermaid">flowchart LR
+    GR[&quot;Body: ground (Fixed)\nClevis Pedestal&quot;] ---|&quot;Joint: pivot\nRevolute at pi=[0,0,0], pj=[0,0.5,0]\n(2 constraint eqs)&quot;| DV[&quot;Body: drag_vane\nm = 1.2 kg, Izz = 0.15 kg·m²\nStart: φ = -45° (-0.7854 rad)&quot;]
+    CD[&quot;Force: crosswind_drag\ndrag at pi = [0, -0.35, 0] m\nv_fluid = [3, 0, 0] m/s\nc1 = 0.4, c2 = 0.9, cω1 = 0.05, cω2 = 0.02&quot;] --&gt;|&quot;Fluid Force + Lever Moment&quot;| DV
+    GV[&quot;Force: gravity\n[0, -9.81, 0] m/s²&quot;] --&gt;|&quot;Weight m·g at CG&quot;| DV
+</code></pre>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Orientation</th>
+<th>Initial Velocity $\mathbf{v}$ / $\boldsymbol{\omega}$</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>1</td>
+<td>$[1,\; 1,\; 1]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega} = [0, 0, 0]$</td>
+<td><code>true</code></td>
+<td><code>meshes/clevis_pedestal.glb</code></td>
+</tr>
+<tr>
+<td><code>drag_vane</code></td>
+<td>No</td>
+<td>1.2</td>
+<td>$[1,\; 1,\; 0.15]$</td>
+<td>$[-0.3536,\; -0.3536,\; 0]$</td>
+<td>$\phi = -0.7854\text{ rad}$ ($-45^\circ$, <code>use_angle = true</code>), $q = [0.9239, 0, 0, -0.3827]$</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega} = [0, 0, 0]$</td>
+<td><code>true</code></td>
+<td><code>meshes/drag_vane_pendulum.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>DOF Accounting:</strong> 2 planar bodies give $2 \times 3 = 6$ coordinates. Ground fixed constraints remove 3 DOF and the revolute joint <code>pivot</code> removes 2 translational DOF, leaving $6 - 5 = \mathbf{1\text{ DOF}}$ (vane angle $\phi$).</p>
+</blockquote>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pivot</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>drag_vane</code></td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[0,\; 0.5,\; 0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$0$</td>
+</tr>
+</tbody>
+</table>
+<h3 id="force-elements">Force Elements<a class="headerlink" href="#force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Enabled</th>
+<th>Target Body</th>
+<th>Center of Pressure $\mathbf{p}_i$ (m)</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crosswind_drag</code></td>
+<td><code>drag</code></td>
+<td><code>true</code></td>
+<td><code>drag_vane</code></td>
+<td>$[0,\; -0.35,\; 0]$</td>
+<td>$\mathbf{v}_f = [3,\; 0,\; 0]\text{ m/s}$, $c_1 = 0.4\text{ N}\cdot\text{s/m}$, $c_2 = 0.9\text{ N}\cdot\text{s}^2/\text{m}^2$, $c_{\omega 1} = 0.05\text{ N}\cdot\text{m}\cdot\text{s/rad}$, $c_{\omega 2} = 0.02\text{ N}\cdot\text{m}\cdot\text{s}^2/\text{rad}^2$</td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td><code>gravity</code></td>
+<td><code>true</code></td>
+<td>Global</td>
+<td>—</td>
+<td><code>acceleration = [0, -9.81, 0]</code> $\text{m/s}^2$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-governing-force-law-sign-conventions">3. Governing Force Law &amp; Sign Conventions<a class="headerlink" href="#3-governing-force-law-sign-conventions" title="Permanent link">&para;</a></h2>
+<h3 id="linear-quadratic-aerodynamic-drag-forceruncpp">Linear &amp; Quadratic Aerodynamic Drag (<code>forcerun.cpp</code>)<a class="headerlink" href="#linear-quadratic-aerodynamic-drag-forceruncpp" title="Permanent link">&para;</a></h3>
+<p>For a <code>drag</code> element acting at local point $\mathbf{p}_i$ on <code>body_i</code> (world lever arm $\mathbf{r}_i = \mathbf{R}(\mathbf{q}_i)\mathbf{p}_i$) moving through an ambient fluid with world-frame velocity $\mathbf{v}_f$:</p>
+<ol>
+<li><strong>Relative Fluid Velocity at the Center of Pressure:</strong>
+   $$
+   \mathbf{v}_{\text{rel}} = \left(\mathbf{v}_i + \boldsymbol{\omega}_i \times \mathbf{r}_i\right) - \mathbf{v}_f
+   $$</li>
+<li><strong>Translational Drag Force (Stokes Linear + Bluff-Body Quadratic):</strong>
+   $$
+   \mathbf{F}_d = -\left(c_1 + c_2\,\|\mathbf{v}_{\text{rel}}\|\right)\mathbf{v}_{\text{rel}}
+   $$</li>
+<li><strong>Centroidal Torque (Offset Moment + Rotational Drag):</strong>
+   $$
+   \mathbf{T}_d = \mathbf{r}_i \times \mathbf{F}_d - \left(c_{\omega 1} + c_{\omega 2}\,\|\boldsymbol{\omega}_i\|\right)\boldsymbol{\omega}_i
+   $$</li>
+</ol>
+<p>Notice how <strong>both</strong> translational damping and steady wind pushing emerge from the single relative-velocity vector $\mathbf{v}_{\text{rel}}$: when the vane swings into the wind or faster than the wind, $\|\mathbf{v}_{\text{rel}}\|$ increases and opposes the motion; when the vane rests at zero velocity, $\mathbf{v}_{\text{rel}} = -\mathbf{v}_f$ produces a steady downwind push!</p>
+<h3 id="exact-wind-blown-static-equilibrium-verification">Exact Wind-Blown Static Equilibrium Verification<a class="headerlink" href="#exact-wind-blown-static-equilibrium-verification" title="Permanent link">&para;</a></h3>
+<p>When <code>drag_vane</code> settles to static equilibrium ($\mathbf{v}_i = \mathbf{0}$, $\boldsymbol{\omega}_i = \mathbf{0}$), $\mathbf{v}_{\text{rel}} = [-3, 0, 0]^T\text{ m/s}$ and $\|\mathbf{v}_{\text{rel}}\| = 3.0\text{ m/s}$. The steady horizontal wind force at the center of pressure is:</p>
+<p>$$
+F_{d,x} = \left(c_1 + c_2 \|\mathbf{v}_f\|\right) v_{f,x} = \left(0.4 + 0.9 \times 3.0\right)(3.0) = 3.1 \times 3.0 = +9.30\text{ N}
+$$</p>
+<p>The gravity weight at the CG ($L_{\text{cg}} = 0.5\text{ m}$ from the pivot) is $W = m g = 1.2 \times 9.81 = 11.772\text{ N}$, while the aerodynamic drag acts at $L_{\text{cp}} = 0.5 + 0.35 = 0.85\text{ m}$ from the pivot. Setting net moment about the pivot to zero:</p>
+<p>$$
+F_{d,x}\,L_{\text{cp}}\cos\phi_{\text{eq}} = m g\,L_{\text{cg}}\sin\phi_{\text{eq}}
+\;\Longrightarrow\;
+\tan\phi_{\text{eq}} = \frac{9.30 \times 0.85}{11.772 \times 0.50} = \frac{7.905}{5.886} = 1.34302
+$$</p>
+<p>$$
+\phi_{\text{eq}} = \arctan(1.34302) = 0.9308\text{ rad}\;\left(53.33^\circ\right)
+$$</p>
+<p>This matches the verified final simulation angle <strong><code>0.9308 rad</code></strong> to all four printed decimals! And checking stability in <code>ForceSystem::Prepare</code> at $h = 0.005\text{ s}$: $c_1 h / m = 0.4(0.005)/1.2 = 0.0017 \le 0.1$ and $c_{\omega 1} h / I_{zz} = 0.05(0.005)/0.15 = 0.0017 \le 0.1$.</p>
+<hr />
+<h2 id="4-gui-inspection-simulation-walkthrough">4. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#4-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open &amp; Validate:</strong> Load <code>assets/examples/forces/aerodynamic_drag.msim</code>. Confirm <strong>1 DOF</strong> and zero warnings.</li>
+<li><strong>Inspect the Center of Pressure &amp; Wind Settings:</strong> Select <code>crosswind_drag</code> in the <strong>Model</strong> tree. In <strong>Properties</strong>, check <code>fluid_velocity = [3, 0, 0]</code>, <code>pi = [0, -0.35, 0]</code>, <code>linear_drag = 0.4</code>, <code>quadratic_drag = 0.9</code>, <code>rotational_linear_drag = 0.05</code>, and <code>rotational_quadratic_drag = 0.02</code>.</li>
+<li><strong>Run the Simulation:</strong> Press <strong>F5</strong> (Play) to run 800 steps ($4.0\text{ s}$). Watch the vane release from $-45^\circ$, whip rapidly downwind under both gravity and crosswind drag (peaking at $\dot{\phi} = 3.124\text{ rad/s}$), overshoot slightly to $+59.7^\circ$ ($1.0416\text{ rad}$), and settle smoothly onto the equilibrium hang angle $+53.33^\circ$ ($0.9308\text{ rad}$).</li>
+<li><strong>Plot Angle, Velocity, and Aerodynamic Wrench:</strong></li>
+<li>Open <strong>Plot 1</strong> and graph <code>drag_vane.position.phi</code> and <code>drag_vane.velocity.phi</code>.</li>
+<li>Add <code>crosswind_drag.force.fx</code> and <code>crosswind_drag.torque.tz</code> to watch how the horizontal drag force drops when the vane swings rapidly downwind (reducing $\|\mathbf{v}_{\text{rel}}\|$) and rises back to $+9.30\text{ N}$ once the vane comes to rest!</li>
+</ol>
+<hr />
+<h2 id="5-verified-simulation-results">5. Verified Simulation Results<a class="headerlink" href="#5-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code>:</p>
+<ul>
+<li><strong>Validation:</strong> <code>valid = true</code>, <code>0</code> errors, <code>0</code> warnings; <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 0</code>.</li>
+<li><strong>Execution:</strong> <code>state = finished</code>, <code>800 / 800</code> steps, <code>final_time = 4.0 s</code>, <code>801</code> samples, <code>0</code> invalid samples, <code>69</code> recorded signals, <code>collision_world = false</code>.</li>
+<li><strong>Final-Step Constraint Residuals:</strong> Position max residual = <code>6.1062e-16</code>, velocity max residual = <code>2.0609e-15</code> (exact machine precision).</li>
+</ul>
+<h3 id="system-energy-audit-analysisenergy">System Energy Audit (<code>analysis.energy</code>)<a class="headerlink" href="#system-energy-audit-analysisenergy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Energy Quantity</th>
+<th style="text-align: right;">Start ($t = 0\text{ s}$)</th>
+<th style="text-align: right;">End ($t = 4.0\text{ s}$)</th>
+<th>Physical Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kinetic Energy (KE)</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$4.4257\times 10^{-11}\text{ J}$</td>
+<td>Vane has converged cleanly to static wind-blown rest ($\dot{\phi} = 1.4\times 10^{-5}\text{ rad/s}$).</td>
+</tr>
+<tr>
+<td>Potential Energy (PE)</td>
+<td style="text-align: right;">$-4.162\text{ J}$</td>
+<td style="text-align: right;">$-3.5153\text{ J}$</td>
+<td>Net <strong>increase</strong> of $+0.6467\text{ J}$: the crosswind lifts the vane's CG from $y = -0.3536\text{ m}$ ($-45^\circ$) up to $y = -0.2986\text{ m}$ ($+53.33^\circ$).</td>
+</tr>
+<tr>
+<td>Elastic / Dissipated / Ext. Work</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$0\text{ J}$ / $0\text{ J}$ / $6.355\times 10^{-10}\text{ J}$</td>
+<td>Crosswind work and aerodynamic dissipation are external <code>ForceComponent</code> loads not tallied in <code>analysis.energy</code>, yielding <code>balance_drift = 1.190576 J</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verified-key-signal-ranges-analysissignal">Verified Key Signal Ranges (<code>analysis.signal</code>)<a class="headerlink" href="#verified-key-signal-ranges-analysissignal" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th style="text-align: right;">Start</th>
+<th style="text-align: right;">End</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">Max</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drag_vane.position.x</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$-0.3536$</td>
+<td style="text-align: right;">$0.401$</td>
+<td style="text-align: right;">$-0.3536$</td>
+<td style="text-align: right;">$0.4316$</td>
+<td style="text-align: right;">$0.3319$</td>
+<td style="text-align: right;">$0.3825$</td>
+</tr>
+<tr>
+<td><code>drag_vane.position.y</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$-0.3536$</td>
+<td style="text-align: right;">$-0.2986$</td>
+<td style="text-align: right;">$-0.5$</td>
+<td style="text-align: right;">$-0.2524$</td>
+<td style="text-align: right;">$-0.3167$</td>
+<td style="text-align: right;">$0.322$</td>
+</tr>
+<tr>
+<td><code>drag_vane.position.phi</code></td>
+<td><code>angle</code> (rad)</td>
+<td style="text-align: right;">$-0.7854$</td>
+<td style="text-align: right;">$0.9308$</td>
+<td style="text-align: right;">$-0.7854$</td>
+<td style="text-align: right;">$1.0416$</td>
+<td style="text-align: right;">$0.7751$</td>
+<td style="text-align: right;">$0.8882$</td>
+</tr>
+<tr>
+<td><code>drag_vane.velocity.x</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$4.1880\times 10^{-6}$</td>
+<td style="text-align: right;">$-0.0648$</td>
+<td style="text-align: right;">$1.5615$</td>
+<td style="text-align: right;">$0.1884$</td>
+<td style="text-align: right;">$0.4736$</td>
+</tr>
+<tr>
+<td><code>drag_vane.velocity.y</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$5.6245\times 10^{-6}$</td>
+<td style="text-align: right;">$-0.6193$</td>
+<td style="text-align: right;">$0.6686$</td>
+<td style="text-align: right;">$0.0137$</td>
+<td style="text-align: right;">$0.2241$</td>
+</tr>
+<tr>
+<td><code>drag_vane.velocity.phi</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1.4025\times 10^{-5}$</td>
+<td style="text-align: right;">$-0.24$</td>
+<td style="text-align: right;">$3.1237$</td>
+<td style="text-align: right;">$0.4285$</td>
+<td style="text-align: right;">$1.0479$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-experiments-to-try">6. Experiments to Try<a class="headerlink" href="#6-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Still-Air Pendulum Damping (<code>fluid_velocity = [0, 0, 0]</code>):</strong> Zero out <code>crosswind_drag.fluid_velocity</code>. The vane now swings symmetrically around $\phi = 0^\circ$, decaying nonlinearly (fast quadratic decay at high speed, slower linear Stokes decay at low speed). Compare <code>drag_vane.position.phi</code> against a purely linear damper by setting <code>quadratic_drag = 0</code>.</li>
+<li><strong>Double the Wind Speed (Quadratic Scaling):</strong> Change <code>crosswind_drag.fluid_velocity</code> from <code>[3, 0, 0]</code> to <code>[6, 0, 0]</code>. Because quadratic drag scales as $v_f^2$, steady drag jumps from $9.30\text{ N}$ to $(0.4 + 0.9 \times 6)(6) = 34.8\text{ N}$—predicting $\phi_{\text{eq}} = \arctan\!\left(\frac{34.8 \times 0.85}{11.772 \times 0.5}\right) \approx 78.7^\circ$ ($1.374\text{ rad}$). Verify in <code>Plot 1</code>!</li>
+<li><strong>Shift Center of Pressure to the CG:</strong> Change <code>crosswind_drag.pi</code> from <code>[0, -0.35, 0]</code> to <code>[0, 0, 0]</code> so $L_{\text{cp}} = L_{\text{cg}} = 0.5\text{ m}$. Re-run and verify that the equilibrium hang angle drops from $53.33^\circ$ to $\arctan(9.30 / 11.772) = 38.31^\circ$ ($0.6686\text{ rad}$).</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../bushing_force/" class="btn btn-neutral float-left" title="6-DOF Bushing Force"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../coulomb_viscous_friction/" class="btn btn-neutral float-right" title="Coulomb & Viscous Friction">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../bushing_force/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../coulomb_viscous_friction/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

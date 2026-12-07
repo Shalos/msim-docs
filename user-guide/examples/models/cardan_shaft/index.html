@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/models/cardan_shaft/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Cardan Shaft - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Cardan Shaft";
+        var mkdocs_page_input_path = "user-guide\\examples\\models\\cardan_shaft.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/models/cardan_shaft/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Mechanism Models (13)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Cardan Shaft</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-drivers-parameters-controlanalysis-elements">3. Forces, Drivers, Parameters &amp; Control/Analysis Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Mechanism Models (13)</li>
+      <li class="breadcrumb-item active">Cardan Shaft</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/models/cardan_shaft.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../spatial_slidercrank/" class="btn btn-neutral float-left" title="Spatial Slider-Crank"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../quarter_car/" class="btn btn-neutral float-right" title="Quarter Car Suspension">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="cardan-shaft">Cardan Shaft<a class="headerlink" href="#cardan-shaft" title="Permanent link">&para;</a></h1>
+<p>Zero-gravity 3D dynamic <strong>Cardan (Hooke) universal-joint driveline</strong> transmitting rotation across a $30^\circ$ shaft bend, demonstrating non-uniform angular velocity fluctuation, inertia-coupled energy exchange, and non-redundant bearing design using dual perpendicular distance constraints.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/models/cardan_shaft.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Mechanism Models (<code>models</code>)</td>
+</tr>
+<tr>
+<td><strong>Mode / Up-Axis</strong></td>
+<td>Spatial 3D / Y-up (zero gravity)</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic (<code>dynamic</code>)</td>
+</tr>
+<tr>
+<td><strong>Bodies / Joints / Forces</strong></td>
+<td>3 bodies (1 ground + 2 shafts), 4 joints (1 revolute, 1 universal, 2 distance), 0 forces</td>
+</tr>
+<tr>
+<td><strong>Verified Constraints / DOF</strong></td>
+<td>18 coordinates, 17 constraint equations, <strong>1 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration / Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\text{ s}$, $\Delta t = 0.01\text{ s}$ (400 steps)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td>$[0, 0, 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Stabilization</strong></td>
+<td>Baumgarte enabled ($\alpha = 1$, $\beta = 1$), <code>kinematic_tolerance = 1e-4</code></td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>MKS ($\text{m}$, $\text{s}$, $\text{N}$; angle display: degrees)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td><code>spatial</code>, <code>dynamic</code>, <code>universal</code>, <code>distance</code>, <code>shaft</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives<a class="headerlink" href="#1-physical-overview-learning-objectives" title="Permanent link">&para;</a></h2>
+<p>A single <strong>Cardan (Hooke) universal joint</strong> connecting two shafts angled at $\gamma = 30^\circ$ is famously <strong>not a constant-velocity (CV) joint</strong>: as the shafts spin, the kinematic velocity ratio $\omega_2/\omega_1$ oscillates twice per revolution between $\cos\gamma = 0.8660$ and $1/\cos\gamma = 1.1547$.</p>
+<p>In this zero-gravity, torque-free <strong>dynamic</strong> model, neither shaft is driven at constant speed—instead, both shafts coast freely under their own rotational inertias ($I_{1,xx} = 0.01$, $I_{2,xx} = 0.02\text{ kg}\cdot\text{m}^2$). Because total kinetic energy $T = \frac{1}{2}I_{1,xx}\omega_1^2 + \frac{1}{2}I_{2,xx}\omega_2^2 = 0.3125\text{ J}$ must remain strictly constant, <strong>both</strong> the input shaft and the output shaft continuously speed up and slow down out of phase with each other twice every revolution!</p>
+<p>Just as instructive is the <strong>constraint topology</strong>: rather than supporting the output shaft with a second 5-constraint revolute bearing (which would overconstrain the shaft axially and conflict with the universal joint's 3D pin), the model supports <code>shaft2</code>'s far end with <strong>two perpendicular distance joints</strong> (1 constraint each), achieving an exact, full-rank, <strong>zero-redundancy 1-DOF system</strong>.</p>
+<p><strong>What you will learn:</strong></p>
+<ul>
+<li>The exact Cardan/Hooke angular velocity transmission law and how it couples with kinetic energy conservation in a free-coasting driveline.</li>
+<li>How to avoid <strong>redundant constraints</strong> in 3D closed loops by replacing an overconstraining second revolute bearing with two perpendicular 1-DOF <code>distance</code> joints.</li>
+<li>How <code>msim-core</code> preserves kinetic energy to machine-grade precision (<code>3.64e-13 J</code>) over 400 steps of nonlinear 3D rotational dynamics.</li>
+</ul>
+<blockquote>
+<p><strong>Theory cross-reference:</strong> See <a href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives &amp; Joints</a> for the universal (<code>dot1</code> + spherical) and distance constraint Jacobians, and <a href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization &amp; Schur Reduction</a> on why rank-deficient redundant constraints must be avoided.</p>
+</blockquote>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="mechanism-topology">Mechanism Topology<a class="headerlink" href="#mechanism-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    G[&quot;ground (fixed)&quot;]
+    S1[&quot;shaft1 (input, along +X, Ixx = 0.01)&quot;]
+    S2[&quot;shaft2 (output, tilted 30° in X-Y, Ixx = 0.02)&quot;]
+
+    G -- &quot;jnt1 (Revolute, 5 eq)&quot; --&gt; S1
+    S1 -- &quot;jnt2 (Universal, 4 eq)&quot; --&gt; S2
+    G -- &quot;jnt3 (Distance L=1, 1 eq)&quot; --&gt; S2
+    G -- &quot;jnt4 (Distance L=1, 1 eq)&quot; --&gt; S2
+</code></pre>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Ground</th>
+<th>Mass $m$ (kg)</th>
+<th>Principal Inertia $[I_{xx}, I_{yy}, I_{zz}]$ (kg·m²)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Orientation Quat $[w, x, y, z]$</th>
+<th>Initial Velocity $\mathbf{v}$ / $\boldsymbol{\omega}'$ (rad/s)</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>1.0</td>
+<td>$[1, 1, 1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[1, 0, 0, 0]$ (identity)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/cardan_shaft/ground.glb</code></td>
+</tr>
+<tr>
+<td><code>shaft1</code></td>
+<td>No</td>
+<td>1.0</td>
+<td>$[0.01, 0.1, 0.1]$</td>
+<td>$[-0.5, 0, 0]$</td>
+<td>$[1, 0, 0, 0]$ (identity)</td>
+<td>$\mathbf{0}$ / $[5, 0, 0]$</td>
+<td>No</td>
+<td><code>meshes/cardan_shaft/shaft1.glb</code></td>
+</tr>
+<tr>
+<td><code>shaft2</code></td>
+<td>No</td>
+<td>1.0</td>
+<td>$[0.02, 0.1, 0.1]$</td>
+<td>$[0.433, 0.25, 0]$</td>
+<td>$[0.9659, 0, 0, 0.2588]$ ($+30.00^\circ$ about $Z$)</td>
+<td>$\mathbf{0}$ / $[4.33, 0, 0]$</td>
+<td>No</td>
+<td><code>meshes/cardan_shaft/shaft2.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Geometry check:</strong> Both shafts have length $1.0\text{ m}$ (<code>[-0.5, 0, 0]</code> to <code>[+0.5, 0, 0]</code> in local coordinates) and meet at the universal joint center at the world origin $(0, 0, 0)$. Tilting <code>shaft2</code> by $\gamma = 30^\circ$ about $+Z$ places its COM at $[0.5\cos 30^\circ,\; 0.5\sin 30^\circ,\; 0] = [0.4330,\; 0.2500,\; 0]$ and its far tip (<code>pj = [0.5, 0, 0]</code>) at $[0.8660,\; 0.5000,\; 0]$.</p>
+</blockquote>
+<h3 id="attachment-points">Attachment Points<a class="headerlink" href="#attachment-points" title="Permanent link">&para;</a></h3>
+<p>None (<code>0</code> attachment points, <code>0</code> POIs).</p>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Joint</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Length $L$</th>
+<th>Constraints Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jnt1</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>shaft1</code></td>
+<td>$[-1, 0, 0]$</td>
+<td>$[-2, 0, 0]$</td>
+<td>$[-0.5, 0, 0]$</td>
+<td>$[-1.5, 0, 0]$</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>jnt2</code></td>
+<td><code>universal</code></td>
+<td><code>shaft1</code></td>
+<td><code>shaft2</code></td>
+<td>$[0.5, 0, 0]$</td>
+<td>$[0.5, 0, -1]$</td>
+<td>$[-0.5, 0, 0]$</td>
+<td>$[-0.5, -1, 0]$</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>jnt3</code></td>
+<td><code>distance</code></td>
+<td><code>ground</code></td>
+<td><code>shaft2</code></td>
+<td>$[0.866, 0.5, -1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0.5, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>1.0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>jnt4</code></td>
+<td><code>distance</code></td>
+<td><code>ground</code></td>
+<td><code>shaft2</code></td>
+<td>$[0.366, 1.366, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0.5, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>1.0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Why two distance joints instead of a second revolute bearing?</strong> At the universal joint <code>jnt2</code>, the origin end of <code>shaft2</code> is already pinned in all 3 Cartesian directions. To hold <code>shaft2</code> along its $30^\circ$ axis without adding redundant constraints, only <strong>2 lateral constraints</strong> at its far tip $[0.866, 0.5, 0]$ are needed: <code>jnt3</code> anchors $1\text{ m}$ away along $-Z$ (at $[0.866, 0.5, -1]$), and <code>jnt4</code> anchors $1\text{ m}$ away perpendicular to the shaft in the $X$-$Y$ plane (at $[0.866 - \sin 30^\circ,\; 0.5 + \cos 30^\circ,\; 0] = [0.366, 1.366, 0]$). Together they remove exactly the 2 transverse tip translations with full Jacobian rank!</p>
+</blockquote>
+<h3 id="grublerkutzbach-dof-accounting-simvalidate">Grübler–Kutzbach DOF Accounting (<code>sim.validate</code>)<a class="headerlink" href="#grublerkutzbach-dof-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<p>$$
+\begin{aligned}
+n_{\text{coord}} &amp;= 3 \times 6 = 18, \\
+n_{\text{constr}} &amp;= \underbrace{6}_{\text{ground}} + \underbrace{5}_{\text{revolute}} + \underbrace{4}_{\text{universal}} + \underbrace{1}_{\text{distance}} + \underbrace{1}_{\text{distance}} = 17, \\
+\text{DOF} &amp;= 18 - 17 = 1.
+\end{aligned}
+$$</p>
+<p>Verified initial errors: <code>initial_constraint_error = 1.1102e-16</code>, <code>initial_velocity_error = 0</code>.</p>
+<hr />
+<h2 id="3-forces-drivers-parameters-controlanalysis-elements">3. Forces, Drivers, Parameters &amp; Control/Analysis Elements<a class="headerlink" href="#3-forces-drivers-parameters-controlanalysis-elements" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Force Elements / Spring-Dampers / Drivers / Colliders / Parameters / Signal Blocks:</strong> None (<code>0</code>). The system coasts purely under initial angular momentum and constraint reactions.</li>
+</ul>
+<hr />
+<h2 id="4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics<a class="headerlink" href="#4-governing-equations-mechanics" title="Permanent link">&para;</a></h2>
+<h3 id="universal-joint-orthogonality-cardan-velocity-ratio">Universal Joint Orthogonality &amp; Cardan Velocity Ratio<a class="headerlink" href="#universal-joint-orthogonality-cardan-velocity-ratio" title="Permanent link">&para;</a></h3>
+<p>The universal joint <code>jnt2</code> combines 3 spherical point-coincidence equations at $(0,0,0)$ with 1 <strong>dot-1 orthogonality constraint</strong> keeping <code>shaft1</code>'s yoke pin $\mathbf{h}_1$ (initially along $-Z$) perpendicular to <code>shaft2</code>'s yoke pin $\mathbf{h}_2$ (initially along local $-Y$):</p>
+<p>$$
+\Phi^{\text{dot1}} = \mathbf{h}_1^T \mathbf{h}_2 = \big(\mathbf{A}_1 \mathbf{h}'_1\big)^T \big(\mathbf{A}_2 \mathbf{h}'_2\big) = 0.
+$$</p>
+<p>Evaluating this orthogonality condition for shaft bend angle $\gamma = 30^\circ$ relates the spin angle $\theta_1$ of <code>shaft1</code> and $\theta_2$ of <code>shaft2</code> via $\tan\theta_2 = \cos\gamma\,\tan\theta_1$. Differentiating with respect to time gives the classic <strong>Cardan angular velocity ratio</strong>:</p>
+<p>$$
+\frac{\omega_2}{\omega_1} = \frac{\cos\gamma}{1 - \sin^2\gamma\,\sin^2\theta_1}.
+$$</p>
+<ul>
+<li>At $\theta_1 = 0, \pi, 2\pi, \dots$: $\omega_2 / \omega_1 = \cos 30^\circ = \frac{\sqrt{3}}{2} \approx 0.866025$, matching the initial condition $\omega_2(0) = 5.0 \cos 30^\circ = 4.3301\text{ rad/s}$.</li>
+<li>At $\theta_1 = \frac{\pi}{2}, \frac{3\pi}{2}, \dots$: $\omega_2 / \omega_1 = \frac{1}{\cos 30^\circ} = \frac{2}{\sqrt{3}} \approx 1.154701$.</li>
+</ul>
+<h3 id="exact-analytical-prediction-of-both-shaft-speed-bounds">Exact Analytical Prediction of Both Shaft Speed Bounds<a class="headerlink" href="#exact-analytical-prediction-of-both-shaft-speed-bounds" title="Permanent link">&para;</a></h3>
+<p>Because there are no external forces or torques, total kinetic energy is strictly conserved throughout the motion:</p>
+<p>$$
+T = \frac{1}{2} I_{1,xx}\omega_1^2 + \frac{1}{2} I_{2,xx}\omega_2^2 = \frac{1}{2}(0.01)(5.0)^2 + \frac{1}{2}(0.02)(4.330127)^2 = 0.1250 + 0.1875 = 0.3125\text{ J}.
+$$</p>
+<p>Substituting $\omega_2 = R(\theta_1)\,\omega_1$ yields exact closed-form bounds for the free-coasting shaft speeds:</p>
+<ol>
+<li><strong>At $\theta_1 = 0, \pi$ ($R = \cos 30^\circ$):</strong> $\omega_1$ hits its <strong>maximum</strong> and $\omega_2$ hits its <strong>minimum</strong>:
+   $$
+   \omega_{1,\max} = 5.0000\text{ rad/s}, \qquad \omega_{2,\min} = 4.3301\text{ rad/s}.
+   $$</li>
+<li><strong>At $\theta_1 = \pi/2, 3\pi/2$ ($R = \sec 30^\circ = 2/\sqrt{3}$):</strong> $\omega_1$ hits its <strong>minimum</strong> and $\omega_2$ hits its <strong>maximum</strong>:
+   $$
+   \frac{1}{2}\!\left(0.01 + 0.02\cdot\frac{4}{3}\right)\omega_{1,\min}^2 = 0.3125 \quad \Longrightarrow \quad \omega_{1,\min} = \sqrt{\frac{0.625}{0.036667}} = 4.1286\text{ rad/s},
+   $$
+   $$
+   \omega_{2,\max} = \frac{4.1286}{\cos 30^\circ} = 4.7673\text{ rad/s}.
+   $$</li>
+</ol>
+<p>Every single digit matches the verified 3D simulation output below (<code>4.1286</code>, <code>5.0000</code>, <code>4.3301</code>, <code>4.7673</code> rad/s)!</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the model:</strong> Choose <strong>File → Open example... → Mechanism Models → Cardan Shaft</strong>, or run:
+   <code>bash
+   msim-editor --open assets/examples/models/cardan_shaft.msim</code></li>
+<li><strong>Inspect the joint layout:</strong> Enable <strong>Joint Overlays</strong> in the <strong>Viewport</strong> to visualize the revolute bearing on <code>shaft1</code>, the universal cross joint at the origin, and the two orthogonal $1\text{ m}$ distance rods stabilizing the far tip of <code>shaft2</code>.</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> (confirming 18 coordinates, 17 constraints, <code>DOF = 1</code>), then press <strong>F5</strong> to simulate $4.0\text{ s}$ (400 steps).</li>
+<li><strong>Plot the out-of-phase Cardan pulsation:</strong> Open <strong>Plots</strong> and overlay <code>shaft1.velocity.wx</code> and <code>shaft2.velocity.wx</code> on the same axes. Watch the two curves oscillate $180^\circ$ out of phase at twice the shaft spin frequency ($f_{\text{pulsation}} \approx 2 \times \frac{4.55}{2\pi} \approx 1.45\text{ Hz}$), trading kinetic energy back and forth through the universal joint's internal cross torque while total energy stays flat at $0.3125\text{ J}$.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Headless verification (<code>msim-editor --headless</code>) completed <strong>400 / 400 steps</strong> ($4.0\text{ s}$, 401 samples, 206 recorded signals, 0 invalid samples) with final-step constraint residuals of $\max|\mathbf{\Phi}| = 5.9721 \times 10^{-12}$ and $\max|\dot{\mathbf{\Phi}}| = 6.5410 \times 10^{-13}$.</p>
+<h3 id="energy-summary-analysisenergy">Energy Summary (<code>analysis.energy</code>)<a class="headerlink" href="#energy-summary-analysisenergy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Start ($t = 0\text{ s}$)</th>
+<th>End ($t = 4\text{ s}$)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kinetic Energy (KE)</td>
+<td>$0.3125\text{ J}$</td>
+<td>$0.3125\text{ J}$</td>
+<td>Exact match to analytical $\frac{1}{2}(0.01)(25) + \frac{1}{2}(0.02)(18.75)$</td>
+</tr>
+<tr>
+<td>Potential / Elastic Energy</td>
+<td>$0\text{ J}$</td>
+<td>$0\text{ J}$</td>
+<td>Zero gravity</td>
+</tr>
+<tr>
+<td>Total Mechanical Energy</td>
+<td>$0.3125\text{ J}$</td>
+<td>$0.3125\text{ J}$</td>
+<td>Conserved to <code>balance_drift = 3.6449e-13 J</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="key-verified-signals-analysissignal">Key Verified Signals (<code>analysis.signal</code>)<a class="headerlink" href="#key-verified-signals-analysissignal" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shaft1.position.x</code></td>
+<td>m</td>
+<td>$-0.5000$</td>
+<td>$-0.5000$</td>
+<td>$-0.5000$</td>
+<td>$-0.5000$</td>
+<td>$-0.5000$</td>
+<td>0.5000</td>
+</tr>
+<tr>
+<td><code>shaft1.velocity.wx</code></td>
+<td>rad/s</td>
+<td>5.0000</td>
+<td>4.7031</td>
+<td><strong>4.1286</strong></td>
+<td><strong>5.0000</strong></td>
+<td>4.5486</td>
+<td>4.5589</td>
+</tr>
+<tr>
+<td><code>shaft2.position.x</code></td>
+<td>m</td>
+<td>0.4330</td>
+<td>0.4330</td>
+<td>0.4330</td>
+<td>0.4330</td>
+<td>0.4330</td>
+<td>0.4330</td>
+</tr>
+<tr>
+<td><code>shaft2.position.y</code></td>
+<td>m</td>
+<td>0.2500</td>
+<td>0.2500</td>
+<td>0.2500</td>
+<td>0.2500</td>
+<td>0.2500</td>
+<td>0.2500</td>
+</tr>
+<tr>
+<td><code>shaft2.velocity.wx</code></td>
+<td>rad/s</td>
+<td><strong>4.3301</strong></td>
+<td>4.4934</td>
+<td><strong>4.3301</strong></td>
+<td><strong>4.7673</strong></td>
+<td>4.5645</td>
+<td>4.5671</td>
+</tr>
+<tr>
+<td><code>shaft2.velocity.wy</code></td>
+<td>rad/s</td>
+<td>0.0000</td>
+<td>$-9.24 \times 10^{-13}$</td>
+<td>$-1.17 \times 10^{-12}$</td>
+<td>$1.46 \times 10^{-12}$</td>
+<td>$2.87 \times 10^{-14}$</td>
+<td>$7.27 \times 10^{-13}$</td>
+</tr>
+<tr>
+<td><code>shaft2.velocity.wz</code></td>
+<td>rad/s</td>
+<td>0.0000</td>
+<td>$-2.42 \times 10^{-13}$</td>
+<td>$-1.33 \times 10^{-12}$</td>
+<td>$1.40 \times 10^{-12}$</td>
+<td>$-1.97 \times 10^{-14}$</td>
+<td>$6.79 \times 10^{-13}$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Turn <code>shaft1</code> into a heavy flywheel ($I_{1,xx} \gg I_{2,xx}$):</strong> Increase <code>shaft1</code>'s $I_{xx}$ from <code>0.01</code> to <code>10.0 kg·m²</code> and re-run. Because the flywheel now dominates the kinetic energy budget, <code>shaft1.velocity.wx</code> stays nearly constant at $5.0\text{ rad/s}$ while <code>shaft2.velocity.wx</code> swings across the full kinematic Cardan envelope from $5\cos 30^\circ = 4.330\text{ rad/s}$ all the way up to $5/\cos 30^\circ = 5.774\text{ rad/s}$!</li>
+<li><strong>See what happens with redundant constraints:</strong> Delete <code>jnt3</code> and <code>jnt4</code> and replace them with a <code>revolute</code> joint between <code>ground</code> and <code>shaft2</code> along the $30^\circ$ axis. Click <strong>Validate</strong> to observe how the constraint count jumps from 17 to 20 ($\text{DOF} = -2$, overconstrained) and why the dual-distance bearing trick is essential in full-rank DAE solvers.</li>
+<li><strong>Measure the $2\times$ pulsation frequency with FFT:</strong> Run the simulation for $10\text{ s}$ and open <code>shaft2.velocity.wx</code> in the <strong>Spectrum</strong> panel to confirm a crisp spectral spike at twice the mean shaft rotation frequency ($\approx 1.45\text{ Hz}$).</li>
+</ol>
+<hr />
+<p><strong>Related Examples:</strong> <a href="../../joints/universal_joint/">Universal Joint</a> · <a href="../../joints/distance_joint/">Distance Joint</a> · <a href="../spatial_slidercrank/">Spatial Slider-Crank</a> · <a href="../spatial_rssr/">Spatial RSSR Linkage</a> · <a href="../../">Back to Catalog</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../spatial_slidercrank/" class="btn btn-neutral float-left" title="Spatial Slider-Crank"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../quarter_car/" class="btn btn-neutral float-right" title="Quarter Car Suspension">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../spatial_slidercrank/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../quarter_car/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

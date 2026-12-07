@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/models/scotch_yoke/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Scotch Yoke - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Scotch Yoke";
+        var mkdocs_page_input_path = "user-guide\\examples\\models\\scotch_yoke.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/models/scotch_yoke/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Mechanism Models (13)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Scotch Yoke</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Mechanism Models (13)</li>
+      <li class="breadcrumb-item active">Scotch Yoke</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/models/scotch_yoke.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../four_bar_linkage/" class="btn btn-neutral float-left" title="Four-Bar Linkage"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../cart_pole/" class="btn btn-neutral float-right" title="Cart-Pole">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="scotch-yoke">Scotch Yoke<a class="headerlink" href="#scotch-yoke" title="Permanent link">&para;</a></h1>
+<p>A planar kinematic Scotch yoke mechanism using two orthogonal prismatic joints and two revolute joints to convert uniform rotary crank motion into <strong>exact pure simple harmonic translation</strong> without the higher-order connecting-rod harmonics of a slider-crank.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/models/scotch_yoke.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Mechanism Models</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Planar 2D (<code>Y-up</code>, $XY$ plane, $Z$ out-of-plane)</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Kinematic</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>4 bodies (1 ground, 3 moving) · 4 joints (2 revolute, 2 prismatic) · 1 driver · 12 constraints · <strong>0 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Force Elements</strong></td>
+<td>None (gravity <code>[0, 0, 0]</code>, pure inverse-dynamics inertia)</td>
+</tr>
+<tr>
+<td><strong>Time Settings</strong></td>
+<td>Duration $t_{\text{end}} = 3.5\text{ s}$ · Step size $\Delta t = 0.01\text{ s}$ (350 steps)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Stabilization</strong></td>
+<td>Kinematic Newton-Raphson (<code>kinematic_tolerance = 0.0001</code>), Baumgarte $(\alpha = 10, \beta = 10)$</td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in degrees)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Exact harmonic displacement $r\cos(\omega t)$, orthogonal cross-slot prismatic guidance (<code>yoke_guide</code> + <code>slot_slide</code>), analytical second-harmonic driver torque $\frac{1}{2}m_{\text{yoke}}r^2\omega^2\sin(2\omega t)$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives<a class="headerlink" href="#1-physical-overview-learning-objectives" title="Permanent link">&para;</a></h2>
+<p>The <strong>Scotch yoke</strong> (slotted-link mechanism) converts rotary input into reciprocating linear output—or vice versa—in valve actuators, compact pneumatic/hydraulic rotary drives, and harmonic testing rigs. Unlike a conventional slider-crank, whose finite connecting rod introduces second- and higher-order harmonic distortions into piston motion, the Scotch yoke isolates the $x$-component of circular pin motion directly through a vertical sliding slot:</p>
+<ul>
+<li>The <code>crank</code> rotates about the origin at constant angular velocity $\omega = 4\text{ rad/s}$.</li>
+<li>A sliding <code>block</code> pivots on the crank pin at radius $r = 0.35\text{ m}$ (<code>crank_pin</code>).</li>
+<li>The <code>yoke</code> translates purely horizontally along the $X$-axis (<code>yoke_guide</code>), while its vertical slot (<code>slot_slide</code>) constrains the <code>block</code> to move vertically relative to the yoke without rotating.</li>
+</ul>
+<p>The result is textbook <strong>simple harmonic motion</strong> for <code>yoke.position.x</code> and an exact closed-form expression for the crank driver torque.</p>
+<h3 id="learning-objectives">Learning Objectives<a class="headerlink" href="#learning-objectives" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Combine orthogonal <strong>planar prismatic joints</strong> (<code>yoke_guide</code> along $X$ and <code>slot_slide</code> along $Y$) with revolute pins to build a sliding-slot mechanism without contact modeling (see <a href="../../../../technical/msim-core/02-planar-constraints/">Planar Constraints</a>).</li>
+<li>Verify exact harmonic kinematics and inverse-dynamics driver effort against closed-form analytical solutions (see <a href="../../../../technical/msim-core/04-kinematic-analysis/">Kinematic Analysis</a>).</li>
+<li>Contrast Scotch yoke sinusoidal output and torque waveforms with the crank-slider mechanism (<code>crankslider.msim</code>).</li>
+</ul>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ (kg·m²)</th>
+<th>Initial Position $[x, y, z]$ (m)</th>
+<th>Initial Angle $\phi$ / Quat</th>
+<th>Initial Velocity $\mathbf{v}$ / $\boldsymbol{\omega}$</th>
+<th>Gravity</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1, 1, 1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/scotch_yoke/ground.glb</code></td>
+</tr>
+<tr>
+<td><code>crank</code></td>
+<td>No</td>
+<td>$1.0$</td>
+<td>$[1, 1, 0.05]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>No</td>
+<td><code>meshes/scotch_yoke/crank.glb</code></td>
+</tr>
+<tr>
+<td><code>block</code></td>
+<td>No</td>
+<td>$0.3$</td>
+<td>$[1, 1, 0.005]$</td>
+<td>$[0.35, 0, 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>No</td>
+<td><code>meshes/scotch_yoke/block.glb</code></td>
+</tr>
+<tr>
+<td><code>yoke</code></td>
+<td>No</td>
+<td>$1.5$</td>
+<td>$[1, 1, 0.1]$</td>
+<td>$[0.35, 0, 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>No</td>
+<td><code>meshes/scotch_yoke/yoke.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> <code>crank</code> is balanced about its pivot (CM at <code>[0, 0, 0]</code>), so its kinetic energy at constant $\omega$ is strictly constant ($\frac{1}{2} I_{\text{crank}}\omega^2$). This model defines <strong>0 attachment points</strong>.</p>
+</blockquote>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Constraints Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank_pivot</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>crank</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>crank_pin</code></td>
+<td><code>revolute</code></td>
+<td><code>crank</code></td>
+<td><code>block</code></td>
+<td>$[0.35, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>yoke_guide</code></td>
+<td><code>prismatic</code></td>
+<td><code>ground</code></td>
+<td><code>yoke</code></td>
+<td>$[-0.65, 0, 0]$</td>
+<td>$[0.35, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[1, 0, 0]$</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>slot_slide</code></td>
+<td><code>prismatic</code></td>
+<td><code>yoke</code></td>
+<td><code>block</code></td>
+<td>$[0, -1, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 1, 0]$</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Notice the sliding axes defined by $\mathbf{q} - \mathbf{p}$:</p>
+<ul>
+<li><strong><code>yoke_guide</code>:</strong> $\mathbf{q}_i - \mathbf{p}_i = [1, 0, 0]$ on <code>ground</code> and $\mathbf{q}_j - \mathbf{p}_j = [1, 0, 0]$ on <code>yoke</code> — pure horizontal translation along $X$ with $\phi_{\text{yoke}} \equiv 0$.</li>
+<li><strong><code>slot_slide</code>:</strong> $\mathbf{q}_i - \mathbf{p}_i = [0, 1, 0]$ on <code>yoke</code> and $\mathbf{q}_j - \mathbf{p}_j = [0, 1, 0]$ on <code>block</code> — pure vertical translation of <code>block</code> relative to <code>yoke</code> with $\phi_{\text{block}} \equiv \phi_{\text{yoke}} \equiv 0$.</li>
+</ul>
+<h3 id="degrees-of-freedom-accounting">Degrees-of-Freedom Accounting<a class="headerlink" href="#degrees-of-freedom-accounting" title="Permanent link">&para;</a></h3>
+<p>Matches <code>sim.validate</code> (<code>valid = True</code>, 0 errors, 0 warnings):</p>
+<table>
+<thead>
+<tr>
+<th>Contribution</th>
+<th>Count</th>
+<th>Calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Planar generalized coordinates</td>
+<td>$+12$</td>
+<td>$4\text{ bodies} \times 3\text{ planar coordinates}$</td>
+</tr>
+<tr>
+<td>Ground lock constraints</td>
+<td>$-3$</td>
+<td>$1\text{ fixed body} \times 3$</td>
+</tr>
+<tr>
+<td>Joint constraints</td>
+<td>$-8$</td>
+<td>$2\text{ revolute} \times 2 + 2\text{ prismatic} \times 2$</td>
+</tr>
+<tr>
+<td>Motion driver constraint</td>
+<td>$-1$</td>
+<td><code>crank_drive</code> on <code>crank.phi</code></td>
+</tr>
+<tr>
+<td><strong>Net Degrees of Freedom</strong></td>
+<td><strong>$0$</strong></td>
+<td>$12 - 12 = 0$ (fully determined kinematic system)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="kinematic-topology">Kinematic Topology<a class="headerlink" href="#kinematic-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    G[&quot;ground (fixed)&quot;]
+    C[&quot;crank&lt;br/&gt;r = 0.35 m&lt;br/&gt;Driver: phi = 4*t&quot;]
+    B[&quot;block&lt;br/&gt;m = 0.3 kg&lt;br/&gt;(circular translation, phi = 0)&quot;]
+    Y[&quot;yoke&lt;br/&gt;m = 1.5 kg&lt;br/&gt;(horizontal SHM along X)&quot;]
+
+    G -- &quot;crank_pivot (Revolute)&quot; --&gt; C
+    C -- &quot;crank_pin (Revolute, r=0.35 m)&quot; --&gt; B
+    G -- &quot;yoke_guide (Prismatic, X-axis)&quot; --&gt; Y
+    Y -- &quot;slot_slide (Prismatic, Y-axis)&quot; --&gt; B
+</code></pre>
+<hr />
+<h2 id="3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements<a class="headerlink" href="#3-forces-drivers-sensors-plots-analysis-elements" title="Permanent link">&para;</a></h2>
+<h3 id="motion-drivers">Motion Drivers<a class="headerlink" href="#motion-drivers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Target Body</th>
+<th>Coordinate</th>
+<th>Expression</th>
+<th>Constant Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank_drive</code></td>
+<td><code>crank</code></td>
+<td><code>phi</code></td>
+<td><code>4*t</code></td>
+<td>$\omega = 4.0\text{ rad/s}$ (period $T = \frac{2\pi}{4} \approx 1.5708\text{ s}$; $3.5\text{ s} \approx 2.23$ revolutions)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Forces / Spring-Dampers / POIs / Colliders / Signal Blocks / Scripts:</strong> None (135 body and driver signals recorded automatically).</li>
+</ul>
+<hr />
+<h2 id="4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics<a class="headerlink" href="#4-governing-equations-mechanics" title="Permanent link">&para;</a></h2>
+<p>With crank radius $r = 0.35\text{ m}$ and driven angle $\phi_{\text{crank}}(t) = \omega t = 4t$, the four joint constraints yield exact closed-form kinematics for every body:</p>
+<h3 id="exact-simple-harmonic-kinematics">Exact Simple Harmonic Kinematics<a class="headerlink" href="#exact-simple-harmonic-kinematics" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Sliding block (<code>block</code>):</strong> Follows the crank pin in circular translation ($\phi_{\text{block}} = 0$ because <code>slot_slide</code> locks its angle to the non-rotating yoke):</li>
+</ul>
+<p>$$
+x_{\text{block}}(t) = r \cos(\omega t), \qquad y_{\text{block}}(t) = r \sin(\omega t)
+$$</p>
+<p>$$
+\dot{x}_{\text{block}}(t) = -r\omega \sin(\omega t), \qquad \dot{y}_{\text{block}}(t) = r\omega \cos(\omega t)
+$$</p>
+<ul>
+<li><strong>Reciprocating yoke (<code>yoke</code>):</strong> Shares $x$ with <code>block</code> while constrained to $y_{\text{yoke}} = 0$, $\phi_{\text{yoke}} = 0$:</li>
+</ul>
+<p>$$
+x_{\text{yoke}}(t) = r \cos(\omega t) = 0.35 \cos(4t)\text{ m}
+$$</p>
+<p>$$
+\dot{x}_{\text{yoke}}(t) = -r\omega \sin(\omega t) = -1.40 \sin(4t)\text{ m/s}
+$$</p>
+<p>$$
+\ddot{x}_{\text{yoke}}(t) = -r\omega^2 \cos(\omega t) = -5.60 \cos(4t)\text{ m/s}^2
+$$</p>
+<h3 id="exact-kinetic-energy-inverse-dynamics-driver-torque">Exact Kinetic Energy &amp; Inverse-Dynamics Driver Torque<a class="headerlink" href="#exact-kinetic-energy-inverse-dynamics-driver-torque" title="Permanent link">&para;</a></h3>
+<p>Summing the kinetic energies of all three moving bodies (with $I_{\text{crank}} = 0.05\text{ kg}\cdot\text{m}^2$, $m_{\text{block}} = 0.3\text{ kg}$, $m_{\text{yoke}} = 1.5\text{ kg}$, and $r\omega = 1.4\text{ m/s}$):</p>
+<p>$$
+T_{\text{crank}} = \frac{1}{2} I_{\text{crank}} \omega^2 = \frac{1}{2}(0.05)(4)^2 = 0.400\text{ J}
+$$</p>
+<p>$$
+T_{\text{block}} = \frac{1}{2} m_{\text{block}} (r\omega)^2 = \frac{1}{2}(0.3)(1.4)^2 = 0.294\text{ J}
+$$</p>
+<p>$$
+T_{\text{yoke}}(t) = \frac{1}{2} m_{\text{yoke}} (r\omega)^2 \sin^2(\omega t) = 1.470 \sin^2(4t)\text{ J}
+$$</p>
+<p>Total kinetic energy is therefore $T(t) = 0.694 + 1.470 \sin^2(4t)\text{ J}$. Because gravity and friction are absent, power balance $\tau_{\text{drv}}(t)\,\omega = \frac{dT}{dt}$ yields the exact <strong>second-harmonic</strong> torque required from <code>crank_drive</code>:</p>
+<p>$$
+\tau_{\text{drv}}(t) = \frac{1}{\omega} \frac{dT_{\text{yoke}}}{dt} = m_{\text{yoke}} r^2 \omega^2 \sin(\omega t)\cos(\omega t) = \frac{1}{2} m_{\text{yoke}} r^2 \omega^2 \sin(2\omega t) = 1.470 \sin(8t)\text{ N}\cdot\text{m}
+$$</p>
+<p>Notice that the torque oscillates at <strong>twice</strong> the crank frequency ($8\text{ rad/s}$) with peak amplitude $\pm 1.470\text{ N}\cdot\text{m}$, delivering positive power as the yoke accelerates toward mid-stroke and absorbing power (regenerating) as the yoke decelerates toward each dead center.</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> Load <code>assets/examples/models/scotch_yoke.msim</code> via <strong>File → Open Example → Models → Scotch Yoke</strong>.</li>
+<li><strong>Inspect the Viewport:</strong> Identify the rotating <code>crank</code> at the origin, the square sliding <code>block</code> mounted on the crank pin at $x = 0.35\text{ m}$, and the slotted <code>yoke</code> straddling the block.</li>
+<li><strong>Inspect Diagram &amp; Properties:</strong></li>
+<li>Open the <strong>Diagram</strong> panel to see the closed four-body loop (<code>ground → crank → block ← yoke ← ground</code>) combining two revolute and two prismatic joints.</li>
+<li>Select <code>yoke_guide</code> and <code>slot_slide</code> in <strong>Properties</strong> to verify their perpendicular prismatic sliding vectors (<code>[1, 0, 0]</code> vs. <code>[0, 1, 0]</code>).</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> to verify <code>DOF = 0</code> and zero initial position error, then click <strong>Run</strong> (<code>3.5 s</code>, $\Delta t = 0.01\text{ s}$).</li>
+<li><strong>Inspect Sinusoidal Signals:</strong></li>
+<li>Plot <code>yoke.position.x</code> and <code>yoke.velocity.x</code> to confirm pure cosine/sine waveforms of amplitudes $0.35\text{ m}$ and $1.40\text{ m/s}$.</li>
+<li>Overlay <code>crank_drive.driver_effort.value</code> to confirm the exact double-frequency $\pm 1.47\text{ N·m}$ inertial torque wave and compare its integral against the <strong>Energy</strong> panel's kinetic energy curve.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code> execution (<code>state = finished</code>, <code>350/350</code> steps, <code>351</code> samples, <code>0</code> invalid samples, <code>135</code> recorded signals, <code>0</code> failures/warnings).</p>
+<h3 id="constraint-energy-verification">Constraint &amp; Energy Verification<a class="headerlink" href="#constraint-energy-verification" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Initial constraint residual:</strong> position $= 0$, velocity $= 2.1147 \times 10^{-20}$.</li>
+<li><strong>Final-step max constraint residual:</strong> position $= 1.3553 \times 10^{-18}$, velocity $= 1.4966 \times 10^{-17}$ (machine precision!).</li>
+<li><strong>Energy balance:</strong></li>
+<li>Kinetic energy: $0.6940 \to 2.1368\text{ J}$ (exact analytical values: $T(0) = 0.6940\text{ J}$, $T(3.5) = 0.694 + 1.47\sin^2(14) = 2.1365\text{ J}$).</li>
+<li>Potential &amp; Elastic energy: $0\text{ J}$.</li>
+<li>External Work done by <code>crank_drive</code>: $0 \to 1.4421\text{ J}$ (matching $\Delta\text{KE} = 1.4428\text{ J}$ with balance drift $0.000784\text{ J}$).</li>
+</ul>
+<h3 id="verified-signal-summary">Verified Signal Summary<a class="headerlink" href="#verified-signal-summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank.position.phi</code></td>
+<td>rad</td>
+<td>$0$</td>
+<td>$14.0000$</td>
+<td>$0$</td>
+<td>$14.0000$</td>
+<td>$7.0000$</td>
+<td>$8.0887$</td>
+</tr>
+<tr>
+<td><code>crank.velocity.phi</code></td>
+<td>rad/s</td>
+<td>$4.0000$</td>
+<td>$4.0000$</td>
+<td>$4.0000$</td>
+<td>$4.0000$</td>
+<td>$4.0000$</td>
+<td>$4.0000$</td>
+</tr>
+<tr>
+<td><code>block.position.x</code></td>
+<td>m</td>
+<td>$0.3500$</td>
+<td>$0.0479$</td>
+<td>$-0.3500$</td>
+<td>$0.3500$</td>
+<td>$0.0253$</td>
+<td>$0.2487$</td>
+</tr>
+<tr>
+<td><code>block.position.y</code></td>
+<td>m</td>
+<td>$0$</td>
+<td>$0.3467$</td>
+<td>$-0.3500$</td>
+<td>$0.3500$</td>
+<td>$0.0220$</td>
+<td>$0.2463$</td>
+</tr>
+<tr>
+<td><code>block.velocity.x</code></td>
+<td>m/s</td>
+<td>$0$</td>
+<td>$-1.3869$</td>
+<td>$-1.3999$</td>
+<td>$1.4000$</td>
+<td>$-0.0880$</td>
+<td>$0.9851$</td>
+</tr>
+<tr>
+<td><code>block.velocity.y</code></td>
+<td>m/s</td>
+<td>$1.4000$</td>
+<td>$0.1914$</td>
+<td>$-1.3998$</td>
+<td>$1.4000$</td>
+<td>$0.1010$</td>
+<td>$0.9947$</td>
+</tr>
+<tr>
+<td><code>yoke.position.x</code></td>
+<td>m</td>
+<td>$0.3500$</td>
+<td>$0.0476$</td>
+<td>$-0.3500$</td>
+<td>$0.3500$</td>
+<td>$0.0252$</td>
+<td>$0.2487$</td>
+</tr>
+<tr>
+<td><code>yoke.velocity.x</code></td>
+<td>m/s</td>
+<td>$-0.0011$</td>
+<td>$-1.3870$</td>
+<td>$-1.3999$</td>
+<td>$1.4000$</td>
+<td>$-0.0881$</td>
+<td>$0.9852$</td>
+</tr>
+<tr>
+<td><code>crank_drive.driver_effort.value</code></td>
+<td>N·m</td>
+<td>$0.0023$</td>
+<td>$0.3960$</td>
+<td>$-1.4700$</td>
+<td>$1.4699$</td>
+<td>$0.1033$</td>
+<td>$1.0429$</td>
+</tr>
+</tbody>
+</table>
+<p>Note also the RMS check: for a pure sine wave of amplitude $1.47\text{ N·m}$, $\text{RMS} = 1.47/\sqrt{2} = 1.0394\text{ N·m}$, closely matching the finite-window value $1.0429\text{ N·m}$. Both <code>block.position.phi</code> and <code>yoke.position.phi</code> remain identically $0$.</p>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Add a Viscous Load on the Yoke:</strong> Attach a linear spring-damper between <code>ground</code> and <code>yoke</code> along $X$ with $k = 0$ and $c = 5\text{ N·s/m}$ (simulating a hydraulic damper load). Re-run and inspect <code>crank_drive.driver_effort.value</code>—notice that the mean driver torque shifts from near zero to a strictly positive average value supplying the dissipated power $P_{\text{avg}} = \frac{1}{2} c r^2 \omega^2$.</li>
+<li><strong>Smooth Start-Up Ramp Profile:</strong> Replace <code>crank_drive</code> expression <code>4*t</code> with a smooth ramp such as <code>4*t - 0.5*sin(4*t)</code> or a polynomial ramp. Observe how the initial velocity jump ($1.4\text{ m/s}$ on <code>block</code> at $t = 0$) vanishes and compare the transient start-up torque.</li>
+<li><strong>Compare Harmonic Purity with Crank-Slider:</strong> Open <code>crankslider.msim</code> alongside <code>scotch_yoke.msim</code> and compare the velocity and acceleration waveforms of the translating output body (<code>yoke.velocity.x</code> vs. <code>link3.velocity.x</code>). Observe the symmetry of the Scotch yoke versus the skewed peak acceleration of the slider-crank caused by finite connecting-rod obliquity.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../four_bar_linkage/" class="btn btn-neutral float-left" title="Four-Bar Linkage"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../cart_pole/" class="btn btn-neutral float-right" title="Cart-Pole">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../four_bar_linkage/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../cart_pole/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

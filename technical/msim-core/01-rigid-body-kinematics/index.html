@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/01-rigid-body-kinematics/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lecture 1: Rigid-Body Kinematics & Euler Parameters - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lecture 1: Rigid-Body Kinematics \u0026 Euler Parameters";
+        var mkdocs_page_input_path = "technical\\msim-core\\01-rigid-body-kinematics.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/01-rigid-body-kinematics/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-why-cartesian-maximal-coordinates">1. Why Cartesian Maximal Coordinates?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-planar-rigid-body-kinematics-2d">2. Planar Rigid-Body Kinematics (2D)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-reference-frames-generalized-coordinates">2.1 Reference Frames &amp; Generalized Coordinates</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-the-planar-rotation-matrix-mathbfaphi-and-its-derivative-mathbfbphi">2.2 The Planar Rotation Matrix $\mathbf{A}(\phi)$ and Its Derivative $\mathbf{B}(\phi)$</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#23-planar-point-position-velocity-acceleration">2.3 Planar Point Position, Velocity &amp; Acceleration</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#24-theory-to-code-msimplanarcoordinate">2.4 Theory-to-Code: msim::planar::Coordinate</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-spatial-kinematics-euler-parameters-3d">3. Spatial Kinematics &amp; Euler Parameters (3D)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-why-euler-angles-fail-gimbal-lock">3.1 Why Euler Angles Fail: Gimbal Lock</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-skew-symmetric-matrix-algebra-in-mathbbr3">3.2 Skew-Symmetric Matrix Algebra in $\mathbb{R}^3$</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#33-eulers-rotation-theorem-definition-of-euler-parameters">3.3 Euler's Rotation Theorem &amp; Definition of Euler Parameters</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#34-the-fundamental-3times-4-matrices-mathbfgmathbfp-and-mathbflmathbfp">3.4 The Fundamental $3\times 4$ Matrices $\mathbf{G}(\mathbf{p})$ and $\mathbf{L}(\mathbf{p})$</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#35-angular-velocity-the-inverse-kinematic-differential-equation">3.5 Angular Velocity &amp; the Inverse Kinematic Differential Equation</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#36-spatial-point-position-velocity-acceleration">3.6 Spatial Point Position, Velocity &amp; Acceleration</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#37-extracting-euler-parameters-from-a-rotation-matrix-shepperds-method">3.7 Extracting Euler Parameters from a Rotation Matrix: Shepperd's Method</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-architecture-comparison-7-velocity-euler-parameters-vs-msim-cores-7-position-6-quasi-velocity-engine">4. Architecture Comparison: 7-Velocity Euler Parameters vs. msim-core's 7-Position / 6-Quasi-Velocity Engine</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#theory-to-code-msimspatialcoordinate-mlrotation">Theory-to-Code: msim::spatial::Coordinate &amp; ml::Rotation</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-summary-key-formulas">5. Summary &amp; Key Formulas</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Lecture 1: Rigid-Body Kinematics & Euler Parameters</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/01-rigid-body-kinematics.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../" class="btn btn-neutral float-left" title="Course Syllabus & Lineage"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../02-planar-constraints/" class="btn btn-neutral float-right" title="Lecture 2: Planar Kinematic Constraints (2D)">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lecture-1-rigid-body-kinematics-coordinate-frames-euler-parameters">Lecture 1: Rigid-Body Kinematics, Coordinate Frames &amp; Euler Parameters<a class="headerlink" href="#lecture-1-rigid-body-kinematics-coordinate-frames-euler-parameters" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Learning Objectives</strong></p>
+<p>By the end of this lecture, you will be able to:
+1. Explain why general-purpose multibody engines adopt <strong>Cartesian maximal coordinates</strong> rather than minimal (joint-space) coordinates.
+2. Derive planar point position, velocity, and acceleration equations using $\mathbf{A}(\phi)$ and $\mathbf{B}(\phi) = \partial\mathbf{A}/\partial\phi$, and trace them to <code>msim::planar::Coordinate</code>.
+3. Prove why 3-angle Euler representations fail at gimbal lock and derive <strong>Euler parameters</strong> (unit quaternions) from Euler's Rotation Theorem.
+4. Construct the $3\times 4$ matrices $\mathbf{G}(\mathbf{p})$ and $\mathbf{L}(\mathbf{p})$, prove their orthogonality and differential identities, derive $\mathbf{A} = \mathbf{G}\mathbf{L}^T$ (and its equivalence to Rodrigues' formula), and obtain $\boldsymbol{\omega}' = 2\mathbf{L}\dot{\mathbf{p}}$ and $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'$.
+5. Derive spatial point kinematics in body-frame quasi-velocities and contrast the 7-velocity Euler-parameter formulation with <code>msim-core</code>'s <strong>7-position / 6-quasi-velocity</strong> architecture.</p>
+</blockquote>
+<hr />
+<h2 id="1-why-cartesian-maximal-coordinates">1. Why Cartesian Maximal Coordinates?<a class="headerlink" href="#1-why-cartesian-maximal-coordinates" title="Permanent link">&para;</a></h2>
+<p>When modeling a mechanism with $n_b$ rigid bodies connected by joints, two classical coordinate philosophies exist:</p>
+<ol>
+<li><strong>Minimal (Relative / Joint-Space) Coordinates:</strong> Choose the smallest possible set of independent coordinates equal to the system's degrees of freedom (for example, one crank angle $\theta_1$ for a 1-DOF four-bar linkage). While this yields small dense ODEs for open kinematic trees (such as serial robot arms), closed kinematic loops require solving messy nonlinear loop-closure equations <em>inside</em> every equation of motion, and the mass matrix becomes a heavily coupled, configuration-dependent dense matrix whose symbolic derivation changes every time the mechanism topology changes.</li>
+<li><strong>Cartesian Maximal (Absolute) Coordinates:</strong> Assign every rigid body $i$ its own full set of unconstrained rigid-body coordinates relative to a single global inertial reference frame — <strong>3 coordinates</strong> in 2D ($x_i, y_i, \phi_i$) or <strong>6 degrees of freedom</strong> in 3D (represented by 7 position coordinates $\mathbf{R}_i, \mathbf{p}_i$ and 6 quasi-velocities $\dot{\mathbf{R}}_i, \boldsymbol{\omega}'_i$). Joints are then introduced as algebraic <strong>constraint equations</strong> $\mathbf{C}(\mathbf{q}, t) = \mathbf{0}$ coupling pairs of bodies.</li>
+</ol>
+<p><code>msim-core</code> (following Nikravesh, Haug, Lankarani, and Dye's 2011 thesis) uses <strong>Cartesian maximal coordinates</strong> for four compelling computational reasons:</p>
+<ul>
+<li><strong>Total Modularity:</strong> Adding or removing a joint appends or deletes a few independent rows in $\mathbf{C}$ and $\mathbf{C}_{\mathbf{q}}$ without altering any other body or joint equation. Closed kinematic loops, multi-loop linkages, and redundant topologies require zero special-case code.</li>
+<li><strong>Trivial, Constant Mass Matrix:</strong> Because each body's origin sits at its center of mass and its local axes align with its principal axes of inertia, the system mass matrix $\mathbf{M}$ is <strong>strictly diagonal and constant</strong>.</li>
+<li><strong>Natural Sparsity:</strong> Every two-body joint touches at most two column blocks of $\mathbf{C}_{\mathbf{q}}$, enabling sparse pattern-aware Schur-complement solves (Lecture 6).</li>
+<li><strong>Direct Reaction Force Recovery:</strong> The Lagrange multipliers $\boldsymbol{\lambda}$ produced by the solver directly yield internal joint reaction forces and actuator torques without a separate free-body decomposition.</li>
+</ul>
+<hr />
+<h2 id="2-planar-rigid-body-kinematics-2d">2. Planar Rigid-Body Kinematics (2D)<a class="headerlink" href="#2-planar-rigid-body-kinematics-2d" title="Permanent link">&para;</a></h2>
+<h3 id="21-reference-frames-generalized-coordinates">2.1 Reference Frames &amp; Generalized Coordinates<a class="headerlink" href="#21-reference-frames-generalized-coordinates" title="Permanent link">&para;</a></h3>
+<p>Consider a rigid body $i$ moving in the global $XY$-plane. Attach a body-fixed (local) right-handed frame $(\xi_i, \eta_i)$ to the body with its origin $O'_i$ at the center of mass (CG). The pose of body $i$ is completely specified by the global coordinates of $O'_i$ and the counter-clockwise rotation angle $\phi_i$ from the global $+X$-axis to the local $+\xi_i$-axis:</p>
+<p>$$
+\mathbf{q}_i = \begin{bmatrix} x_i \\ y_i \\ \phi_i \end{bmatrix} = \begin{bmatrix} \mathbf{R}_i \\ \phi_i \end{bmatrix} \in \mathbb{R}^3, \qquad
+\dot{\mathbf{q}}_i = \begin{bmatrix} \dot{x}_i \\ \dot{y}_i \\ \dot{\phi}_i \end{bmatrix} = \begin{bmatrix} \dot{\mathbf{R}}_i \\ \dot{\phi}_i \end{bmatrix} \in \mathbb{R}^3, \qquad
+\ddot{\mathbf{q}}_i = \begin{bmatrix} \ddot{x}_i \\ \ddot{y}_i \\ \ddot{\phi}_i \end{bmatrix} = \begin{bmatrix} \ddot{\mathbf{R}}_i \\ \ddot{\phi}_i \end{bmatrix} \in \mathbb{R}^3
+$$</p>
+<p>For a planar system of $n_b$ bodies, we stack all body vectors into a single system coordinate vector of dimension $B = 3 n_b$:</p>
+<p>$$
+\mathbf{q} = \begin{bmatrix} \mathbf{q}_0^T &amp; \mathbf{q}_1^T &amp; \cdots &amp; \mathbf{q}_{n_b - 1}^T \end{bmatrix}^T \in \mathbb{R}^{3 n_b}
+$$</p>
+<h3 id="22-the-planar-rotation-matrix-mathbfaphi-and-its-derivative-mathbfbphi">2.2 The Planar Rotation Matrix $\mathbf{A}(\phi)$ and Its Derivative $\mathbf{B}(\phi)$<a class="headerlink" href="#22-the-planar-rotation-matrix-mathbfaphi-and-its-derivative-mathbfbphi" title="Permanent link">&para;</a></h3>
+<p>Let $\hat{\boldsymbol{\xi}}_i$ and $\hat{\boldsymbol{\eta}}_i$ be the unit basis vectors of body $i$'s local frame expressed in global $(X, Y)$ coordinates. Rotating the global basis $(\hat{\mathbf{i}}, \hat{\mathbf{j}})$ counter-clockwise by $\phi_i$ yields:</p>
+<p>$$
+\hat{\boldsymbol{\xi}}_i = \begin{bmatrix} \cos\phi_i \\ \sin\phi_i \end{bmatrix}, \qquad
+\hat{\boldsymbol{\eta}}_i = \begin{bmatrix} -\sin\phi_i \\ \cos\phi_i \end{bmatrix}
+$$</p>
+<p>Any point $P$ fixed on body $i$ has constant local coordinates $\mathbf{s}'_i = [s'_{i,\xi},\; s'_{i,\eta}]^T$. Its global offset vector from $O'_i$ is $\mathbf{s}_i = s'_{i,\xi}\hat{\boldsymbol{\xi}}_i + s'_{i,\eta}\hat{\boldsymbol{\eta}}_i = \mathbf{A}_i(\phi_i)\mathbf{s}'_i$, where the <strong>planar transformation matrix</strong> $\mathbf{A}_i(\phi_i) \in SO(2)$ has $\hat{\boldsymbol{\xi}}_i$ and $\hat{\boldsymbol{\eta}}_i$ as its columns:</p>
+<p>$$
+\mathbf{A}_i(\phi_i) = \begin{bmatrix} \cos\phi_i &amp; -\sin\phi_i \\ \sin\phi_i &amp; \cos\phi_i \end{bmatrix}
+$$</p>
+<p>Differentiating $\mathbf{A}_i(\phi_i)$ with respect to $\phi_i$ defines the <strong>rotation derivative matrix</strong> $\mathbf{B}_i(\phi_i)$ (also written $\mathbf{A}_{\phi,i}$ or $\mathbf{A}_{i,\theta}$ in the thesis):</p>
+<p>$$
+\mathbf{B}_i(\phi_i) \equiv \frac{\partial \mathbf{A}_i}{\partial \phi_i} = \begin{bmatrix} -\sin\phi_i &amp; -\cos\phi_i \\ \cos\phi_i &amp; -\sin\phi_i \end{bmatrix} = \mathbf{A}_i(\phi_i) \begin{bmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{bmatrix}
+$$</p>
+<p>Observe four elementary identities that simplify nearly every planar constraint derivation:</p>
+<p>$$
+\mathbf{A}_i^T \mathbf{A}_i = \mathbf{I}_2, \qquad
+\frac{\partial \mathbf{B}_i}{\partial \phi_i} = \frac{\partial^2 \mathbf{A}_i}{\partial \phi_i^2} = -\mathbf{A}_i(\phi_i), \qquad
+\mathbf{A}_i^T \mathbf{B}_i = \begin{bmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{bmatrix} = -\mathbf{B}_i^T \mathbf{A}_i, \qquad
+\mathbf{B}_i^T \mathbf{B}_i = \mathbf{I}_2
+$$</p>
+<p>Notice that $\mathbf{A}_i^T \mathbf{B}_i$ is a <strong>constant skew-symmetric</strong> matrix independent of $\phi_i$! Geometrically, multiplying any vector by $\mathbf{B}_i$ rotates it by $\phi_i + 90^\circ$ (i.e., applies $\mathbf{A}_i$ followed by a $+90^\circ$ turn). By the chain rule, the first and second time derivatives of $\mathbf{A}_i(\phi_i(t))$ are:</p>
+<p>$$
+\dot{\mathbf{A}}_i = \dot{\phi}_i \mathbf{B}_i, \qquad
+\ddot{\mathbf{A}}_i = \ddot{\phi}_i \mathbf{B}_i + \dot{\phi}_i \dot{\mathbf{B}}_i = \ddot{\phi}_i \mathbf{B}_i - \dot{\phi}_i^2 \mathbf{A}_i
+$$</p>
+<h3 id="23-planar-point-position-velocity-acceleration">2.3 Planar Point Position, Velocity &amp; Acceleration<a class="headerlink" href="#23-planar-point-position-velocity-acceleration" title="Permanent link">&para;</a></h3>
+<p>For a body-fixed point $P$ located at constant local coordinates $\mathbf{s}'_i$ ($\dot{\mathbf{s}}'_i = \mathbf{0}$), its global position vector is:</p>
+<p>$$
+\mathbf{r}_i^P = \mathbf{R}_i + \mathbf{A}_i \mathbf{s}'_i
+$$</p>
+<p>Differentiating once with respect to time gives the global <strong>velocity</strong> of point $P$:</p>
+<p>$$
+\dot{\mathbf{r}}_i^P = \dot{\mathbf{R}}_i + \dot{\phi}_i \mathbf{B}_i \mathbf{s}'_i
+$$</p>
+<p>Differentiating a second time gives the global <strong>acceleration</strong> of point $P$:</p>
+<p>$$
+\ddot{\mathbf{r}}_i^P = \underbrace{\ddot{\mathbf{R}}_i}_{\text{CG translation}} + \underbrace{\ddot{\phi}_i \mathbf{B}_i \mathbf{s}'_i}_{\text{tangential}} \underbrace{- \dot{\phi}_i^2 \mathbf{A}_i \mathbf{s}'_i}_{\text{centripetal}}
+$$</p>
+<p>The physical meaning of each term is unmistakable:</p>
+<ul>
+<li>$\ddot{\mathbf{R}}_i$ is the linear acceleration of the body's center of mass.</li>
+<li>$\ddot{\phi}_i \mathbf{B}_i \mathbf{s}'_i$ is perpendicular to $\mathbf{s}_i = \mathbf{A}_i\mathbf{s}'_i$ (rotated $+90^\circ$) with magnitude $|\ddot{\phi}_i|\,\|\mathbf{s}'_i\|$: the <strong>tangential (Euler) acceleration</strong>.</li>
+<li>$-\dot{\phi}_i^2 \mathbf{A}_i \mathbf{s}'_i = -\dot{\phi}_i^2 \mathbf{s}_i$ points radially inward from $P$ back toward $O'_i$ with magnitude $\dot{\phi}_i^2 \|\mathbf{s}'_i\|$: the <strong>centripetal (normal) acceleration</strong>. Because it depends quadratically on velocity rather than linearly on acceleration, this term moves to the right-hand side $\boldsymbol{\gamma}$ in every kinematic constraint acceleration equation!</li>
+</ul>
+<h3 id="24-theory-to-code-msimplanarcoordinate">2.4 Theory-to-Code: <code>msim::planar::Coordinate</code><a class="headerlink" href="#24-theory-to-code-msimplanarcoordinate" title="Permanent link">&para;</a></h3>
+<p>In <code>msim-core/include/msim/2D/gencoordinates2d.h</code>, <code>msim::planar::Coordinate</code> stores <code>q</code>, <code>qd</code>, and <code>qdd</code> as $(3n_b \times 1)$ <code>ml::DynamicMatrix&lt;double&gt;</code> column vectors. For body $i$, indices <code>3*i</code>, <code>3*i + 1</code>, and <code>3*i + 2</code> hold $x_i$, $y_i$, and $\phi_i$ (and their time derivatives).</p>
+<p>Because <code>ml::StaticMatrix&lt;2, 2&gt;</code> uses <strong>column-major</strong> flat storage (<code>res(0)</code> = $(0,0)$, <code>res(1)</code> = $(1,0)$, <code>res(2)</code> = $(0,1)$, <code>res(3)</code> = $(1,1)$), the code writes $\mathbf{A}_i$ and $\mathbf{B}_i$ directly:</p>
+<pre><code class="language-cpp">// msim-core/include/msim/2D/gencoordinates2d.h
+ml::StaticMatrix&lt;2, 2&gt; GetRotationMatrix(uint32_t BodyNumber) const
+{
+    UpdateRotation(BodyNumber);
+    const BodyRotation&amp; r = mRotations[BodyNumber];
+    ml::StaticMatrix&lt;2, 2&gt; res;
+    res(0) = r.Cos;   res(2) = -r.Sin;  // row 0: [ cos, -sin ]
+    res(1) = r.Sin;   res(3) =  r.Cos;  // row 1: [ sin,  cos ]
+    return res;
+}
+
+ml::StaticMatrix&lt;2, 2&gt; GetRotationMatrixDerivative(uint32_t BodyNumber) const
+{
+    UpdateRotation(BodyNumber);
+    const BodyRotation&amp; r = mRotations[BodyNumber];
+    ml::StaticMatrix&lt;2, 2&gt; res;
+    res(0) = -r.Sin;  res(2) = -r.Cos;  // row 0: [-sin, -cos ]
+    res(1) =  r.Cos;  res(3) = -r.Sin;  // row 1: [ cos, -sin ]
+    return res;
+}
+</code></pre>
+<blockquote>
+<p><strong>Implementation Note — Bit-Exact IEEE-754 Rotation Cache (v0.6.0):</strong> Every planar joint evaluates both $\mathbf{A}_i$ and $\mathbf{B}_i$ (and multiple joints share the same body). Calling <code>std::cos</code> and <code>std::sin</code> redundantly on every joint row is expensive. <code>planar::Coordinate</code> maintains a <code>mutable std::vector&lt;BodyRotation&gt; mRotations</code> where each entry caches <code>{double Cos, double Sin, uint64_t AngleBits}</code>. <code>UpdateRotation(i)</code> tests <code>std::bit_cast&lt;uint64_t&gt;(q(3*i + 2)) != mRotations[i].AngleBits</code>. Because the cache key is the exact 64-bit IEEE-754 representation of $\phi_i$, the cache can <strong>never</strong> go stale no matter how <code>q</code> is mutated, and every result is <strong>bit-for-bit identical</strong> to recomputing <code>std::cos</code> and <code>std::sin</code> from scratch. (Note: <code>mutable</code> makes a single <code>Coordinate</code> instance non-thread-safe for concurrent reads.)</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Mathematical Quantity</th>
+<th><code>msim::planar::Coordinate</code> Accessor</th>
+<th>Return Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathbf{R}_i = [x_i, y_i]^T$</td>
+<td><code>GetPosition(i)</code></td>
+<td><code>ml::StaticMatrix&lt;2, 1&gt;</code></td>
+</tr>
+<tr>
+<td>$\dot{\mathbf{R}}_i = [\dot{x}_i, \dot{y}_i]^T$</td>
+<td><code>GetVelocity(i)</code></td>
+<td><code>ml::StaticMatrix&lt;2, 1&gt;</code></td>
+</tr>
+<tr>
+<td>$\phi_i$</td>
+<td><code>GetRotation(i)</code></td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td>$\dot{\phi}_i$</td>
+<td><code>Getw(i)</code></td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td>$\mathbf{A}_i(\phi_i)$</td>
+<td><code>GetRotationMatrix(i)</code></td>
+<td><code>ml::StaticMatrix&lt;2, 2&gt;</code></td>
+</tr>
+<tr>
+<td>$\mathbf{B}_i(\phi_i) = \partial\mathbf{A}_i/\partial\phi_i$</td>
+<td><code>GetRotationMatrixDerivative(i)</code></td>
+<td><code>ml::StaticMatrix&lt;2, 2&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-spatial-kinematics-euler-parameters-3d">3. Spatial Kinematics &amp; Euler Parameters (3D)<a class="headerlink" href="#3-spatial-kinematics-euler-parameters-3d" title="Permanent link">&para;</a></h2>
+<h3 id="31-why-euler-angles-fail-gimbal-lock">3.1 Why Euler Angles Fail: Gimbal Lock<a class="headerlink" href="#31-why-euler-angles-fail-gimbal-lock" title="Permanent link">&para;</a></h3>
+<p>A free rigid body in 3D space has <strong>6 degrees of freedom</strong>: 3 translational ($\mathbf{R}_i \in \mathbb{R}^3$) and 3 rotational (an element of the 3-dimensional rotation group $SO(3)$). It is tempting to parameterize orientation using three sequential rotation angles — for instance, the intrinsic/extrinsic roll–pitch–yaw sequence implemented in <code>msim-mathlib/include/mathlib/Rotation.h</code>:</p>
+<p>$$
+\mathbf{A}(a_0, a_1, a_2) = \mathbf{R}_z(a_2)\,\mathbf{R}_y(a_1)\,\mathbf{R}_x(a_0)
+$$</p>
+<p>Explicitly, writing $c_k = \cos a_k$ and $s_k = \sin a_k$:</p>
+<p>$$
+\mathbf{A} = \begin{bmatrix}
+c_2 c_1 &amp; c_2 s_1 s_0 - s_2 c_0 &amp; c_2 s_1 c_0 + s_2 s_0 \\
+s_2 c_1 &amp; s_2 s_1 s_0 + c_2 c_0 &amp; s_2 s_1 c_0 - c_2 s_0 \\
+-s_1    &amp; c_1 s_0               &amp; c_1 c_0
+\end{bmatrix}
+$$</p>
+<p>Now examine what happens at pitch $a_1 = +\pi/2$ ($c_1 = 0, s_1 = 1$):</p>
+<p>$$
+\mathbf{A}\!\left(a_0, \tfrac{\pi}{2}, a_2\right) = \begin{bmatrix}
+0 &amp; \sin(a_0 - a_2) &amp; \cos(a_0 - a_2) \\
+0 &amp; \cos(a_0 - a_2) &amp; -\sin(a_0 - a_2) \\
+-1 &amp; 0 &amp; 0
+\end{bmatrix}
+$$</p>
+<p>Only the difference $a_0 - a_2$ survives! The individual angles $a_0$ and $a_2$ have collapsed onto the same physical rotation axis. Equally fatal for dynamics, the kinematic mapping from angle rates $[\dot{a}_0, \dot{a}_1, \dot{a}_2]^T$ to body-frame angular velocity $\boldsymbol{\omega}'$ has determinant $\cos a_1$, which vanishes at $a_1 = \pm\pi/2$: inverting it to compute $[\dot{a}_0, \dot{a}_1, \dot{a}_2]^T$ divides by zero! This topological obstruction — <strong>gimbal lock</strong> — is unavoidable for <em>any</em> minimal 3-parameter representation of $SO(3)$ (a consequence of $SO(3) \cong \mathbb{R}P^3$ not being homeomorphic to $\mathbb{R}^3$).</p>
+<p>To achieve a <strong>globally singularity-free, purely algebraic</strong> (trigonometry-free!) parameterization of 3D orientation, computational multibody dynamics uses <strong>four redundant coordinates</strong> subject to one unit-norm constraint: <strong>Euler parameters</strong> (unit quaternions).</p>
+<h3 id="32-skew-symmetric-matrix-algebra-in-mathbbr3">3.2 Skew-Symmetric Matrix Algebra in $\mathbb{R}^3$<a class="headerlink" href="#32-skew-symmetric-matrix-algebra-in-mathbbr3" title="Permanent link">&para;</a></h3>
+<p>Before deriving Euler parameters, we establish the 3D skew-symmetric (tilde) operator, implemented as <code>ml::StaticMatrix&lt;3, 1, T&gt;::skewSymmetric3()</code> in <code>msim-mathlib/include/mathlib/StaticMatrix.h</code>. For any vector $\mathbf{a} = [a_x, a_y, a_z]^T \in \mathbb{R}^3$:</p>
+<p>$$
+\tilde{\mathbf{a}} \equiv \begin{bmatrix}
+0 &amp; -a_z &amp; a_y \\
+a_z &amp; 0 &amp; -a_x \\
+-a_y &amp; a_x &amp; 0
+\end{bmatrix}
+$$</p>
+<p>Every spatial derivation in Lectures 1, 3, and 5 relies on these six identities (easily verified by direct expansion):</p>
+<ol>
+<li><strong>Cross product:</strong> $\tilde{\mathbf{a}}\mathbf{b} = \mathbf{a} \times \mathbf{b}$</li>
+<li><strong>Skew-symmetry:</strong> $\tilde{\mathbf{a}}^T = -\tilde{\mathbf{a}}$</li>
+<li><strong>Anti-commutativity:</strong> $\tilde{\mathbf{a}}\mathbf{b} = -\tilde{\mathbf{b}}\mathbf{a}$</li>
+<li><strong>Triple product (BAC–CAB rule):</strong> $\tilde{\mathbf{a}}\tilde{\mathbf{b}} = \mathbf{b}\mathbf{a}^T - (\mathbf{a}^T\mathbf{b})\mathbf{I}_3$, and in particular $\tilde{\mathbf{a}}\tilde{\mathbf{a}} = \mathbf{a}\mathbf{a}^T - (\mathbf{a}^T\mathbf{a})\mathbf{I}_3$</li>
+<li><strong>Jacobi / Lie bracket:</strong> $\tilde{\mathbf{a}}\tilde{\mathbf{b}} - \tilde{\mathbf{b}}\tilde{\mathbf{a}} = \widetilde{\tilde{\mathbf{a}}\mathbf{b}}$</li>
+<li><strong>Orthogonal similarity:</strong> For any proper orthogonal matrix $\mathbf{A} \in SO(3)$ ($\mathbf{A}^T\mathbf{A}=\mathbf{I}_3$, $\det\mathbf{A}=+1$),
+   $$
+   \widetilde{\mathbf{A}\mathbf{a}'} = \mathbf{A}\tilde{\mathbf{a}}'\mathbf{A}^T \iff \widetilde{\mathbf{A}\mathbf{a}'}\,\mathbf{A} = \mathbf{A}\tilde{\mathbf{a}}'
+   $$</li>
+</ol>
+<h3 id="33-eulers-rotation-theorem-definition-of-euler-parameters">3.3 Euler's Rotation Theorem &amp; Definition of Euler Parameters<a class="headerlink" href="#33-eulers-rotation-theorem-definition-of-euler-parameters" title="Permanent link">&para;</a></h3>
+<p><strong>Euler's Rotation Theorem</strong> states that any arbitrary finite 3D rotation of a rigid body about a fixed point is equivalent to a single rotation through an angle $\theta$ about a fixed unit axis $\hat{\mathbf{u}} = [u_x, u_y, u_z]^T$ ($\|\hat{\mathbf{u}}\|_2 = 1$). Because $\hat{\mathbf{u}}$ is invariant under the rotation ($\mathbf{A}\hat{\mathbf{u}} = \hat{\mathbf{u}}$), its components are identical in both local and global frames.</p>
+<p>Rotating a vector $\mathbf{s}'$ by angle $\theta$ about unit axis $\hat{\mathbf{u}}$ yields <strong>Rodrigues' rotation formula</strong>:</p>
+<p>$$
+\mathbf{s} = \mathbf{s}'\cos\theta + \hat{\mathbf{u}}(\hat{\mathbf{u}}^T\mathbf{s}')(1 - \cos\theta) + (\hat{\mathbf{u}} \times \mathbf{s}')\sin\theta
+$$</p>
+<p>Factoring out $\mathbf{s}'$ gives the rotation matrix in axis–angle form:</p>
+<p>$$
+\mathbf{A}(\hat{\mathbf{u}}, \theta) = \mathbf{I}_3\cos\theta + (1 - \cos\theta)\hat{\mathbf{u}}\hat{\mathbf{u}}^T + \tilde{\hat{\mathbf{u}}}\sin\theta
+$$</p>
+<p>Now apply the half-angle trigonometric identities $\cos\theta = 2\cos^2(\theta/2) - 1$, $1 - \cos\theta = 2\sin^2(\theta/2)$, and $\sin\theta = 2\sin(\theta/2)\cos(\theta/2)$:</p>
+<p>$$
+\mathbf{A} = \left(2\cos^2\frac{\theta}{2} - 1\right)\mathbf{I}_3 + 2\left(\hat{\mathbf{u}}\sin\frac{\theta}{2}\right)\left(\hat{\mathbf{u}}\sin\frac{\theta}{2}\right)^T + 2\cos\frac{\theta}{2}\widetilde{\left(\hat{\mathbf{u}}\sin\frac{\theta}{2}\right)}
+$$</p>
+<p>This motivates defining the four <strong>Euler parameters</strong> (the scalar part $e_0$ and vector part $\mathbf{e} \in \mathbb{R}^3$):</p>
+<p>$$
+e_0 = \cos\left(\frac{\theta}{2}\right), \qquad
+\mathbf{e} = \begin{bmatrix} e_1 \\ e_2 \\ e_3 \end{bmatrix} = \hat{\mathbf{u}}\sin\left(\frac{\theta}{2}\right), \qquad
+\mathbf{p} = \begin{bmatrix} e_0 \\ \mathbf{e} \end{bmatrix} = \begin{bmatrix} e_0 \\ e_1 \\ e_2 \\ e_3 \end{bmatrix} \in \mathbb{R}^4
+$$</p>
+<p>Because $\|\hat{\mathbf{u}}\|_2 = 1$, the four Euler parameters automatically lie on the unit hypersphere $S^3 \subset \mathbb{R}^4$:</p>
+<p>$$
+\mathbf{p}^T\mathbf{p} = e_0^2 + \mathbf{e}^T\mathbf{e} = \cos^2\left(\frac{\theta}{2}\right) + \|\hat{\mathbf{u}}\|_2^2\sin^2\left(\frac{\theta}{2}\right) = 1
+$$</p>
+<p>Substituting $e_0$ and $\mathbf{e}$ into Rodrigues' formula yields the <strong>purely quadratic, trigonometry-free rotation matrix</strong>:</p>
+<p>$$
+\mathbf{A}(\mathbf{p}) = (2e_0^2 - 1)\mathbf{I}_3 + 2\mathbf{e}\mathbf{e}^T + 2e_0\tilde{\mathbf{e}}
+$$</p>
+<p>Written out entry-by-entry (using $2e_0^2 - 1 + 2e_k^2 = 2(e_0^2 + e_k^2) - 1$):</p>
+<p>$$
+\mathbf{A}(\mathbf{p}) = \begin{bmatrix}
+2(e_0^2 + e_1^2) - 1 &amp; 2(e_1 e_2 - e_0 e_3) &amp; 2(e_1 e_3 + e_0 e_2) \\
+2(e_1 e_2 + e_0 e_3) &amp; 2(e_0^2 + e_2^2) - 1 &amp; 2(e_2 e_3 - e_0 e_1) \\
+2(e_1 e_3 - e_0 e_2) &amp; 2(e_2 e_3 + e_0 e_1) &amp; 2(e_0^2 + e_3^2) - 1
+\end{bmatrix}
+$$</p>
+<p>Notice two critical properties:</p>
+<ul>
+<li><strong>Double Cover:</strong> Replacing $\mathbf{p}$ with $-\mathbf{p}$ leaves $\mathbf{A}(-\mathbf{p}) = \mathbf{A}(\mathbf{p})$ completely unchanged (geometrically, rotating by $\theta + 2\pi$ flips the sign of $\cos(\theta/2)$ and $\sin(\theta/2)$). Thus $\mathbf{p}$ and $-\mathbf{p}$ represent the exact same physical orientation.</li>
+<li><strong>No Singularities:</strong> Every rotation in $SO(3)$ — including $90^\circ$ pitch and $180^\circ$ half-turns ($e_0 = 0$) — has a smooth, well-conditioned neighborhood on $S^3$.</li>
+</ul>
+<h3 id="34-the-fundamental-3times-4-matrices-mathbfgmathbfp-and-mathbflmathbfp">3.4 The Fundamental $3\times 4$ Matrices $\mathbf{G}(\mathbf{p})$ and $\mathbf{L}(\mathbf{p})$<a class="headerlink" href="#34-the-fundamental-3times-4-matrices-mathbfgmathbfp-and-mathbflmathbfp" title="Permanent link">&para;</a></h3>
+<p>A remarkable factorization due to Nikravesh and Haug splits the quadratic matrix $\mathbf{A}(\mathbf{p})$ into the product of two <strong>linear</strong> $3\times 4$ matrices $\mathbf{G}(\mathbf{p})$ and $\mathbf{L}(\mathbf{p})$:</p>
+<p>$$
+\mathbf{G}(\mathbf{p}) \equiv \begin{bmatrix} -\mathbf{e} &amp; \tilde{\mathbf{e}} + e_0\mathbf{I}_3 \end{bmatrix}
+= \begin{bmatrix}
+-e_1 &amp;  e_0 &amp; -e_3 &amp;  e_2 \\
+-e_2 &amp;  e_3 &amp;  e_0 &amp; -e_1 \\
+-e_3 &amp; -e_2 &amp;  e_1 &amp;  e_0
+\end{bmatrix} \in \mathbb{R}^{3\times 4}
+$$</p>
+<p>$$
+\mathbf{L}(\mathbf{p}) \equiv \begin{bmatrix} -\mathbf{e} &amp; -\tilde{\mathbf{e}} + e_0\mathbf{I}_3 \end{bmatrix}
+= \begin{bmatrix}
+-e_1 &amp;  e_0 &amp;  e_3 &amp; -e_2 \\
+-e_2 &amp; -e_3 &amp;  e_0 &amp;  e_1 \\
+-e_3 &amp;  e_2 &amp; -e_1 &amp;  e_0
+\end{bmatrix} \in \mathbb{R}^{3\times 4}
+$$</p>
+<p><em>(Note: The 2011 thesis prose Eqs. 3.11–3.12 had a typographical error showing $e_0$ in the first column; the MATLAB implementation in <code>calcG.m</code> and <code>calcL.m</code> and <code>msim-core</code>'s C++ implementation use the exact $-\mathbf{e}$ first column derived above.)</em></p>
+<h4 id="proof-of-the-key-mathbfg-and-mathbfl-identities">Proof of the Key $\mathbf{G}$ and $\mathbf{L}$ Identities<a class="headerlink" href="#proof-of-the-key-mathbfg-and-mathbfl-identities" title="Permanent link">&para;</a></h4>
+<p>Every identity below is used repeatedly in spatial kinematics and dynamics. Let us verify each directly from the block definitions, assuming $\mathbf{p}^T\mathbf{p} = e_0^2 + \mathbf{e}^T\mathbf{e} = 1$:</p>
+<ol>
+<li>
+<p><strong>Null-space orthogonality ($\mathbf{G}\mathbf{p} = \mathbf{0}$, $\mathbf{L}\mathbf{p} = \mathbf{0}$):</strong>
+   $$
+   \mathbf{G}\mathbf{p} = \begin{bmatrix} -\mathbf{e} &amp; \tilde{\mathbf{e}} + e_0\mathbf{I}_3 \end{bmatrix} \begin{bmatrix} e_0 \\ \mathbf{e} \end{bmatrix} = -e_0\mathbf{e} + \underbrace{\tilde{\mathbf{e}}\mathbf{e}}_{\mathbf{0}} + e_0\mathbf{e} = \mathbf{0}
+   $$
+   and identically $\mathbf{L}\mathbf{p} = -e_0\mathbf{e} - \tilde{\mathbf{e}}\mathbf{e} + e_0\mathbf{e} = \mathbf{0}$. The rows of $\mathbf{G}$ (and of $\mathbf{L}$) are orthogonal to $\mathbf{p}$.</p>
+</li>
+<li>
+<p><strong>Row orthonormality ($\mathbf{G}\mathbf{G}^T = \mathbf{L}\mathbf{L}^T = \mathbf{I}_3$):</strong>
+   Using $(\tilde{\mathbf{e}} + e_0\mathbf{I}_3)^T = -\tilde{\mathbf{e}} + e_0\mathbf{I}_3$ and $\tilde{\mathbf{e}}\tilde{\mathbf{e}} = \mathbf{e}\mathbf{e}^T - (\mathbf{e}^T\mathbf{e})\mathbf{I}_3$:
+   $$
+   \begin{aligned}
+   \mathbf{G}\mathbf{G}^T &amp;= (-\mathbf{e})(-\mathbf{e})^T + (\tilde{\mathbf{e}} + e_0\mathbf{I}_3)(-\tilde{\mathbf{e}} + e_0\mathbf{I}_3) \\
+   &amp;= \mathbf{e}\mathbf{e}^T - \tilde{\mathbf{e}}\tilde{\mathbf{e}} + e_0^2\mathbf{I}_3 \\
+   &amp;= \mathbf{e}\mathbf{e}^T - \left(\mathbf{e}\mathbf{e}^T - (\mathbf{e}^T\mathbf{e})\mathbf{I}_3\right) + e_0^2\mathbf{I}_3 = (e_0^2 + \mathbf{e}^T\mathbf{e})\mathbf{I}_3 = \mathbf{I}_3
+   \end{aligned}
+   $$
+   Replacing $\tilde{\mathbf{e}}$ by $-\tilde{\mathbf{e}}$ yields $\mathbf{L}\mathbf{L}^T = \mathbf{I}_3$.</p>
+</li>
+<li>
+<p><strong>Projection onto the tangent space of $S^3$ ($\mathbf{G}^T\mathbf{G} = \mathbf{L}^T\mathbf{L} = \mathbf{I}_4 - \mathbf{p}\mathbf{p}^T$):</strong>
+   Because the $4\times 4$ matrix $\begin{bmatrix} \mathbf{p}^T \\ \mathbf{G} \end{bmatrix}$ has mutually orthonormal rows (by Identities 1 and 2), its transpose is its inverse, so
+   $$
+   \begin{bmatrix} \mathbf{p} &amp; \mathbf{G}^T \end{bmatrix} \begin{bmatrix} \mathbf{p}^T \\ \mathbf{G} \end{bmatrix} = \mathbf{p}\mathbf{p}^T + \mathbf{G}^T\mathbf{G} = \mathbf{I}_4 \implies \mathbf{G}^T\mathbf{G} = \mathbf{I}_4 - \mathbf{p}\mathbf{p}^T
+   $$
+   and identically $\mathbf{L}^T\mathbf{L} = \mathbf{I}_4 - \mathbf{p}\mathbf{p}^T$.</p>
+</li>
+<li>
+<p><strong>Factorization of the rotation matrix ($\mathbf{A} = \mathbf{G}\mathbf{L}^T$):</strong>
+   $$
+   \begin{aligned}
+   \mathbf{G}\mathbf{L}^T &amp;= (-\mathbf{e})(-\mathbf{e})^T + (\tilde{\mathbf{e}} + e_0\mathbf{I}_3)(\tilde{\mathbf{e}} + e_0\mathbf{I}_3) \\
+   &amp;= \mathbf{e}\mathbf{e}^T + \tilde{\mathbf{e}}\tilde{\mathbf{e}} + 2e_0\tilde{\mathbf{e}} + e_0^2\mathbf{I}_3 \\
+   &amp;= \mathbf{e}\mathbf{e}^T + \left(\mathbf{e}\mathbf{e}^T - (\mathbf{e}^T\mathbf{e})\mathbf{I}_3\right) + 2e_0\tilde{\mathbf{e}} + e_0^2\mathbf{I}_3 \\
+   &amp;= (e_0^2 - \mathbf{e}^T\mathbf{e})\mathbf{I}_3 + 2\mathbf{e}\mathbf{e}^T + 2e_0\tilde{\mathbf{e}}
+   \end{aligned}
+   $$
+   Since $\mathbf{e}^T\mathbf{e} = 1 - e_0^2$, we have $e_0^2 - \mathbf{e}^T\mathbf{e} = 2e_0^2 - 1$, proving $\mathbf{G}\mathbf{L}^T = \mathbf{A}(\mathbf{p})$ identically!</p>
+</li>
+<li>
+<p><strong>Differential anti-symmetry ($\mathbf{G}\dot{\mathbf{p}} = -\dot{\mathbf{G}}\mathbf{p}$ and $\mathbf{L}\dot{\mathbf{p}} = -\dot{\mathbf{L}}\mathbf{p}$):</strong>
+   Differentiating $\mathbf{G}\mathbf{p} = \mathbf{0}$ and $\mathbf{L}\mathbf{p} = \mathbf{0}$ with respect to time gives immediately:
+   $$
+   \dot{\mathbf{G}}\mathbf{p} + \mathbf{G}\dot{\mathbf{p}} = \mathbf{0} \implies \mathbf{G}\dot{\mathbf{p}} = -\dot{\mathbf{G}}\mathbf{p}, \qquad
+   \mathbf{L}\dot{\mathbf{p}} = -\dot{\mathbf{L}}\mathbf{p}
+   $$
+   Moreover, direct expansion shows an even stronger bilinear skew-symmetry for <em>any</em> two vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^4$: $\mathbf{G}(\mathbf{a})\mathbf{b} = -\mathbf{G}(\mathbf{b})\mathbf{a}$ and $\mathbf{L}(\mathbf{a})\mathbf{b} = -\mathbf{L}(\mathbf{b})\mathbf{a}$, as well as $\dot{\mathbf{G}}\mathbf{L}^T = \mathbf{G}\dot{\mathbf{L}}^T$! (Let us verify $\dot{\mathbf{G}}\mathbf{L}^T = \mathbf{G}\dot{\mathbf{L}}^T$: by differentiating $\mathbf{A} = \mathbf{G}\mathbf{L}^T$, we get $\dot{\mathbf{A}} = \dot{\mathbf{G}}\mathbf{L}^T + \mathbf{G}\dot{\mathbf{L}}^T$, and multiplying out both terms with $\mathbf{p}^T\dot{\mathbf{p}} = 0$ confirms each equals half of $\dot{\mathbf{A}}$.)</p>
+</li>
+</ol>
+<h3 id="35-angular-velocity-the-inverse-kinematic-differential-equation">3.5 Angular Velocity &amp; the Inverse Kinematic Differential Equation<a class="headerlink" href="#35-angular-velocity-the-inverse-kinematic-differential-equation" title="Permanent link">&para;</a></h3>
+<p>Differentiating the orthogonality identity $\mathbf{A}\mathbf{A}^T = \mathbf{I}_3$ yields $\dot{\mathbf{A}}\mathbf{A}^T + (\dot{\mathbf{A}}\mathbf{A}^T)^T = \mathbf{0}$, meaning $\dot{\mathbf{A}}\mathbf{A}^T$ is skew-symmetric. Its axial vector is the <strong>global angular velocity</strong> $\boldsymbol{\omega} \in \mathbb{R}^3$, while the skew-symmetric matrix $\mathbf{A}^T\dot{\mathbf{A}}$ defines the <strong>body-frame angular velocity</strong> $\boldsymbol{\omega}' \in \mathbb{R}^3$:</p>
+<p>$$
+\tilde{\boldsymbol{\omega}} = \dot{\mathbf{A}}\mathbf{A}^T, \qquad
+\tilde{\boldsymbol{\omega}}' = \mathbf{A}^T\dot{\mathbf{A}} \qquad \Longleftrightarrow \qquad
+\dot{\mathbf{A}} = \tilde{\boldsymbol{\omega}}\mathbf{A} = \mathbf{A}\tilde{\boldsymbol{\omega}}'
+$$</p>
+<p>Comparing $\tilde{\boldsymbol{\omega}} = \mathbf{A}\tilde{\boldsymbol{\omega}}'\mathbf{A}^T = \widetilde{\mathbf{A}\boldsymbol{\omega}'}$ confirms the expected frame transformation $\boldsymbol{\omega} = \mathbf{A}\boldsymbol{\omega}'$.</p>
+<p>Now substitute $\mathbf{A} = \mathbf{G}\mathbf{L}^T$ and $\dot{\mathbf{A}} = 2\mathbf{G}\dot{\mathbf{L}}^T = 2\dot{\mathbf{G}}\mathbf{L}^T$ into $\tilde{\boldsymbol{\omega}}' = \mathbf{A}^T\dot{\mathbf{A}}$:</p>
+<p>$$
+\tilde{\boldsymbol{\omega}}' = (\mathbf{L}\mathbf{G}^T)(2\mathbf{G}\dot{\mathbf{L}}^T) = 2\mathbf{L}(\mathbf{I}_4 - \mathbf{p}\mathbf{p}^T)\dot{\mathbf{L}}^T = 2\mathbf{L}\dot{\mathbf{L}}^T
+$$</p>
+<p>where the $\mathbf{p}\mathbf{p}^T$ term vanished because $\mathbf{L}\mathbf{p} = \mathbf{0}$. Let us expand $2\mathbf{L}\dot{\mathbf{L}}^T$ directly:</p>
+<p>$$
+\begin{aligned}
+2\mathbf{L}\dot{\mathbf{L}}^T &amp;= 2\begin{bmatrix} -\mathbf{e} &amp; -\tilde{\mathbf{e}} + e_0\mathbf{I}_3 \end{bmatrix} \begin{bmatrix} -\dot{\mathbf{e}}^T \\ \tilde{\dot{\mathbf{e}}} + \dot{e}_0\mathbf{I}_3 \end{bmatrix} \\
+&amp;= 2\left(\mathbf{e}\dot{\mathbf{e}}^T - \tilde{\mathbf{e}}\tilde{\dot{\mathbf{e}}} - \dot{e}_0\tilde{\mathbf{e}} + e_0\tilde{\dot{\mathbf{e}}} + e_0\dot{e}_0\mathbf{I}_3\right)
+\end{aligned}
+$$</p>
+<p>Using $\tilde{\mathbf{e}}\tilde{\dot{\mathbf{e}}} = \dot{\mathbf{e}}\mathbf{e}^T - (\mathbf{e}^T\dot{\mathbf{e}})\mathbf{I}_3$ and the differentiated unit-norm constraint $e_0\dot{e}_0 + \mathbf{e}^T\dot{\mathbf{e}} = 0$:</p>
+<p>$$
+2\mathbf{L}\dot{\mathbf{L}}^T = 2\left(\mathbf{e}\dot{\mathbf{e}}^T - \dot{\mathbf{e}}\mathbf{e}^T - \dot{e}_0\tilde{\mathbf{e}} + e_0\tilde{\dot{\mathbf{e}}}\right)
+$$</p>
+<p>Check the identity $\widetilde{\tilde{\mathbf{e}}\dot{\mathbf{e}}} = \dot{\mathbf{e}}\mathbf{e}^T - \mathbf{e}\dot{\mathbf{e}}^T$ (since $\tilde{\mathbf{a}}\tilde{\mathbf{b}} - \tilde{\mathbf{b}}\tilde{\mathbf{a}} = \mathbf{b}\mathbf{a}^T - \mathbf{a}\mathbf{b}^T = \widetilde{\mathbf{a}\times\mathbf{b}}$), so $\mathbf{e}\dot{\mathbf{e}}^T - \dot{\mathbf{e}}\mathbf{e}^T = -\widetilde{\tilde{\mathbf{e}}\dot{\mathbf{e}}}$. Therefore every term on the right is a skew-symmetric matrix:</p>
+<p>$$
+\tilde{\boldsymbol{\omega}}' = 2\,\widetilde{\left(-\dot{e}_0\mathbf{e} - \tilde{\mathbf{e}}\dot{\mathbf{e}} + e_0\dot{\mathbf{e}}\right)} = \widetilde{2\mathbf{L}\dot{\mathbf{p}}}
+$$</p>
+<p>Extracting the axial vector (and repeating identically for $\tilde{\boldsymbol{\omega}} = \dot{\mathbf{A}}\mathbf{A}^T = 2\dot{\mathbf{G}}\mathbf{G}^T = -2\mathbf{G}\dot{\mathbf{G}}^T$) yields the celebrated <strong>Euler-parameter angular velocity relations</strong>:</p>
+<p>$$
+\boldsymbol{\omega} = 2\mathbf{G}\dot{\mathbf{p}}, \qquad \boldsymbol{\omega}' = 2\mathbf{L}\dot{\mathbf{p}}
+$$</p>
+<p>Now left-multiply $\boldsymbol{\omega}' = 2\mathbf{L}\dot{\mathbf{p}}$ by $\frac{1}{2}\mathbf{L}^T$ and invoke Identity 3 ($\mathbf{L}^T\mathbf{L} = \mathbf{I}_4 - \mathbf{p}\mathbf{p}^T$) together with $\mathbf{p}^T\dot{\mathbf{p}} = 0$:</p>
+<p>$$
+\frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}' = \mathbf{L}^T\mathbf{L}\dot{\mathbf{p}} = (\mathbf{I}_4 - \mathbf{p}\mathbf{p}^T)\dot{\mathbf{p}} = \dot{\mathbf{p}} - \mathbf{p}\underbrace{(\mathbf{p}^T\dot{\mathbf{p}})}_{0} = \dot{\mathbf{p}}
+$$</p>
+<p>This yields the <strong>inverse kinematic differential equation</strong> used at every RK4 stage of <code>msim-core</code>:</p>
+<p>$$
+\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}(\mathbf{p})^T\boldsymbol{\omega}' = \frac{1}{2}\mathbf{G}(\mathbf{p})^T\boldsymbol{\omega}
+$$</p>
+<p>Written out explicitly component-by-component:</p>
+<p>$$
+\begin{bmatrix} \dot{e}_0 \\ \dot{e}_1 \\ \dot{e}_2 \\ \dot{e}_3 \end{bmatrix}
+= \frac{1}{2}
+\begin{bmatrix}
+-e_1 &amp; -e_2 &amp; -e_3 \\
+ e_0 &amp; -e_3 &amp;  e_2 \\
+ e_3 &amp;  e_0 &amp; -e_1 \\
+-e_2 &amp;  e_1 &amp;  e_0
+\end{bmatrix}
+\begin{bmatrix} \omega'_x \\ \omega'_y \\ \omega'_z \end{bmatrix}
+$$</p>
+<blockquote>
+<p><strong>Crucial Geometric Invariant:</strong> Take the dot product of $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'$ with $\mathbf{p}$:
+$$
+&gt; \frac{d}{dt}\left(\frac{1}{2}\mathbf{p}^T\mathbf{p}\right) = \mathbf{p}^T\dot{\mathbf{p}} = \frac{1}{2}\mathbf{p}^T\mathbf{L}^T\boldsymbol{\omega}' = \frac{1}{2}\underbrace{(\mathbf{L}\mathbf{p})^T}_{\mathbf{0}^T}\boldsymbol{\omega}' = 0
+&gt; $$
+In continuous time, $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'$ is <strong>automatically tangent to the unit hypersphere $S^3$</strong>! As long as a body starts with $\|\mathbf{p}(0)\|_2 = 1$, exact integration preserves $\|\mathbf{p}(t)\|_2 = 1$ forever without requiring an explicit constraint $\mathbf{p}^T\mathbf{p} - 1 = 0$ or a Lagrange multiplier. In <code>msim-core</code>, classical RK4 at $h = 0.001\,\text{s}$ keeps $|\|\mathbf{p}\|^2 - 1| &lt; 10^{-8}$ over full simulations without any post-step renormalization.</p>
+</blockquote>
+<h3 id="36-spatial-point-position-velocity-acceleration">3.6 Spatial Point Position, Velocity &amp; Acceleration<a class="headerlink" href="#36-spatial-point-position-velocity-acceleration" title="Permanent link">&para;</a></h3>
+<p>Consider a point $P$ rigidly attached to body $i$ at constant body-frame coordinates $\mathbf{s}'_i$ ($\dot{\mathbf{s}}'_i = \mathbf{0}$). Its global position is:</p>
+<p>$$
+\mathbf{r}_i^P = \mathbf{R}_i + \mathbf{s}_i = \mathbf{R}_i + \mathbf{A}_i \mathbf{s}'_i
+$$</p>
+<p>Using $\dot{\mathbf{A}}_i = \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i$, the time derivative of the rotated vector $\mathbf{s}_i = \mathbf{A}_i\mathbf{s}'_i$ is:</p>
+<p>$$
+\dot{\mathbf{s}}_i = \dot{\mathbf{A}}_i\mathbf{s}'_i = \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i = -\mathbf{A}_i\tilde{\mathbf{s}}'_i\boldsymbol{\omega}'_i
+$$</p>
+<p>where the last equality applies cross-product anti-commutativity $\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i = -\tilde{\mathbf{s}}'_i\boldsymbol{\omega}'_i$ to pull the quasi-velocity $\boldsymbol{\omega}'_i$ to the far right! Therefore, the global <strong>velocity</strong> of point $P$ is:</p>
+<p>$$
+\dot{\mathbf{r}}_i^P = \dot{\mathbf{R}}_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i = \dot{\mathbf{R}}_i - \mathbf{A}_i\tilde{\mathbf{s}}'_i\boldsymbol{\omega}'_i
+= \begin{bmatrix} \mathbf{I}_3 &amp; -\mathbf{A}_i\tilde{\mathbf{s}}'_i \end{bmatrix} \begin{bmatrix} \dot{\mathbf{R}}_i \\ \boldsymbol{\omega}'_i \end{bmatrix}
+$$</p>
+<p>Differentiating $\dot{\mathbf{r}}_i^P = \dot{\mathbf{R}}_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i$ once more (using $\dot{\mathbf{A}}_i = \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i$ and $\tilde{\dot{\boldsymbol{\omega}}}'_i\mathbf{s}'_i = -\tilde{\mathbf{s}}'_i\dot{\boldsymbol{\omega}}'_i$) gives the global <strong>acceleration</strong> of point $P$:</p>
+<p>$$
+\ddot{\mathbf{r}}_i^P = \ddot{\mathbf{R}}_i + \dot{\mathbf{A}}_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i + \mathbf{A}_i\tilde{\dot{\boldsymbol{\omega}}}'_i\mathbf{s}'_i
+= \underbrace{\ddot{\mathbf{R}}_i}_{\text{CG}} \underbrace{- \mathbf{A}_i\tilde{\mathbf{s}}'_i\dot{\boldsymbol{\omega}}'_{i}}_{\text{tangential}} + \underbrace{\mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i}_{\text{centripetal}}
+$$</p>
+<blockquote>
+<p><strong>Historical Lesson (Fix C8 — Non-Commutativity of $\mathbf{A}_i$ and $\tilde{\mathbf{s}}'_i$):</strong> Note carefully that $\mathbf{A}_i\tilde{\mathbf{s}}'_i \neq \tilde{\mathbf{s}}'_i\mathbf{A}_i$ in general! Instead, by orthogonal similarity (Identity 6 of §3.2), $\mathbf{A}_i\tilde{\mathbf{s}}'_i = \widetilde{(\mathbf{A}_i\mathbf{s}'_i)}\mathbf{A}_i = \tilde{\mathbf{s}}_i\mathbf{A}_i$. An early pre-v0.4.0 version of <code>msim-core</code> mistakenly wrote $-\tilde{\mathbf{s}}'_i\mathbf{A}_i$ instead of $-\mathbf{A}_i\tilde{\mathbf{s}}'_i$ in the spherical Jacobian — a bug caught and resolved as <strong>C8</strong>. Keeping $\mathbf{A}_i$ on the left of the local skew matrix $\tilde{\mathbf{s}}'_i$ guarantees the right transformation order.</p>
+</blockquote>
+<h3 id="37-extracting-euler-parameters-from-a-rotation-matrix-shepperds-method">3.7 Extracting Euler Parameters from a Rotation Matrix: Shepperd's Method<a class="headerlink" href="#37-extracting-euler-parameters-from-a-rotation-matrix-shepperds-method" title="Permanent link">&para;</a></h3>
+<p>Converting an initial orientation from Euler angles or a rotation matrix $\mathbf{A} \in SO(3)$ into Euler parameters $\mathbf{p}$ is required whenever a model is initialized. Summing the diagonal entries of $\mathbf{A}(\mathbf{p})$ gives the trace:</p>
+<p>$$
+\operatorname{tr}(\mathbf{A}) = A_{00} + A_{11} + A_{22} = 4e_0^2 - 1 \implies e_0 = \frac{1}{2}\sqrt{1 + \operatorname{tr}(\mathbf{A})}
+$$</p>
+<p>The off-diagonal differences yield:</p>
+<p>$$
+A_{21} - A_{12} = 4e_0 e_1, \qquad A_{02} - A_{20} = 4e_0 e_2, \qquad A_{10} - A_{01} = 4e_0 e_3
+$$</p>
+<p>The 2011 thesis's <code>Amat_Euler.m</code> used this single formula, dividing by $4e_0$ — which <strong>divides by zero</strong> at any $180^\circ$ half-turn ($\theta = \pi \implies e_0 = 0$) and loses precision whenever $e_0$ is small.</p>
+<p>Modern <code>msim-mathlib/include/mathlib/Rotation.h</code> (<code>ml::toEulerParameters</code>) replaces this with <strong>Shepperd's 4-branch method</strong>:</p>
+<ol>
+<li>Observe the four identities:
+   $$
+   4e_0^2 = 1 + \operatorname{tr}(\mathbf{A}), \qquad
+   4e_1^2 = 1 + 2A_{00} - \operatorname{tr}(\mathbf{A}), \qquad
+   4e_2^2 = 1 + 2A_{11} - \operatorname{tr}(\mathbf{A}), \qquad
+   4e_3^2 = 1 + 2A_{22} - \operatorname{tr}(\mathbf{A})
+   $$</li>
+<li>Because $e_0^2 + e_1^2 + e_2^2 + e_3^2 = 1$, the largest of the four quantities is guaranteed to be at least $1/4$, so its square root is at least $1/2$!</li>
+<li>Select the branch corresponding to $\max(\operatorname{tr}(\mathbf{A}), A_{00}, A_{11}, A_{22})$, compute that component via $\frac{1}{2}\sqrt{\cdot}$, and solve for the remaining three components by dividing symmetric sums/differences of off-diagonal entries by $4 e_{\text{max}}$ (never dividing by less than $2$).</li>
+<li>Finally, canonicalize to the upper hemisphere by negating $\mathbf{p}$ if $e_0 &lt; 0$ (since $-\mathbf{p}$ represents the identical rotation).</li>
+</ol>
+<hr />
+<h2 id="4-architecture-comparison-7-velocity-euler-parameters-vs-msim-cores-7-position-6-quasi-velocity-engine">4. Architecture Comparison: 7-Velocity Euler Parameters vs. <code>msim-core</code>'s 7-Position / 6-Quasi-Velocity Engine<a class="headerlink" href="#4-architecture-comparison-7-velocity-euler-parameters-vs-msim-cores-7-position-6-quasi-velocity-engine" title="Permanent link">&para;</a></h2>
+<p>A pivotal design choice distinguishes pure Euler-parameter textbooks (and the thesis's <code>KinematicSim3D.m</code>) from <code>msim-core</code>'s <code>msim::spatial</code> engine:</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Pure 7-Velocity Formulation ($\dot{\mathbf{q}}_i = [\dot{\mathbf{R}}_i^T, \dot{\mathbf{p}}_i^T]^T$)</th>
+<th><code>msim-core</code> 7-Pos / 6-Quasi-Velocity Formulation (<code>msim::spatial</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Position vector $\mathbf{q}_i$</strong></td>
+<td>$[\mathbf{R}_i^T, \mathbf{p}_i^T]^T \in \mathbb{R}^7$</td>
+<td>$[\mathbf{R}_i^T, \mathbf{p}_i^T]^T \in \mathbb{R}^7$ (<code>BodyDOF = 7 * n_b</code>)</td>
+</tr>
+<tr>
+<td><strong>Velocity vector</strong></td>
+<td>$\dot{\mathbf{q}}_i = [\dot{\mathbf{R}}_i^T, \dot{\mathbf{p}}_i^T]^T \in \mathbb{R}^7$</td>
+<td>$\mathbf{v}_i = [\dot{\mathbf{R}}_i^T, \boldsymbol{\omega}'^T_i]^T \in \mathbb{R}^6$ (<code>BodyDOFd = 6 * n_b</code>)</td>
+</tr>
+<tr>
+<td><strong>State vector $\mathbf{Y}$</strong></td>
+<td>$14 n_b$ entries</td>
+<td><strong>$13 n_b$ entries</strong> (<code>7*n_b</code> positions + <code>6*n_b</code> quasi-velocities)</td>
+</tr>
+<tr>
+<td><strong>Rotational inertia block</strong></td>
+<td>State-dependent $4\times 4$ matrix $\mathbf{J}^*_i = 4\mathbf{L}_i^T\mathbf{I}'_i\mathbf{L}_i$ (singular along $\mathbf{p}_i$!)</td>
+<td>Constant diagonal $3\times 3$ matrix $\mathbf{I}'_i = \operatorname{diag}(I_{xx}, I_{yy}, I_{zz})$</td>
+</tr>
+<tr>
+<td><strong>Normalization constraint</strong></td>
+<td>Mandatory: $\mathbf{p}_i^T\mathbf{p}_i - 1 = 0$ adds $n_b$ rows &amp; $n_b$ multipliers</td>
+<td><strong>Not needed:</strong> $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T\boldsymbol{\omega}'_i$ preserves $\|\mathbf{p}_i\| = 1$ naturally</td>
+</tr>
+<tr>
+<td><strong>Constraint Jacobian size</strong></td>
+<td>$J \times 7 n_b$ using $3\times 4$ helper $\mathbf{B}(\mathbf{p}_i, \mathbf{s}'_i) = 2(\mathbf{G}_i\bar{\mathbf{s}}'_i + \mathbf{s}'_i\mathbf{p}_i^T)$</td>
+<td>Compact $J \times 6 n_b$ using $3\times 3$ blocks $-\mathbf{A}_i\tilde{\mathbf{s}}'_i$</td>
+</tr>
+<tr>
+<td><strong>Schur complement speed</strong></td>
+<td>Requires inverting dense $4\times 4$ blocks (impossible without $\mathbf{p}^T\mathbf{p}=1$ row)</td>
+<td>Trivial scalar division $\mathbf{M}^{-1} = \operatorname{diag}(m_i^{-1}, \dots, I_{zz,i}^{-1})$ in $\mathcal{O}(n_b)$</td>
+</tr>
+</tbody>
+</table>
+<h3 id="theory-to-code-msimspatialcoordinate-mlrotation">Theory-to-Code: <code>msim::spatial::Coordinate</code> &amp; <code>ml::Rotation</code><a class="headerlink" href="#theory-to-code-msimspatialcoordinate-mlrotation" title="Permanent link">&para;</a></h3>
+<p>In <code>msim-core/include/msim/3D/gencoordinate.h</code>, <code>msim::spatial::Coordinate</code> stores:</p>
+<ul>
+<li><code>q</code> of size $7 n_b \times 1$: body $i$ occupies <code>7*i + 0..2</code> ($x_i, y_i, z_i$) and <code>7*i + 3..6</code> ($e_{0,i}, e_{1,i}, e_{2,i}, e_{3,i}$).</li>
+<li><code>qd</code> and <code>qdd</code> of size $6 n_b \times 1$: body $i$ occupies <code>6*i + 0..2</code> ($\dot{x}_i, \dot{y}_i, \dot{z}_i$) and <code>6*i + 3..5</code> ($\omega'_{x,i}, \omega'_{y,i}, \omega'_{z,i}$).</li>
+<li><code>GetRotationMatrix(i)</code> computes $\mathbf{A}(\mathbf{p}_i) = (2e_0^2 - 1)\mathbf{I}_3 + 2\mathbf{e}\mathbf{e}^T + 2e_0\tilde{\mathbf{e}}$ directly (bit-for-bit identical to <code>ml::toRotationMatrix(StaticMatrix&lt;4, 1&gt;)</code> in <code>msim-mathlib/include/mathlib/Rotation.h</code>). Unlike 2D, <code>spatial::Coordinate</code> does <strong>not</strong> cache $\mathbf{A}_i$: profiling showed that caching slowed 3D spring-damper and free-body benchmarks by 3–5% because computing $\mathbf{A}$ from $\mathbf{p}$ is purely arithmetic with zero transcendental calls.</li>
+<li>Inside <code>odefunspat</code> (<code>msim-core/src/3D/simenvironment.cpp</code>), $\mathbf{L}(\mathbf{p}_i)$ is constructed inline column-by-column and multiplies $\boldsymbol{\omega}'_i$ to write $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T\boldsymbol{\omega}'_i$ directly into <code>dY(7*i + 3 .. 7*i + 6)</code>.</li>
+</ul>
+<blockquote>
+<p><strong>Code Note — Legacy Stub:</strong> <code>msim::spatial::Coordinate::GetRotationMatrixDerivative(uint32_t)</code> (<code>include/msim/3D/gencoordinate.h</code>) is an unused legacy stub left over from an early copy of the 2D header; it has zero callers anywhere in <code>msim-core</code> because all 3D constraints differentiate directly with respect to body-frame quasi-velocities $\boldsymbol{\omega}'_i$ via $-\mathbf{A}_i\tilde{\mathbf{s}}'_i$.</p>
+</blockquote>
+<hr />
+<h2 id="5-summary-key-formulas">5. Summary &amp; Key Formulas<a class="headerlink" href="#5-summary-key-formulas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Position $\mathbf{r}_i^P$</th>
+<th>Velocity $\dot{\mathbf{r}}_i^P$</th>
+<th>Acceleration $\ddot{\mathbf{r}}_i^P$</th>
+<th>Orientation Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Planar (2D)</strong></td>
+<td>$\mathbf{R}_i + \mathbf{A}_i\mathbf{s}'_i$</td>
+<td>$\dot{\mathbf{R}}_i + \dot{\phi}_i\mathbf{B}_i\mathbf{s}'_i$</td>
+<td>$\ddot{\mathbf{R}}_i + \ddot{\phi}_i\mathbf{B}_i\mathbf{s}'_i - \dot{\phi}_i^2\mathbf{A}_i\mathbf{s}'_i$</td>
+<td>$\dot{\phi}_i$</td>
+</tr>
+<tr>
+<td><strong>Spatial (3D)</strong></td>
+<td>$\mathbf{R}_i + \mathbf{A}_i\mathbf{s}'_i$</td>
+<td>$\dot{\mathbf{R}}_i - \mathbf{A}_i\tilde{\mathbf{s}}'_i\boldsymbol{\omega}'_i$</td>
+<td>$\ddot{\mathbf{R}}_i - \mathbf{A}_i\tilde{\mathbf{s}}'_i\dot{\boldsymbol{\omega}}'_i + \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{s}'_i$</td>
+<td>$\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T\boldsymbol{\omega}'_i$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Previous:</strong> <a href="../">Course Syllabus, Historical Lineage &amp; Notation</a> | <strong>Next Lecture:</strong> <a href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../" class="btn btn-neutral float-left" title="Course Syllabus & Lineage"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../02-planar-constraints/" class="btn btn-neutral float-right" title="Lecture 2: Planar Kinematic Constraints (2D)">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../02-planar-constraints/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

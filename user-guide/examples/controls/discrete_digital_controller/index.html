@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/controls/discrete_digital_controller/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Discrete Digital Controller - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Discrete Digital Controller";
+        var mkdocs_page_input_path = "user-guide\\examples\\controls\\discrete_digital_controller.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/controls/discrete_digital_controller/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Control Systems (5)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Discrete Digital Controller</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-engineering-objectives">1. Physical Overview &amp; Engineering Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-control-architecture-signal-block-wiring">3. Control Architecture &amp; Signal-Block Wiring</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-sampled-data-stability-analysis">4. Governing Equations &amp; Sampled-Data Stability Analysis</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Control Systems (5)</li>
+      <li class="breadcrumb-item active">Discrete Digital Controller</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/controls/discrete_digital_controller.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../active_suspension_control/" class="btn btn-neutral float-left" title="Active Suspension Control"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../lua_script_controller/" class="btn btn-neutral float-right" title="Lua Script Controller">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="discrete-digital-controller">Discrete Digital Controller<a class="headerlink" href="#discrete-digital-controller" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>msim-gui/assets/examples/controls/discrete_digital_controller.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Control Systems (<code>controls</code>)</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Planar (2D XY, Z out-of-plane), Y-up</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic (sampled-data digital control loop)</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>2 bodies (<code>ground</code>, <code>flywheel</code>), 1 revolute joint, 1 gravity force, 9 signal blocks, 6 coordinates, 5 constraints, <strong>1 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\text{ s}$, $\Delta t = 0.005\text{ s}$ (800 steps, 801 samples)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td>Active via <code>gravity</code> Force entity: $\mathbf{g} = [0,\; -9.81,\; 0]\text{ m/s}^2$ (balanced CG at spindle $\implies$ zero gravity torque)</td>
+</tr>
+<tr>
+<td><strong>Units &amp; Display</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in <code>degrees</code>)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Zero-order hold (<code>zoh</code>), 1-step computational delay (<code>unit_delay</code>), digital <code>pid</code>, slew-rate limiter (<code>rate_limiter</code>), limit-cycle stability study</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-engineering-objectives">1. Physical Overview &amp; Engineering Objectives<a class="headerlink" href="#1-physical-overview-engineering-objectives" title="Permanent link">&para;</a></h2>
+<p>Real embedded controllers never act instantaneously in continuous time: encoders are sampled periodically through a <strong>zero-order hold</strong>, microcontrollers incur <strong>computational transport delay</strong>, power stages clamp <strong>peak torque</strong>, and motor drivers impose <strong>slew-rate limits</strong> on how rapidly torque can reverse.</p>
+<p>The <strong>Discrete Digital Controller</strong> wires all four real-world digital-control blocks in series to drive a balanced, frictionless $0.12\text{ kg}\cdot\text{m}^2$ flywheel toward a $90^\circ$ ($\pi/2 \approx 1.5708\text{ rad}$) step target. Crucially, with its stock parameters—a slow $20\text{ Hz}$ sampler ($T_s = 0.05\text{ s}$), a $1$-step compute delay, a $\pm 4\text{ N}\cdot\text{m}$ PID clamp, and a tight $\pm 15\text{ N}\cdot\text{m/s}$ slew-rate limiter on an undamped double-integrator plant—the accumulated phase lag pushes the closed loop into a <strong>large-amplitude, saturation-bounded limit cycle</strong>!</p>
+<p>This example teaches:</p>
+<ol>
+<li><strong>Sampled-Data Block Pipeline:</strong> Chaining <code>zoh</code>, <code>unit_delay</code>, <code>pid</code>, and <code>rate_limiter</code> in <code>msim-gui</code> to model realistic digital firmware and drive electronics.</li>
+<li><strong>Phase-Lag &amp; Slew-Rate Instability:</strong> Observing firsthand why a PID controller that would be benign in continuous time becomes violently oscillatory when paired with slow sampling, transport lag, and slow torque slewing on a low-inertia frictionless rotor.</li>
+<li><strong>Diagnostic Control Stabilization:</strong> Using the Scope and Plot tools to identify the destabilizing blocks and systematically tune the loop back into crisp, well-damped convergence.</li>
+</ol>
+<p>For exact definitions of <code>zoh</code>, <code>unit_delay</code>, and <code>rate_limiter</code>, see <a href="../../../diagram-and-blocks/">Node Diagram &amp; Signal Blocks</a> and <a href="../../../../technical/msim-gui/simulation-physics-signals/">Simulation, Physics &amp; Signals Architecture</a>.</p>
+<hr />
+<h2 id="2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy<a class="headerlink" href="#2-mechanical-plant-anatomy" title="Permanent link">&para;</a></h2>
+<h3 id="rigid-bodies">Rigid Bodies<a class="headerlink" href="#rigid-bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Angle $\phi$</th>
+<th>Initial Velocity ($\mathbf{v}$, $\boldsymbol{\omega}$)</th>
+<th>Gravity Enabled</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1.0,\; 1.0,\; 1.0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0},\; \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/clevis_pedestal.glb</code></td>
+</tr>
+<tr>
+<td><code>flywheel</code></td>
+<td>No</td>
+<td>$2.5$</td>
+<td>$[1.0,\; 1.0,\; 0.12]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0},\; \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/flywheel_rotor.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Zero Gravity Load, Zero Passive Damping:</strong> Because <code>flywheel</code> has its center of mass directly on <code>spindle</code> at <code>[0, 0, 0]</code>, gravity produces zero net torque (potential energy remains $0\text{ J}$). With no viscous friction, the flywheel is a pure undamped rotational double integrator ($I_{zz}\ddot{\phi} = \tau_z$) with zero natural phase margin of its own.</p>
+</blockquote>
+<h3 id="kinematic-joints-force-elements">Kinematic Joints &amp; Force Elements<a class="headerlink" href="#kinematic-joints-force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Category</th>
+<th>Type</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spindle</code></td>
+<td>Joint</td>
+<td><code>revolute</code></td>
+<td><code>ground</code> at $\mathbf{p}_i = [0, 0, 0]$ $\leftrightarrow$ <code>flywheel</code> at $\mathbf{p}_j = [0, 0, 0]$</td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td>Force</td>
+<td><code>gravity</code></td>
+<td>Enabled; $\mathbf{g} = [0, -9.81, 0]\text{ m/s}^2$ (reacted entirely by <code>spindle</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="degree-of-freedom-accounting-simvalidate">Degree-of-Freedom Accounting (<code>sim.validate</code>)<a class="headerlink" href="#degree-of-freedom-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Count</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generalized coordinates $n_c$</td>
+<td>$6$</td>
+<td>$2\text{ bodies} \times 3\text{ planar coordinates } (x, y, \phi)$</td>
+</tr>
+<tr>
+<td>Ground constraints</td>
+<td>$3$</td>
+<td>Fixes <code>ground</code></td>
+</tr>
+<tr>
+<td>Joint constraints</td>
+<td>$2$</td>
+<td><code>spindle</code> revolute joint fixes $x_2 = y_2 = 0$</td>
+</tr>
+<tr>
+<td>Driver constraints</td>
+<td>$0$</td>
+<td>Free rotation $\phi(t)$</td>
+</tr>
+<tr>
+<td><strong>Total constraints $m$</strong></td>
+<td><strong>$5$</strong></td>
+<td>$3 + 2 = 5$</td>
+</tr>
+<tr>
+<td><strong>Net DOF ($n_c - m$)</strong></td>
+<td><strong>$1$</strong></td>
+<td>Single rotational DOF $\phi(t)$ driven by <code>motor_torque</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-control-architecture-signal-block-wiring">3. Control Architecture &amp; Signal-Block Wiring<a class="headerlink" href="#3-control-architecture-signal-block-wiring" title="Permanent link">&para;</a></h2>
+<h3 id="complete-signal-block-specification">Complete Signal-Block Specification<a class="headerlink" href="#complete-signal-block-specification" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Block Name</th>
+<th><code>BlockKind</code></th>
+<th>Inputs</th>
+<th>Outputs / Targets</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>angle_ref</code></td>
+<td><code>step</code></td>
+<td><em>(none)</em></td>
+<td>Reference angle $\phi_{\text{ref}}(t)$</td>
+<td><code>amplitude = 1.570796</code> ($\pi/2\text{ rad} = 90^\circ$), <code>delay_time = 0.2 s</code>, <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>encoder</code></td>
+<td><code>source</code></td>
+<td><em>(none)</em></td>
+<td>Measured angle $\phi(t)$</td>
+<td><code>source = flywheel</code>, <code>quantity = position.phi</code></td>
+</tr>
+<tr>
+<td><code>tracking_error</code></td>
+<td><code>sum</code></td>
+<td><code>u1 = angle_ref</code>, <code>u2 = encoder</code></td>
+<td>Continuous error $e(t) = \phi_{\text{ref}} - \phi$</td>
+<td><code>signs = "+-"</code></td>
+</tr>
+<tr>
+<td><code>sampler_zoh</code></td>
+<td><code>zoh</code></td>
+<td><code>u1 = tracking_error</code></td>
+<td>Sample-and-held error $e_s(t)$</td>
+<td><code>sample_time = 0.05 s</code> ($20\text{ Hz}$ sample rate, i.e., every 10 physics steps)</td>
+</tr>
+<tr>
+<td><code>compute_delay</code></td>
+<td><code>unit_delay</code></td>
+<td><code>u1 = sampler_zoh</code></td>
+<td>Delayed sample $e_d[n] = e_s[n-1]$</td>
+<td>1-step delay ($\Delta t = 0.005\text{ s}$), <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>digital_pid</code></td>
+<td><code>pid</code></td>
+<td><code>u1 = compute_delay</code></td>
+<td>Clamped PID command $u_{\text{pid}}$</td>
+<td><code>kp = 3.5</code>, <code>ki = 0.6</code>, <code>kd = 0.6</code>, <code>lower = -4</code>, <code>upper = 4</code> (with anti-windup), <code>time_constant = 0.04 s</code>, <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>slew_limiter</code></td>
+<td><code>rate_limiter</code></td>
+<td><code>u1 = digital_pid</code></td>
+<td>Slew-limited torque $\tau_z(t)$</td>
+<td><code>lower = -15</code> /s, <code>upper = 15</code> /s ($\text{N}\cdot\text{m/s}$), <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>motor_torque</code></td>
+<td><code>actuator</code></td>
+<td><code>u1 = slew_limiter</code></td>
+<td>Writes <code>flywheel.torque_z</code></td>
+<td><code>target = flywheel</code>, <code>target_quantity = torque_z</code></td>
+</tr>
+<tr>
+<td><code>digital_scope</code></td>
+<td><code>scope</code></td>
+<td><code>u1 = angle_ref</code>, <code>u2 = encoder</code>, <code>u3 = slew_limiter</code></td>
+<td>Live Scope plot</td>
+<td><code>span = 4.0 s</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="closed-loop-sampled-data-topology">Closed-Loop Sampled-Data Topology<a class="headerlink" href="#closed-loop-sampled-data-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    REF[&quot;angle_ref (step)&lt;br/&gt;0 -&gt; pi/2 rad at 0.2 s&quot;] --&gt;|u1 +| SUM((&quot;tracking_error&lt;br/&gt;sum +-&quot;))
+    SUM --&gt;|e| ZOH[&quot;sampler_zoh (zoh)&lt;br/&gt;T_s = 0.05 s (20 Hz)&quot;]
+    ZOH --&gt;|e_s| DEL[&quot;compute_delay (unit_delay)&lt;br/&gt;z^-1 (dt = 0.005 s)&quot;]
+    DEL --&gt;|e_d| PID[&quot;digital_pid (pid)&lt;br/&gt;kp=3.5, ki=0.6, kd=0.6&lt;br/&gt;clamp [-4, 4], tau_d=0.04 s&quot;]
+    PID --&gt;|u_pid| RL[&quot;slew_limiter (rate_limiter)&lt;br/&gt;[-15, +15] N*m/s&quot;]
+    RL --&gt;|tau_z| ACT[&quot;motor_torque&lt;br/&gt;target: flywheel.torque_z&quot;]
+    ACT ==&gt; PLANT[&quot;Flywheel Plant (1 DOF)&lt;br/&gt;I_zz = 0.12 kg*m^2 (undamped)&quot;]
+    PLANT ==&gt; ENC[&quot;encoder (source)&lt;br/&gt;flywheel.position.phi&quot;]
+    ENC --&gt;|u2 -| SUM
+
+    REF -.-&gt;|u1| SCOPE[&quot;digital_scope (scope)&lt;br/&gt;span = 4 s&quot;]
+    ENC -.-&gt;|u2| SCOPE
+    RL -.-&gt;|u3| SCOPE
+</code></pre>
+<hr />
+<h2 id="4-governing-equations-sampled-data-stability-analysis">4. Governing Equations &amp; Sampled-Data Stability Analysis<a class="headerlink" href="#4-governing-equations-sampled-data-stability-analysis" title="Permanent link">&para;</a></h2>
+<h3 id="undamped-flywheel-plant">Undamped Flywheel Plant<a class="headerlink" href="#undamped-flywheel-plant" title="Permanent link">&para;</a></h3>
+<p>$$
+I_{zz}\,\ddot{\phi}(t) = \tau_z(t), \qquad I_{zz} = 0.12\text{ kg}\cdot\text{m}^2
+$$</p>
+<h3 id="discrete-digital-chain">Discrete Digital Chain<a class="headerlink" href="#discrete-digital-chain" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Zero-Order Hold (<code>sampler_zoh</code>, $T_s = 0.05\text{ s}$):</strong>
+   $$e_s(t) = e(k T_s), \qquad k T_s \le t &lt; (k+1)T_s$$
+   In the frequency domain, a zero-order hold contributes an average phase lag equivalent to half a sample period ($\tau_{\text{ZOH}} \approx T_s/2 = 0.025\text{ s}$).</li>
+<li><strong>Computational Delay (<code>compute_delay</code>, $\Delta t = 0.005\text{ s}$):</strong>
+   $$e_d[n] = e_s[n - 1]$$</li>
+<li><strong>Filtered PID with Saturation (<code>digital_pid</code>):</strong>
+   $$u_{\text{pid}}[n] = \operatorname{clamp}\!\left(K_p\,e_d[n] + K_i\,I[n] + K_d\,d_f[n],\; -4,\; +4\right)$$
+   with $K_p = 3.5$, $K_i = 0.6$, $K_d = 0.6$, and derivative filter $\tau_d = 0.04\text{ s}$.</li>
+<li><strong>Slew-Rate Limiter (<code>slew_limiter</code>, $\pm R = \pm 15\text{ N}\cdot\text{m/s}$):</strong>
+   $$\tau_z[n] = \tau_z[n-1] + \operatorname{clamp}\!\left(u_{\text{pid}}[n] - \tau_z[n-1],\; -R\,\Delta t,\; +R\,\Delta t\right), \qquad R\,\Delta t = 0.075\text{ N}\cdot\text{m/step}$$</li>
+</ol>
+<h3 id="why-the-stock-configuration-enters-a-limit-cycle">Why the Stock Configuration Enters a Limit Cycle<a class="headerlink" href="#why-the-stock-configuration-enters-a-limit-cycle" title="Permanent link">&para;</a></h3>
+<p>Calculate the continuous-time crossover frequency of the linear controller on this lightweight flywheel:</p>
+<p>$$
+\omega_n = \sqrt{\frac{K_p}{I_{zz}}} = \sqrt{\frac{3.5}{0.12}} \approx 5.40\text{ rad/s}, \qquad \zeta_{\text{ideal}} = \frac{K_d}{2\sqrt{K_p I_{zz}}} = \frac{0.6}{2\sqrt{0.42}} \approx 0.463
+$$</p>
+<p>Now examine the nonlinear <strong>slew-rate lag</strong> and <strong>ZOH/derivative staircasing</strong>:</p>
+<ul>
+<li>Because <code>sampler_zoh</code> holds $e_s$ flat for $10$ steps at a time ($T_s = 0.05\text{ s}$) and then jumps abruptly, the derivative filter inside <code>digital_pid</code> ($\tau_d = 0.04\text{ s}$) sees brief impulses separated by $0.045\text{ s}$ of zero slope—severely degrading effective derivative damping.</li>
+<li>Even more critically, once <code>digital_pid</code> rails to $+4\text{ N}\cdot\text{m}$ and then switches to $-4\text{ N}\cdot\text{m}$ to brake the flywheel, <code>slew_limiter</code> ($\pm 15\text{ N}\cdot\text{m/s}$) takes a full:
+  $$\Delta t_{\text{slew}} = \frac{8\text{ N}\cdot\text{m}}{15\text{ N}\cdot\text{m/s}} = 0.533\text{ s}$$
+  just to swing torque from $+4$ to $-4\text{ N}\cdot\text{m}$!</li>
+<li>During that $0.533\text{ s}$ torque-reversal lag, the flywheel continues accelerating and overshooting past $90^\circ$—at $\omega \approx 5.4\text{ rad/s}$, a $0.27\text{ s}$ half-slew lag alone adds nearly $83^\circ$ of phase lag, completely exhausting the phase margin and driving the rotor into a large-amplitude bang-bang / trapezoidal limit cycle (<code>phi</code> swinging from $-4.54\text{ rad}$ to $+13.22\text{ rad}$).</li>
+</ul>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> Choose <strong>File &gt; Examples &gt; Controls &gt; Discrete Digital Controller</strong> (<code>controls/discrete_digital_controller.msim</code>).</li>
+<li><strong>Inspect the 9-Block Chain in the Diagram:</strong> Switch to the <strong>Diagram</strong> tab and trace every digital stage: <code>tracking_error</code> $\to$ <code>sampler_zoh</code> $\to$ <code>compute_delay</code> $\to$ <code>digital_pid</code> $\to$ <code>slew_limiter</code> $\to$ <code>motor_torque</code>.</li>
+<li><strong>Open <code>digital_scope</code>:</strong> Double-click <code>digital_scope</code> to watch <code>angle_ref</code>, <code>encoder</code>, and <code>slew_limiter</code> live.</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> (confirm <strong>1 DOF</strong>, 0 errors) and press <strong>Play</strong> (<code>Space</code>). Watch the flywheel spin aggressively past $90^\circ$, brake late, reverse, and oscillate back and forth across multiple revolutions.</li>
+<li><strong>Diagnose the Staircase &amp; Slew Lag in the Plot Panel:</strong></li>
+<li>Zoom in on $t \in [0.2, 0.8]\text{ s}$ and overlay <code>block.tracking_error.value</code> (smooth) vs. <code>block.sampler_zoh.value</code> (20 Hz staircase) vs. <code>block.compute_delay.value</code> (shifted right by $0.005\text{ s}$).</li>
+<li>Overlay <code>block.digital_pid.value</code> (sharp square transitions between $\pm 4\text{ N}\cdot\text{m}$) against <code>block.slew_limiter.value</code> (slow trapezoidal ramps taking $0.533\text{ s}$ to reverse)—visually exposing the exact cause of the limit cycle!</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless execution (<code>msim-editor --headless</code>) with <code>dt = 0.005 s</code>, <code>end_time = 4.0 s</code>, Baumgarte <code>alpha = 10</code>, <code>beta = 10</code>:</p>
+<ul>
+<li><strong>Run Status:</strong> <code>finished</code>, <code>800 / 800</code> steps (<code>801</code> samples, <code>0</code> invalid samples, <code>69</code> signals recorded).</li>
+<li><strong>Final-Step Max Constraint Residual:</strong> position $= 0$, velocity $= 0$.</li>
+<li><strong>Observed Limit-Cycle Behavior:</strong></li>
+<li>Rather than settling at $\phi_{\text{ref}} = 1.5708\text{ rad}$ ($90^\circ$), the combined ZOH staircasing, compute delay, and $\pm 15\text{ N}\cdot\text{m/s}$ slew-rate lag drive <code>flywheel.position.phi</code> into a growing oscillation spanning $[-4.5379,\; +13.2212]\text{ rad}$ (nearly three full revolutions peak-to-peak), ending at $11.7616\text{ rad}$ with angular speed $-9.8646\text{ rad/s}$ (peak speed $+20.3854\text{ rad/s}$).</li>
+<li>Both <code>digital_pid</code> and <code>slew_limiter</code> rail repeatedly between $-4.0$ and $+4.0\text{ N}\cdot\text{m}$ (RMS torque $3.1853\text{ N}\cdot\text{m}$).</li>
+<li><strong>Energy Summary:</strong></li>
+<li>Kinetic Energy: $0 \to 5.8386\text{ J}$ (exact match to $\frac{1}{2}I_{zz}\omega^2 = \frac{1}{2}(0.12)(-9.8646)^2 = 5.8386\text{ J}$)</li>
+<li>Potential / Elastic / Dissipated Energy: $0\text{ J}$</li>
+<li>Energy Balance Drift: $24.933841\text{ J}$ (net energy pumped into the oscillating flywheel by <code>motor_torque</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End ($t = 4.0\text{ s}$)</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flywheel.position.x, y</code></td>
+<td><code>length</code> (m)</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td><code>flywheel.position.phi</code></td>
+<td><code>angle</code> (rad)</td>
+<td>$0$</td>
+<td>$11.7616$</td>
+<td>$-4.5379$</td>
+<td>$13.2212$</td>
+<td>$3.0069$</td>
+<td>$6.2277$</td>
+</tr>
+<tr>
+<td><code>flywheel.velocity.phi</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td>$0$</td>
+<td>$-9.8646$</td>
+<td>$-13.6083$</td>
+<td>$20.3854$</td>
+<td>$2.9306$</td>
+<td>$10.0957$</td>
+</tr>
+<tr>
+<td><code>block.angle_ref.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$1.5708$</td>
+<td>$0$</td>
+<td>$1.5708$</td>
+<td>$1.4924$</td>
+<td>$1.5311$</td>
+</tr>
+<tr>
+<td><code>block.encoder.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$11.7616$</td>
+<td>$-4.5379$</td>
+<td>$13.2212$</td>
+<td>$3.0069$</td>
+<td>$6.2277$</td>
+</tr>
+<tr>
+<td><code>block.tracking_error.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$-10.1908$</td>
+<td>$-11.6504$</td>
+<td>$6.1087$</td>
+<td>$-1.5146$</td>
+<td>$5.6287$</td>
+</tr>
+<tr>
+<td><code>block.sampler_zoh.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$-10.1908$</td>
+<td>$-11.6501$</td>
+<td>$6.1067$</td>
+<td>$-1.4480$</td>
+<td>$5.5769$</td>
+</tr>
+<tr>
+<td><code>block.compute_delay.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$-10.6423$</td>
+<td>$-11.6501$</td>
+<td>$6.1067$</td>
+<td>$-1.4353$</td>
+<td>$5.5653$</td>
+</tr>
+<tr>
+<td><code>block.digital_pid.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$-4.0$</td>
+<td>$-4.0$</td>
+<td>$4.0$</td>
+<td>$-0.5580$</td>
+<td>$3.7259$</td>
+</tr>
+<tr>
+<td><code>block.slew_limiter.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$-4.0$</td>
+<td>$-4.0$</td>
+<td>$4.0$</td>
+<td>$-0.3006$</td>
+<td>$3.1853$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Cure the Slew-Rate Instability:</strong> Raise <code>slew_limiter</code> limits from <code>[-15, 15]</code> to <code>[-100, 100]</code> N·m/s and increase the sampling rate (<code>sampler_zoh</code> <code>sample_time</code> from <code>0.05 s</code> down to <code>0.01 s</code>, i.e., $100\text{ Hz}$). Re-run and watch the wild multi-revolution limit cycle collapse into clean, stable convergence to $\phi = 1.5708\text{ rad}$ ($90^\circ$)!</li>
+<li><strong>Stabilize at Low Sampling Rate via Gain Detuning:</strong> Keep the slow <code>sample_time = 0.05 s</code> and <code>slew_limiter = [-15, 15]</code>, but reduce closed-loop bandwidth below the sampling/slew ceiling—try <code>kp = 0.8</code>, <code>ki = 0.0</code>, <code>kd = 0.45</code> on <code>digital_pid</code>. Verify that lowering crossover frequency restores ample phase margin even with slow digital hardware.</li>
+<li><strong>Measure Exact Phase Margin by Adding Transport Delay:</strong> Once stabilized (Experiment 1), replace <code>compute_delay</code> (<code>unit_delay</code>, $5\text{ ms}$) with a <code>time_delay</code> block and sweep <code>delay_time</code> from <code>0.01 s</code> upward in <code>0.01 s</code> steps to find the exact transport-delay stability boundary of the digital servo.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../active_suspension_control/" class="btn btn-neutral float-left" title="Active Suspension Control"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../lua_script_controller/" class="btn btn-neutral float-right" title="Lua Script Controller">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../active_suspension_control/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../lua_script_controller/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

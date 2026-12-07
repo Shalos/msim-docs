@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/forces/penalty_contact/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Penalty Contact - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Penalty Contact";
+        var mkdocs_page_input_path = "user-guide\\examples\\forces\\penalty_contact.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/forces/penalty_contact/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Forces & Contact (9)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Penalty Contact</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-force-element-purpose">1. Physical Overview &amp; Force Element Purpose</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-joints-colliders-force-elements">2. Model Anatomy (Bodies, Joints, Colliders &amp; Force Elements)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-governing-force-law-sign-conventions">3. Governing Force Law &amp; Sign Conventions</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-gui-inspection-simulation-walkthrough">4. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-verified-simulation-results">5. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-experiments-to-try">6. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Forces & Contact (9)</li>
+      <li class="breadcrumb-item active">Penalty Contact</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/forces/penalty_contact.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../linear_spring_damper/" class="btn btn-neutral float-left" title="Linear Spring-Damper"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../drivers/constant_speed_crank/" class="btn btn-neutral float-right" title="Constant-Speed Crank">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="penalty-contact">Penalty Contact<a class="headerlink" href="#penalty-contact" title="Permanent link">&para;</a></h1>
+<p>Drop a 3D spinning rigid sphere onto a fixed impact anvil to isolate <strong><code>Collider</code> (<code>response: penalty</code>)</strong> normal impact dynamics, series stiffness/damping combination, RK4 lookahead stabilization, and frictionless spin conservation.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/forces/penalty_contact.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Forces &amp; Contact (<code>forces</code>)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td><code>contact</code>, <code>collider</code>, <code>penalty</code>, <code>spatial</code></td>
+</tr>
+<tr>
+<td><strong>Mode / Analysis</strong></td>
+<td>Spatial (3D, $Y$-up) / Dynamic</td>
+</tr>
+<tr>
+<td><strong>Verified Bodies / Constraints / DOF</strong></td>
+<td>2 bodies (12 quasi-coords) / 6 constraint eqs (ground fixed) / <strong>6 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size ($\Delta t$)</strong></td>
+<td>$t \in [0,\; 2.0]\text{ s}$, $\Delta t = 0.002\text{ s}$ (1,000 steps)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td><code>settings.gravity = [0, 0, 0]</code>; active <code>Force</code> entity <code>gravity</code>: $[0,\; -9.81,\; 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Collision World</strong></td>
+<td>Active (2 penalty colliders: 1 static box anvil, 1 dynamic sphere)</td>
+</tr>
+<tr>
+<td><strong>Force Element Highlighted</strong></td>
+<td><code>Collider</code> (<code>response: penalty</code>, $k = 8000\text{ N/m}$, $c = 10\text{ N}\cdot\text{s/m}$ on both shapes)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Units</strong></td>
+<td>RK4 with Baumgarte stabilization ($\alpha = 1$, $\beta = 1$), MKS (<code>m</code>, <code>s</code>, <code>N</code>, <code>deg</code> display)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-force-element-purpose">1. Physical Overview &amp; Force Element Purpose<a class="headerlink" href="#1-physical-overview-force-element-purpose" title="Permanent link">&para;</a></h2>
+<p>This example isolates <code>msim-gui</code>'s Jolt-backed <strong>penalty contact</strong> pipeline (<code>mse::PhysicsWorld</code> + <code>contactresponse.cpp</code>) in full 3D spatial dynamics. A $1\text{ kg}$ uniform sphere (<code>impact_sphere</code>, radius $r = 0.1\text{ m}$, $I = [0.004, 0.004, 0.004]\text{ kg}\cdot\text{m}^2$) is released from $y_0 = 0.65\text{ m}$ directly above a rigid horizontal anvil (<code>ground</code>, top face at $y = 0\text{ m}$) with zero linear velocity and an initial 3D spin of $\boldsymbol{\omega}_0 = [0,\; 2.0,\; 1.5]^T\text{ rad/s}$.</p>
+<p>As the sphere falls $0.55\text{ m}$ and bounces four times over $2.0\text{ s}$, this clean benchmark reveals three foundational properties of <code>msim-gui</code>'s penalty contact model:
+1. <strong>Series Stiffness &amp; Damping Combination:</strong> Both colliders specify $k = 8000\text{ N/m}$ and $c = 10\text{ N}\cdot\text{s/m}$, which combine in series to $k_{\text{eff}} = 4000\text{ N/m}$ and $c_{\text{eff}} = 5\text{ N}\cdot\text{s/m}$.
+2. <strong>Emergent Rebound (No Explicit Restitution Parameter):</strong> Bounce height decays naturally from impact damping and the $0.85\,h\,v$ RK4 lookahead term (yielding an effective first-bounce restitution $e_{\text{eff}} \approx 0.831$).
+3. <strong>Purely Normal Contact (No Tangential Contact Friction):</strong> Because penalty contact exerts normal force only and the sphere's normal passes through its CG, the initial angular velocity $\boldsymbol{\omega} = [0,\; 2.0,\; 1.5]^T\text{ rad/s}$ remains <strong>strictly invariant</strong> across every impact!</p>
+<p>For complete conceptual and architectural details, see <a href="../../../forces-and-contact/#2-colliders-penalty-contact">Forces, Springs, Dampers &amp; Penalty Contact</a>, <a href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Force Elements</a>, and <a href="../../../../technical/msim-gui/simulation-physics-signals/#24-penalty-contact-response-rk4-lookahead-contactresponseh">Physics (Jolt), Simulation Bridge, Force System &amp; Signal Blocks</a>.</p>
+<hr />
+<h2 id="2-model-anatomy-bodies-joints-colliders-force-elements">2. Model Anatomy (Bodies, Joints, Colliders &amp; Force Elements)<a class="headerlink" href="#2-model-anatomy-bodies-joints-colliders-force-elements" title="Permanent link">&para;</a></h2>
+<p>The scene contains <strong>3 entities</strong> total: 2 spatial bodies (<code>ground</code> and <code>impact_sphere</code>), each with an enabled penalty <code>Collider</code>, plus 1 <code>Force</code> entity (<code>gravity</code>). There are 0 joints, 0 spring-dampers, 0 drivers, and 0 signal blocks.</p>
+<pre><code class="language-mermaid">flowchart TD
+    GV[&quot;Force: gravity\n[0, -9.81, 0] m/s²&quot;] --&gt;|&quot;Weight m·g = -9.81 N&quot;| SP[&quot;Body: impact_sphere\nm = 1 kg, I = [0.004, 0.004, 0.004] kg·m²\ny0 = 0.65 m, ω0 = [0, 2, 1.5] rad/s\nSphere Collider r = 0.1 m (k=8000, c=10)&quot;]
+    SP &lt;--&gt;|&quot;Penalty Contact (Normal Only)\nk_eff = 4000 N/m, c_eff = 5 N·s/m\nFn = max(0, k_eff(d + 0.85 h v) + c_eff v)&quot;| GR[&quot;Body: ground (Fixed)\nBox Collider half-extents [0.44, 0.0675, 0.44] m\nOffset [0, -0.0675, 0] m (top face at y = 0)\nk = 8000 N/m, c = 10 N·s/m&quot;]
+</code></pre>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Quat $[w,x,y,z]$</th>
+<th>Initial Velocity $\mathbf{v}$ (m/s) / $\boldsymbol{\omega}$ (rad/s)</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>1</td>
+<td>$[1,\; 1,\; 1]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[1, 0, 0, 0]$ ($0^\circ$, identity)</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega} = [0, 0, 0]$</td>
+<td><code>true</code></td>
+<td><code>meshes/impact_anvil.glb</code></td>
+</tr>
+<tr>
+<td><code>impact_sphere</code></td>
+<td>No</td>
+<td>1</td>
+<td>$[0.004,\; 0.004,\; 0.004]$</td>
+<td>$[0,\; 0.65,\; 0]$</td>
+<td>$[1, 0, 0, 0]$ ($0^\circ$, identity)</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega} = [0,\; 2,\; 1.5]$</td>
+<td><code>true</code></td>
+<td><code>meshes/impact_sphere.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>DOF Accounting:</strong> 2 spatial bodies yield $2 \times 6 = 12$ quasi-velocity degrees of freedom. Ground fixed constraints remove 6 DOF and there are 0 joints or drivers, leaving $12 - 6 = \mathbf{6\text{ DOF}}$ (free 3D motion of <code>impact_sphere</code>).</p>
+</blockquote>
+<h3 id="force-elements">Force Elements<a class="headerlink" href="#force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Enabled</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gravity</code></td>
+<td><code>gravity</code></td>
+<td><code>true</code></td>
+<td><code>acceleration = [0, -9.81, 0]</code> $\text{m/s}^2$</td>
+</tr>
+</tbody>
+</table>
+<h3 id="colliders-contact-parameters">Colliders &amp; Contact Parameters<a class="headerlink" href="#colliders-contact-parameters" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Shape</th>
+<th>Size (m)</th>
+<th>Offset (m)</th>
+<th>Rotation $[w,x,y,z]$</th>
+<th>Response</th>
+<th>Stiffness $k$ (N/m)</th>
+<th>Damping $c$ (N·s/m)</th>
+<th>Layer / Mask</th>
+<th>Collide Connected</th>
+<th>Enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td><code>box</code></td>
+<td>$[0.44,\; 0.0675,\; 0.44]$ <em>(half-extents)</em></td>
+<td>$[0,\; -0.0675,\; 0]$</td>
+<td>$[1, 0, 0, 0]$</td>
+<td><code>penalty</code></td>
+<td>$8000$</td>
+<td>$10$</td>
+<td><code>0</code> / <code>65535</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>impact_sphere</code></td>
+<td><code>sphere</code></td>
+<td>$[0.1,\; 0.1,\; 0.1]$ <em>($r = 0.1\text{ m}$)</em></td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[1, 0, 0, 0]$</td>
+<td><code>penalty</code></td>
+<td>$8000$</td>
+<td>$10$</td>
+<td><code>0</code> / <code>65535</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p>Note that <code>Collider</code> does <strong>not</strong> expose restitution or tangential friction coefficients—normal elasticity is governed solely by $(k, c, m, \Delta t)$, and contact tangents are frictionless.</p>
+<hr />
+<h2 id="3-governing-force-law-sign-conventions">3. Governing Force Law &amp; Sign Conventions<a class="headerlink" href="#3-governing-force-law-sign-conventions" title="Permanent link">&para;</a></h2>
+<h3 id="series-penalty-contact-law-with-rk4-lookahead-contactresponsecpp">Series Penalty Contact Law with RK4 Lookahead (<code>contactresponse.cpp</code>)<a class="headerlink" href="#series-penalty-contact-law-with-rk4-lookahead-contactresponsecpp" title="Permanent link">&para;</a></h3>
+<p>When Jolt's narrow-phase GJK/EPA solver reports penetration depth $d &gt; 0$ at contact point $P$ with unit normal $\hat{\mathbf{n}}$ (pointing from collider $A$ to collider $B$) and closing normal speed $v = (\mathbf{v}_A(P) - \mathbf{v}_B(P))\cdot \hat{\mathbf{n}}$ (positive when approaching):</p>
+<ol>
+<li>
+<p><strong>Series Stiffness &amp; Damping Combination:</strong>
+   $$
+   k_{\text{eff}} = \frac{k_a k_b}{k_a + k_b} = \frac{8000 \times 8000}{8000 + 8000} = 4000\text{ N/m}, \qquad
+   c_{\text{eff}} = \frac{c_a c_b}{c_a + c_b} = \frac{10 \times 10}{10 + 10} = 5\text{ N}\cdot\text{s/m}
+   $$
+   <em>(Important: setting $k = 0$ on either body sets $k_{\text{eff}} = 0$! Always assign positive stiffness to both colliding shapes, including <code>ground</code>.)</em></p>
+</li>
+<li>
+<p><strong>Unilateral Normal Force with Zero-Order-Hold Lookahead:</strong>
+   $$
+   F_n = \max\!\left(0,\; k_{\text{eff}}\,(d + 0.85\,h\,v) + c_{\text{eff}}\,v\right)
+   $$
+   where $h = \Delta t = 0.002\text{ s}$. The $0.85\,h\,v$ prediction compensates for the zero-order hold of external wrenches across the 4-stage RK4 step—preventing artificial rebound energy gain without requiring implicit integration. The $\max(0, \dots)$ clamp enforces unilaterality (the anvil pushes the sphere upward during impact and never pulls it downward during separation).</p>
+</li>
+<li>
+<p><strong>Wrench Distribution:</strong> $+\mathbf{F} = F_n \hat{\mathbf{n}}$ and moment $(\mathbf{r}_P - \mathbf{r}_B) \times \mathbf{F}$ act on body $B$; $-\mathbf{F}$ and $-(\mathbf{r}_P - \mathbf{r}_A) \times \mathbf{F}$ act on body $A$. Because <code>impact_sphere</code>'s contact point lies directly beneath its center ($\mathbf{r}_P - \mathbf{r}_{\text{sphere}} \parallel \hat{\mathbf{n}}$), $(\mathbf{r}_P - \mathbf{r}_{\text{sphere}})\times \mathbf{F} = \mathbf{0}$, preserving $\boldsymbol{\omega}$ identically.</p>
+</li>
+</ol>
+<h3 id="analytical-impact-stability-verification">Analytical Impact &amp; Stability Verification<a class="headerlink" href="#analytical-impact-stability-verification" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Free-fall touch-down speed</strong> (center drops from $y_0 = 0.65\text{ m}$ to $y = r = 0.10\text{ m}$, $\Delta y = 0.55\text{ m}$):
+  $$
+  v_{\text{touch}} = -\sqrt{2 g \Delta y} = -\sqrt{2(9.81)(0.55)} = -3.285\text{ m/s}
+  $$
+  (verified peak downward speed <code>velocity.y</code> min = <code>-3.2962 m/s</code>, slightly faster as gravity accelerates the sphere briefly during initial penetration before $F_n$ exceeds $m g$).</li>
+<li><strong>Peak penetration depth &amp; minimum center height:</strong> From $\frac{1}{2} k_{\text{eff}} d_{\max}^2 \approx \frac{1}{2} m v^2$ (slightly reduced by damping and lookahead), $d_{\max} \approx 0.050\text{ m}$, matching the verified minimum sphere center height $y_{\min} = 0.0502\text{ m}$ ($d_{\max} = r - y_{\min} = 0.0498\text{ m}$) and contact duration $\Delta t_{\text{contact}} \approx \pi\sqrt{m / k_{\text{eff}}} = \pi / \sqrt{4000} \approx 0.050\text{ s}$ ($\sim 25$ steps per bounce).</li>
+<li><strong>Effective first-bounce restitution:</strong> $e_{\text{eff}} \approx |v_{\text{rebound}} / v_{\text{impact}}| = 2.7396 / 3.2962 \approx 0.831$.</li>
+<li><strong>Stability bounds (<code>checkPenaltyResponse</code>):</strong>
+  $$
+  \sqrt{\frac{k}{m}}\,h = \sqrt{\frac{8000}{1}}\,(0.002) = 0.1789 \le 0.2, \qquad
+  \frac{c\,h}{m} = \frac{10 \times 0.002}{1} = 0.020 \le 0.1
+  $$
+  Both bounds pass cleanly with zero validation warnings.</li>
+</ul>
+<hr />
+<h2 id="4-gui-inspection-simulation-walkthrough">4. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#4-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open &amp; Validate:</strong> Load <code>assets/examples/forces/penalty_contact.msim</code>. Confirm <strong>6 DOF</strong> (Spatial / Dynamic) and zero warnings in the Status Bar.</li>
+<li><strong>Check Collider &amp; Contact Overlays:</strong> Open the Viewport floating toolbar's <strong>Overlays</strong> menu and confirm that <strong>Colliders</strong> and <strong>Contacts</strong> are enabled (both are on by default). You will immediately see the anvil box wireframe flush with $y = 0$ and the sphere wireframe around <code>impact_sphere</code>.</li>
+<li><strong>Run &amp; Inspect Live Impacts:</strong></li>
+<li>Press <strong>F5</strong> (Play) to run 1,000 steps ($2.0\text{ s}$). Watch the spinning sphere bounce four times on the anvil with smoothly decreasing apex heights while maintaining its exact diagonal spin axis!</li>
+<li>Scrub the <strong>Timeline</strong> into the first impact ($\sim 0.33\text{–}0.38\text{ s}$) and advance step-by-step with <strong>F10</strong> to inspect the contact point marker and upward normal arrow flashing directly beneath the sphere as penetration peaks at $d \approx 5\text{ cm}$.</li>
+<li><strong>Plot Bounce Trajectories, Spin Invariance &amp; Contact Log:</strong></li>
+<li>Open <strong>Plot 1</strong> and graph <code>impact_sphere.position.y</code> and <code>impact_sphere.velocity.y</code> to view the four clean parabolic bounce arcs and sharp velocity reversals.</li>
+<li>Add <code>impact_sphere.velocity.wy</code> and <code>impact_sphere.velocity.wz</code> to verify flat horizontal lines at <code>2.0 rad/s</code> and <code>1.5 rad/s</code> across every impact.</li>
+<li>Run <code>physics.events</code> in the <strong>Console</strong> panel to inspect all 8 logged contact events (4 <code>BEGIN</code> + 4 <code>END</code> pairs) with exact timestamps, maximum penetration depths, and impact velocities.</li>
+</ol>
+<hr />
+<h2 id="5-verified-simulation-results">5. Verified Simulation Results<a class="headerlink" href="#5-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code>:</p>
+<ul>
+<li><strong>Validation:</strong> <code>valid = true</code>, <code>0</code> errors, <code>0</code> warnings; <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 0</code>.</li>
+<li><strong>Execution:</strong> <code>state = finished</code>, <code>1000 / 1000</code> steps, <code>final_time = 2.0 s</code>, <code>1001</code> samples, <code>0</code> invalid samples, <code>94</code> recorded signals.</li>
+<li><strong>Collision World:</strong> Active, <code>2</code> colliders, <strong><code>8</code> contact events</strong> recorded (4 complete bounce <code>BEGIN</code>/<code>END</code> cycles).</li>
+<li><strong>Final-Step Constraint Residuals:</strong> Position max residual = <code>0</code>, velocity max residual = <code>0</code>.</li>
+</ul>
+<h3 id="system-energy-audit-analysisenergy">System Energy Audit (<code>analysis.energy</code>)<a class="headerlink" href="#system-energy-audit-analysisenergy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Energy Quantity</th>
+<th style="text-align: right;">Start ($t = 0\text{ s}$)</th>
+<th style="text-align: right;">End ($t = 2.0\text{ s}$)</th>
+<th>Physical Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kinetic Energy (KE)</td>
+<td style="text-align: right;">$0.0125\text{ J}$</td>
+<td style="text-align: right;">$0.3339\text{ J}$</td>
+<td>Starts with pure rotational KE $\frac{1}{2}(0.004)(2^2 + 1.5^2) = 0.0125\text{ J}$; ends rising on its 4th rebound ($v_y = +0.8018\text{ m/s}$, translational KE $= 0.3214\text{ J}$ + invariant spin KE $= 0.0125\text{ J}$).</td>
+</tr>
+<tr>
+<td>Potential Energy (PE)</td>
+<td style="text-align: right;">$6.3765\text{ J}$</td>
+<td style="text-align: right;">$1.7603\text{ J}$</td>
+<td>Drops from $m g (0.65) = 6.3765\text{ J}$ to $m g (0.1794) = 1.7603\text{ J}$.</td>
+</tr>
+<tr>
+<td>Elastic Energy</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td style="text-align: right;">$0\text{ J}$</td>
+<td>No native <code>SpringDamper</code> elements.</td>
+</tr>
+<tr>
+<td>Total Mechanical Energy</td>
+<td style="text-align: right;">$6.389\text{ J}$</td>
+<td style="text-align: right;">$2.0942\text{ J}$</td>
+<td>Flat between bounces; steps downward on each damped impact (net $4.2948\text{ J}$ lost across 4 impacts).</td>
+</tr>
+<tr>
+<td>Dissipated / External Work</td>
+<td style="text-align: right;">$0\text{ J}$ / $0\text{ J}$</td>
+<td style="text-align: right;">$0\text{ J}$ / $0\text{ J}$</td>
+<td>Penalty contact dissipation is not integrated by <code>analysis.energy</code>, producing <code>balance_drift = 5.877033 J</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verified-key-signal-ranges-analysissignal">Verified Key Signal Ranges (<code>analysis.signal</code>)<a class="headerlink" href="#verified-key-signal-ranges-analysissignal" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th style="text-align: right;">Start</th>
+<th style="text-align: right;">End</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">Max</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>impact_sphere.position.x</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.position.y</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$0.65$</td>
+<td style="text-align: right;">$0.1794$</td>
+<td style="text-align: right;">$0.0502$</td>
+<td style="text-align: right;">$0.65$</td>
+<td style="text-align: right;">$0.2913$</td>
+<td style="text-align: right;">$0.3282$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.position.z</code></td>
+<td><code>length</code> (m)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.velocity.x</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.velocity.y</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.8018$</td>
+<td style="text-align: right;">$-3.2962$</td>
+<td style="text-align: right;">$2.7396$</td>
+<td style="text-align: right;">$-0.2346$</td>
+<td style="text-align: right;">$1.4929$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.velocity.z</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.velocity.wx</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.velocity.wy</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2$</td>
+</tr>
+<tr>
+<td><code>impact_sphere.velocity.wz</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td style="text-align: right;">$1.5$</td>
+<td style="text-align: right;">$1.5$</td>
+<td style="text-align: right;">$1.5$</td>
+<td style="text-align: right;">$1.5$</td>
+<td style="text-align: right;">$1.5$</td>
+<td style="text-align: right;">$1.5$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-experiments-to-try">6. Experiments to Try<a class="headerlink" href="#6-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Tune Rebound Height via Contact Damping (<code>c</code>):</strong> Change <code>Collider.damping</code> on <strong>both</strong> <code>ground</code> and <code>impact_sphere</code> from <code>10</code> to <code>0</code> (near-elastic bounce; observe the small residual discrete-step loss from the $0.85\,h\,v$ lookahead) and then to <code>40</code> (note: $c\,h/m = 40 \times 0.002 / 1 = 0.08 \le 0.1$, heavily damped dead-blow bounce). Compare the rebound peak heights in <strong>Plot 1</strong>.</li>
+<li><strong>Test the Series Stiffness Pitfall (<code>k = 0</code> on Ground):</strong> Temporarily set <code>ground</code>'s <code>Collider.stiffness = 0</code> while leaving <code>impact_sphere.stiffness = 8000</code> (and <code>damping = 0</code>). Because $k_{\text{eff}} = \frac{0 \times 8000}{0 + 8000} = 0$, the sphere passes straight through the anvil! Restore <code>8000</code> afterward to reinforce why both sides require positive stiffness.</li>
+<li><strong>Stability Limit &amp; Step-Size Scaling:</strong> Raise <code>Collider.stiffness</code> on both bodies from <code>8000</code> to <code>20000</code> N/m at <code>step_size = 0.002 s</code> and click <strong>Model &gt; Validate</strong>. Observe the exact stability warning ($\sqrt{20000 / 1}\,(0.002) = 0.283 &gt; 0.2$), then reduce <code>step_size</code> to <code>0.001 s</code> ($\sqrt{20000}(0.001) = 0.141 \le 0.2$) to clear the warning and watch penetration depth shrink by $\sqrt{2.5}\times$!</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../linear_spring_damper/" class="btn btn-neutral float-left" title="Linear Spring-Damper"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../drivers/constant_speed_crank/" class="btn btn-neutral float-right" title="Constant-Speed Crank">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../linear_spring_damper/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../drivers/constant_speed_crank/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

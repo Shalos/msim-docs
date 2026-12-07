@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Overview - msim Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Overview";
+        var mkdocs_page_input_path = "user-guide\\index.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Overview</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#what-you-can-do-with-msim-gui">What You Can Do with msim-gui</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#who-this-guide-is-for">Who This Guide Is For</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#five-minute-quick-start-workflow">Five-Minute Quick-Start Workflow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#roadmap-of-the-user-guide">Roadmap of the User Guide</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#explore-the-43-example-library">Explore the 43-Example Library</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Overview</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/index.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../technical/msim-gui/editor-protocol-runtime/" class="btn btn-neutral float-left" title="Editor, Agent Protocol & Standalone Runtime"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="getting-started/" class="btn btn-neutral float-right" title="Getting Started & Workspace">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="msim-gui-user-guide"><code>msim-gui</code> User Guide<a class="headerlink" href="#msim-gui-user-guide" title="Permanent link">&para;</a></h1>
+<p><strong><code>msim-gui</code></strong> (<code>msim-editor</code>) is the interactive multibody modeling, simulation, control-design, and visualization desktop environment built on top of the <strong><code>msim-core</code></strong> physics engine and <strong><code>msim-mathlib</code></strong> linear algebra library. Whether you are analyzing a classical planar four-bar linkage, simulating a 3D spatial mechanism with penalty collision contact, designing a closed-loop PID controller in a Simulink-style signal diagram, or packaging a deterministic simulation into a standalone executable, this User Guide walks you through every tool and workflow.</p>
+<p><img alt="The msim-editor workspace displaying a planar slider-crank mechanism with a return spring and sensor: menu bar, responsive toolbar, Model tree, 3D Viewport, Properties panel, Timeline, Console, and Status Bar" src="../assets/images/gui/window.png" /></p>
+<hr />
+<h2 id="what-you-can-do-with-msim-gui">What You Can Do with <code>msim-gui</code><a class="headerlink" href="#what-you-can-do-with-msim-gui" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Build Planar (2D) and Spatial (3D) Mechanisms:</strong> Assemble rigid bodies, attachment points, all <strong>7 kinematic joint types</strong> (revolute, prismatic, fixed, spherical, cylindrical, distance, universal), symbolic time-varying motion drivers, and document-level user parameters with live field bindings.</li>
+<li><strong>Model Realistic Forces &amp; Collisions:</strong> Combine gravity fields, translational and torsional spring-dampers, world- or body-frame applied forces and torques, 6-DOF compliant bushings, linear/quadratic aerodynamic drag, smooth Coulomb/viscous friction, and penalty-based collision contact across 7 collider shapes.</li>
+<li><strong>Design Closed-Loop Control Systems Visually:</strong> Wire physical mechanism ports directly to <strong>33 signal block kinds</strong> (waveforms, math operators, vector combiners, integrators, low-pass filters, PID controllers, rate limiters, relays, switches, zero-order holds, transport delays, inline Lua blocks, live scopes, and 10 actuator target quantities) in the <strong>Diagram</strong> node editor with collapsible <strong>Groups</strong>.</li>
+<li><strong>Simulate Deterministically &amp; Inspect Everything:</strong> Run fixed-step dynamic DAE simulations (RK4 with Baumgarte stabilization) or planar kinematic analyses with full playback scrubbing, pose snapshots (<strong>States</strong>), 3D motion trails, live <strong>Plots</strong> (time-series, X–Y phase portraits, derived signal expressions), single-sided <strong>FFT Spectrum</strong> analysis, <strong>Sensors</strong> tables, and computational <strong>Matrices</strong> (constraint Jacobian $\mathbf{C}_q$, mass matrix $\mathbf{M}$, SVD rank and condition-number diagnostics).</li>
+<li><strong>Render with Real-Time Vulkan PBR:</strong> Import glTF 2.0 (<code>.gltf</code>/<code>.glb</code>) CAD meshes with metallic-roughness PBR materials and HDRI Image-Based Lighting, or work cleanly with procedural mechanism <strong>Shapes</strong> and <strong>Wires</strong> and configurable graphics presets (<code>low</code> to <code>ultra</code>).</li>
+<li><strong>Script, Automate &amp; Export:</strong> Extend simulations with sandboxed <strong>Lua 5.4</strong> scripts (<code>Script</code> components or inline signal blocks), drive the entire editor headlessly via JSON-RPC (<code>--stdio</code>), Unix socket (<code>msimctl</code>), or <strong>Model Context Protocol (<code>--mcp</code>)</strong> for AI agents, and export bit-for-bit identical standalone executables via <code>msim-runtime</code>.</li>
+</ul>
+<hr />
+<h2 id="who-this-guide-is-for">Who This Guide Is For<a class="headerlink" href="#who-this-guide-is-for" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Mechanical &amp; Mechatronics Engineers</strong> building, validating, and analyzing 2D/3D mechanisms, suspensions, actuators, and dynamic loads.</li>
+<li><strong>Controls Engineers &amp; Researchers</strong> prototyping continuous, discrete-time, or Lua-scripted feedback controllers directly on nonlinear multibody plants.</li>
+<li><strong>Students &amp; Educators</strong> learning constrained multibody kinematics and dynamics alongside the companion <a href="../technical/msim-core/">Multibody Dynamics Theory Course</a>.</li>
+<li><strong>Automation &amp; AI Tooling Developers</strong> driving <code>msim-editor</code> headlessly from CI pipelines, batch sweeps, Lua automation scripts, or MCP agents.</li>
+</ul>
+<hr />
+<h2 id="five-minute-quick-start-workflow">Five-Minute Quick-Start Workflow<a class="headerlink" href="#five-minute-quick-start-workflow" title="Permanent link">&para;</a></h2>
+<p>Follow this five-step loop to see the entire editor in action immediately after launching <code>msim-editor</code>:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;1. Open Example\n(File &gt; Open or Library)&quot;] --&gt; B[&quot;2. Validate Model\n(Status Bar / Model &gt; Validate)&quot;]
+    B --&gt; C[&quot;3. Run Simulation\n(Play F5 or Step F10)&quot;]
+    C --&gt; D[&quot;4. Inspect Motion\n(Viewport, Diagram, Timeline)&quot;]
+    D --&gt; E[&quot;5. Analyze Data\n(Plots, Spectrum, Sensors, Matrices)&quot;]
+</code></pre>
+<ol>
+<li><strong>Open an Example Model:</strong> Launch <code>msim-editor</code> and click <strong>File &gt; Open</strong> to load one of the 43 bundled examples in <code>assets/examples/</code> (for example, <code>assets/examples/models/crankslider.msim</code> or <code>assets/examples/controls/pid_pendulum_control.msim</code>), or launch directly from a terminal with <code>msim-editor --open assets/examples/models/crankslider.msim</code>.</li>
+<li><strong>Check Pre-Run Validation:</strong> Glance at the <strong>Status Bar</strong> at the bottom of the window. Before running, it displays the system's net degrees of freedom (DOF) or flags any validation issue. Click the toolbar's status chip (or choose <strong>Model &gt; Validate</strong>) to inspect warnings or assembly checks.</li>
+<li><strong>Run the Simulation:</strong> Press <strong>F5</strong> (or click <strong>Play</strong> on the main toolbar). The simulation runs on an isolated copy of the document so your authoring pose is never overwritten. Use <strong>Step (F10)</strong> to advance one time step at a time, <strong>Pause (F5)</strong> to freeze mid-run, or <strong>Reset (Ctrl+Shift+F5)</strong> to return to $t = 0$.</li>
+<li><strong>Inspect in Viewport &amp; Diagram:</strong></li>
+<li>In the <strong>Viewport</strong> tab, orbit with right-drag (<code>Alt</code>+left-drag), pan with middle-drag, zoom with the scroll wheel, and press <code>1</code>, <code>3</code>, <code>7</code>, or <code>F</code> to frame the mechanism. Switch between <strong>Meshes</strong>, <strong>Shapes</strong>, <strong>Wires</strong>, and <strong>Shapes and wires</strong> from the floating toolbar.</li>
+<li>Switch to the <strong>Diagram</strong> tab behind the viewport to see the mechanism's physical connectivity, ground symbols, exposed parameters, and signal block wiring.</li>
+<li>Scrub back and forth through the completed recording using the <strong>Timeline</strong> strip directly underneath the viewport.</li>
+<li><strong>Analyze Results:</strong> Open <strong>Plot 1</strong> in the bottom dock to graph any recorded signal (or <code>{signal}</code> expression) against time or another coordinate, switch to <strong>Spectrum</strong> for FFT frequency peaks, check <strong>Sensors</strong> for <code>PointOfInterest</code> kinematics, or open <strong>Matrices</strong> to inspect the constraint Jacobian and mass matrix at any recorded sample.</li>
+</ol>
+<hr />
+<h2 id="roadmap-of-the-user-guide">Roadmap of the User Guide<a class="headerlink" href="#roadmap-of-the-user-guide" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>Topics Covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="getting-started/">1. Getting Started &amp; Workspace</a></strong></td>
+<td>Windows x64 release zip &amp; Linux source builds, launching <code>msim-editor</code>, menus, responsive toolbar, all 18 dockable panels + Scope tabs, status bar, preferences, and 3D Viewport navigation &amp; gizmos.</td>
+</tr>
+<tr>
+<td><strong><a href="modeling-basics/">2. Modeling Basics</a></strong></td>
+<td>Planar vs. Spatial modes, Kinematic vs. Dynamic analysis, rigid bodies, attachment points, all 7 joint types, symbolic motion drivers, DOF accounting, and pre-run validation.</td>
+</tr>
+<tr>
+<td><strong><a href="forces-and-contact/">3. Forces, Springs &amp; Penalty Contact</a></strong></td>
+<td>Gravity, linear spring-dampers, applied forces &amp; torques, torsional spring-dampers, 6-DOF bushings, aerodynamic drag, Coulomb/viscous friction, and all 7 collider shapes with penalty contact.</td>
+</tr>
+<tr>
+<td><strong><a href="diagram-and-blocks/">4. Node Diagram, Signal Blocks &amp; Controls</a></strong></td>
+<td>Diagram editing, folded vs. expanded signal ports, parameters &amp; bindings, collapsible Diagram Groups, all 33 signal block kinds, 10 actuator targets, vector signals, algebraic loops, and live Scope tabs.</td>
+</tr>
+<tr>
+<td><strong><a href="simulation-and-analysis/">5. Simulation, Playback &amp; Analysis</a></strong></td>
+<td>Solver settings (RK4, Baumgarte stabilization, tolerances), playback &amp; Timeline, Pose States (<code>.msimstate</code>), Sensors &amp; 3D trails, Plots &amp; phase portraits, FFT Spectrum, and Matrices (Jacobian/SVD).</td>
+</tr>
+<tr>
+<td><strong><a href="visuals-and-rendering/">6. Visuals, Assets &amp; Rendering</a></strong></td>
+<td>Importing glTF 2.0 meshes &amp; PBR materials, procedural primitives, HDRI sky &amp; IBL lighting, lights &amp; shadows, <code>Visual</code> simplified shape overrides, Graphics Quality presets, and headless screenshots.</td>
+</tr>
+<tr>
+<td><strong><a href="scripting-and-automation/">7. Scripting, AI Agents &amp; Export</a></strong></td>
+<td>Sandboxed Lua 5.4 <code>Script</code> components, inline Lua blocks &amp; editor automation, JSON-RPC (<code>--stdio</code>), <code>msimctl</code> CLI, Model Context Protocol (<code>--mcp</code>), <code>--sandbox-dir</code>, and standalone <code>msim-runtime</code> export.</td>
+</tr>
+<tr>
+<td><strong><a href="reference/">8. Quick Reference &amp; Tutorials</a></strong></td>
+<td>Complete CLI flags &amp; exit codes (<code>msim-editor</code>, <code>msim-runtime</code>, <code>msimctl</code>), all 22 ECS components + <code>SimSettings</code>, file formats (<code>.msim</code>, <code>.msimb</code>, <code>.msimres</code>, <code>.msimpak</code>, <code>.msimstate</code>), and all 8 built-in E2E tutorials.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="explore-the-43-example-library">Explore the 43-Example Library<a class="headerlink" href="#explore-the-43-example-library" title="Permanent link">&para;</a></h2>
+<p><code>msim-gui</code> ships with <strong>43 ready-to-run models</strong> organized across six categories: <strong>Mechanism Models (13)</strong>, <strong>Joints (7)</strong>, <strong>Forces &amp; Contact (9)</strong>, <strong>Motion Drivers (4)</strong>, <strong>Control Systems (5)</strong>, and <strong>Diagrams &amp; Analysis (5)</strong>.</p>
+<p>Browse the complete catalog with detailed anatomy, governing equations, GUI inspection walkthroughs, and suggested experiments in the <strong><a href="examples/">Example Library Catalog</a></strong>.</p>
+<blockquote>
+<p><strong>Looking for the underlying math or C++ architecture?</strong>
+See <strong><a href="../technical/">Part I — Technical Manual</a></strong> for the full graduate-level <a href="../technical/msim-core/">Multibody Dynamics Theory Course</a> and the <a href="../technical/msim-gui/"><code>msim-gui</code> Software Architecture Manual</a>.</p>
+</blockquote>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../technical/msim-gui/editor-protocol-runtime/" class="btn btn-neutral float-left" title="Editor, Agent Protocol & Standalone Runtime"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="getting-started/" class="btn btn-neutral float-right" title="Getting Started & Workspace">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../technical/msim-gui/editor-protocol-runtime/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="getting-started/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../javascripts/mermaid.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

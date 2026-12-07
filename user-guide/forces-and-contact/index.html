@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/forces-and-contact/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Forces, Springs & Penalty Contact - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Forces, Springs \u0026 Penalty Contact";
+        var mkdocs_page_input_path = "user-guide\\forces-and-contact.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/forces-and-contact/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Forces, Springs & Penalty Contact</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-multibody-force-elements">1. Multibody Force Elements</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#summary-of-all-force-elements">Summary of All Force Elements</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#gravity-force-with-type-gravity">Gravity (Force with type: gravity)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#linear-spring-damper-springdamper">Linear Spring-Damper (SpringDamper)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#applied-force-applied_force-applied-torque-applied_torque">Applied Force (applied_force) &amp; Applied Torque (applied_torque)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#torsional-spring-damper-torsional_spring_damper">Torsional Spring-Damper (torsional_spring_damper)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-dof-compliant-bushing-bushing">6-DOF Compliant Bushing (bushing)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#aerodynamic-drag-drag">Aerodynamic Drag (drag)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#coulomb-viscous-friction-friction">Coulomb &amp; Viscous Friction (friction)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-colliders-penalty-contact">2. Colliders &amp; Penalty Contact</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#all-7-collider-shapes">All 7 Collider Shapes</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#collision-filtering-layers-masks-jointed-bodies">Collision Filtering: Layers, Masks &amp; Jointed Bodies</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#sensor-vs-penalty-contact-response">Sensor vs. Penalty Contact Response</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#penalty-contact-law-series-combination">Penalty Contact Law &amp; Series Combination</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#numerical-stability-bounds-checked-by-simvalidate">Numerical Stability Bounds (Checked by sim.validate)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#visualizing-contacts-inspecting-contact-events">Visualizing Contacts &amp; Inspecting Contact Events</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Forces, Springs & Penalty Contact</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/forces-and-contact.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../modeling-basics/" class="btn btn-neutral float-left" title="Modeling Basics (Bodies, Joints & Drivers)"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../diagram-and-blocks/" class="btn btn-neutral float-right" title="Node Diagram, Signal Blocks & Controls">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="forces-springs-dampers-penalty-contact">Forces, Springs, Dampers &amp; Penalty Contact<a class="headerlink" href="#forces-springs-dampers-penalty-contact" title="Permanent link">&para;</a></h1>
+<p>Beyond rigid kinematic constraints, real mechanical systems experience weight, elastic compliance, damping, external actuation, aerodynamic drag, friction, and physical impacts. <code>msim-gui</code> provides a dedicated <strong><code>SpringDamper</code></strong> component, a unified <strong><code>Force</code></strong> component covering <strong>7 multibody force elements</strong>, and a <strong><code>Collider</code></strong> component with <strong>7 geometric shapes</strong> and penalty-based contact response.</p>
+<hr />
+<h2 id="1-multibody-force-elements">1. Multibody Force Elements<a class="headerlink" href="#1-multibody-force-elements" title="Permanent link">&para;</a></h2>
+<p>Dynamic models integrate all enabled forces directly into the generalized force vector $\mathbf{Q}(\mathbf{q}, \dot{\mathbf{q}}, t)$. Kinematic models also evaluate body weights, <code>SpringDamper</code> loads, and constant body loads during inverse dynamics so joint reactions and driver efforts reflect realistic operating loads.</p>
+<h3 id="summary-of-all-force-elements">Summary of All Force Elements<a class="headerlink" href="#summary-of-all-force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Component &amp; <code>type</code></th>
+<th>Bodies</th>
+<th>Frame / Axis</th>
+<th>Binding Mode</th>
+<th>Primary Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gravity</strong></td>
+<td><code>Force</code> (<code>gravity</code>)</td>
+<td>Global (all bodies with <code>Body.gravity = true</code>)</td>
+<td>World</td>
+<td><code>start</code></td>
+<td>Overrides/sums with other Gravity entities to replace <code>SimSettings.gravity</code>.</td>
+</tr>
+<tr>
+<td><strong>Linear Spring-Damper</strong></td>
+<td><code>SpringDamper</code></td>
+<td><code>body_i</code>, <code>body_j</code></td>
+<td>Point-to-point line of action</td>
+<td><code>run</code> <em>(all 4 params)</em></td>
+<td>Axial spring, viscous damper, and actuator force between two points.</td>
+</tr>
+<tr>
+<td><strong>Applied Force</strong></td>
+<td><code>Force</code> (<code>applied_force</code>)</td>
+<td><code>body_i</code>, optional <code>body_j</code></td>
+<td><code>world</code> or <code>local</code> (<code>body_i</code>)</td>
+<td><code>start</code></td>
+<td>Time-modulated force vector $\mathbf{F}_0\,f(t)$ at a point on <code>body_i</code>.</td>
+</tr>
+<tr>
+<td><strong>Applied Torque</strong></td>
+<td><code>Force</code> (<code>applied_torque</code>)</td>
+<td><code>body_i</code>, optional <code>body_j</code></td>
+<td><code>world</code> or <code>local</code> (<code>body_i</code>)</td>
+<td><code>start</code></td>
+<td>Time-modulated pure moment $\mathbf{T}_0\,f(t)$.</td>
+</tr>
+<tr>
+<td><strong>Torsional Spring-Damper</strong></td>
+<td><code>Force</code> (<code>torsional_spring_damper</code>)</td>
+<td><code>body_i</code>, <code>body_j</code></td>
+<td>Local <code>axis_i</code> (2D: $+Z$)</td>
+<td><code>start</code></td>
+<td>Rotational compliance, damping, and preload torque between two bodies.</td>
+</tr>
+<tr>
+<td><strong>6-DOF Compliant Bushing</strong></td>
+<td><code>Force</code> (<code>bushing</code>)</td>
+<td><code>body_i</code>, <code>body_j</code></td>
+<td><code>body_i</code> frame at <code>point_i</code>/<code>point_j</code></td>
+<td><code>start</code></td>
+<td>Anisotropic 3-axis translational + 3-axis rotational elastic mount.</td>
+</tr>
+<tr>
+<td><strong>Aerodynamic Drag</strong></td>
+<td><code>Force</code> (<code>drag</code>)</td>
+<td><code>body_i</code></td>
+<td>World <code>fluid_velocity</code> + body velocity</td>
+<td><code>start</code></td>
+<td>Linear &amp; quadratic translational and rotational fluid drag.</td>
+</tr>
+<tr>
+<td><strong>Coulomb &amp; Viscous Friction</strong></td>
+<td><code>Force</code> (<code>friction</code>)</td>
+<td><code>body_i</code>, optional <code>body_j</code> (unset = ground)</td>
+<td>Local <code>axis_i</code> (rotational or translational)</td>
+<td><code>start</code></td>
+<td>Smoothly regularized dry Coulomb + viscous sliding or bearing friction.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="gravity-force-with-type-gravity">Gravity (<code>Force</code> with <code>type: gravity</code>)<a class="headerlink" href="#gravity-force-with-type-gravity" title="Permanent link">&para;</a></h3>
+<p>By default, every non-ground body with <code>Body.gravity = true</code> experiences weight $\mathbf{W} = m\mathbf{g}$ using <code>SimSettings.gravity</code> (<code>[0, -9.81, 0]</code> by default).</p>
+<p>If you add one or more <code>Force</code> entities with <code>type: gravity</code> to the scene, all <strong>enabled</strong> Gravity force entities are <strong>summed</strong> and <strong>supersede <code>SimSettings.gravity</code></strong>. This lets you toggle gravity fields cleanly, bind <code>acceleration</code> to a model parameter, or click the Viewport's bottom-right <strong>Gravity HUD</strong> to jump directly to the active Gravity entity.</p>
+<hr />
+<h3 id="linear-spring-damper-springdamper">Linear Spring-Damper (<code>SpringDamper</code>)<a class="headerlink" href="#linear-spring-damper-springdamper" title="Permanent link">&para;</a></h3>
+<p>A <code>SpringDamper</code> acts along the line connecting attachment point <code>point_i</code> (or local <code>pi</code>) on <code>body_i</code> and <code>point_j</code> (or local <code>pj</code>) on <code>body_j</code>. Let $\mathbf{d} = \mathbf{r}_{P_j} - \mathbf{r}_{P_i}$ be the vector from point $i$ to point $j$, $l = \|\mathbf{d}\|$ the current length, $\hat{\mathbf{u}} = \mathbf{d}/l$ the unit direction, and $\dot{l}$ the separation rate. The scalar axial force is:</p>
+<p>$$
+F_s = k\,(l_0 - l) - c\,\dot{l} + F_{\text{act}}
+$$</p>
+<p>The vector force $\mathbf{F} = F_s\,\hat{\mathbf{u}}$ acts on <code>body_j</code> at $P_j$ and $-\mathbf{F}$ acts on <code>body_i</code> at $P_i$ (with $F_s = 0$ at $l = 0$), so a positive $F_s$ pushes the two attachment points apart (while stretching beyond $l_0$ makes $F_s &lt; 0$, pulling them together):</p>
+<ul>
+<li><code>stiffness</code> ($k \ge 0$): spring constant,</li>
+<li><code>free_length</code> ($l_0 \ge 0$): unloaded natural length,</li>
+<li><code>damping</code> ($c \ge 0$): viscous damping coefficient,</li>
+<li><code>actuator_force</code> ($F_{\text{act}}$): constant or live-actuated axial force (<strong>positive pushes the two points apart</strong>),</li>
+<li><code>enabled</code>: switches the element in or out without deleting it.</li>
+</ul>
+<p>All four parameters (<code>free_length</code>, <code>stiffness</code>, <code>damping</code>, <code>actuator_force</code>) are <strong><code>run</code>-bindable</strong>, meaning you can update them mid-run via parameters, Lua scripts (<code>sim.set_spring</code>), or <strong>Actuator</strong> signal blocks (<code>spring_actuator_force</code>, <code>spring_stiffness</code>, <code>spring_damping</code>). The recorded signal <code>&lt;name&gt;.spring_damper.force</code> and <code>&lt;name&gt;.spring_damper.length</code> can be plotted directly or wired into control blocks.</p>
+<hr />
+<h3 id="applied-force-applied_force-applied-torque-applied_torque">Applied Force (<code>applied_force</code>) &amp; Applied Torque (<code>applied_torque</code>)<a class="headerlink" href="#applied-force-applied_force-applied-torque-applied_torque" title="Permanent link">&para;</a></h3>
+<p>Use <code>applied_force</code> and <code>applied_torque</code> when you need time-varying external loads or action–reaction pairs between two bodies:</p>
+<ul>
+<li><strong>Base Vector &amp; Symbolic Time Scale:</strong> Specify the vector <code>force</code> (or <code>torque</code>) and a symbolic scalar multiplier <code>expression</code> $f(t)$ (default <code>"1"</code>, supporting <code>t</code>, <code>pi</code>, <code>e</code>, all math functions, <code>step(...)</code>, and user parameters). The effective load is $\mathbf{F}(t) = \mathbf{F}_0\,f(t)$ or $\mathbf{T}(t) = \mathbf{T}_0\,f(t)$.</li>
+<li><strong>Reference Frame (<code>frame</code>):</strong></li>
+<li><code>world</code>: fixed orientation in the global coordinate system.</li>
+<li><code>local</code>: follower load expressed in <code>body_i</code>'s body-fixed frame (rotates as <code>body_i</code> rotates).</li>
+<li><strong>Application Point &amp; Reaction Body:</strong> For <code>applied_force</code>, specify <code>point_i</code>/<code>pi</code> on <code>body_i</code> (an off-center force automatically induces the corresponding moment $\mathbf{r} \times \mathbf{F}$). Optionally set <code>body_j</code> (and <code>point_j</code>/<code>pj</code>) to apply an equal and opposite reaction load to <code>body_j</code>.</li>
+</ul>
+<blockquote>
+<p><strong>Tip:</strong> Need a live closed-loop force or torque computed from sensor signals? Either wire an <strong>Actuator</strong> signal block to a body's <code>force_x/y/z</code> or <code>torque_x/y/z</code>, or call <code>sim.add_force</code> / <code>sim.add_torque</code> in a Lua script's <code>on_fixed_update</code>.</p>
+</blockquote>
+<hr />
+<h3 id="torsional-spring-damper-torsional_spring_damper">Torsional Spring-Damper (<code>torsional_spring_damper</code>)<a class="headerlink" href="#torsional-spring-damper-torsional_spring_damper" title="Permanent link">&para;</a></h3>
+<p>Applies a compliant restoring torque and viscous damping about unit local axis $\hat{\mathbf{a}}$ (<code>axis_i</code> on <code>body_i</code>, always $+Z$ in planar models) between <code>body_i</code> and <code>body_j</code>, using relative angle $\theta = \theta_j - \theta_i$ (evaluated with midpoint prediction $\theta_{\text{pred}} = \theta + \frac{1}{2}h\,\dot{\theta}$):</p>
+<p>$$
+\tau = k_\theta\,(\theta_0 - \theta) - c_\theta\,\dot{\theta} + \tau_{\text{act}}
+$$</p>
+<p>Fields: <code>axis_i</code>, <code>free_angle</code> ($\theta_0$, radians), <code>stiffness</code> ($k_\theta \ge 0$), <code>damping</code> ($c_\theta \ge 0$), and <code>actuator_torque</code> ($\tau_{\text{act}}$). Equal and opposite torques $+\tau\,\hat{\mathbf{a}}$ act on <code>body_j</code> and $-\tau\,\hat{\mathbf{a}}$ act on <code>body_i</code>.</p>
+<hr />
+<h3 id="6-dof-compliant-bushing-bushing">6-DOF Compliant Bushing (<code>bushing</code>)<a class="headerlink" href="#6-dof-compliant-bushing-bushing" title="Permanent link">&para;</a></h3>
+<p>A <code>bushing</code> couples <code>body_i</code> and <code>body_j</code> elastically across all 6 degrees of freedom (3 in planar mode: $x, y, \theta_z$) at points <code>point_i</code>/<code>pi</code> and <code>point_j</code>/<code>pj</code>. Relative translational deflection $\Delta\mathbf{r}$, velocity $\Delta\mathbf{v}$, angular misalignment $\Delta\boldsymbol{\theta}$, and angular velocity $\Delta\boldsymbol{\omega}$ are projected into <strong><code>body_i</code>'s local frame</strong>, allowing anisotropic mounts (such as rubber engine mounts or suspension bushings):</p>
+<ul>
+<li><code>translational_stiffness</code>: $[k_x, k_y, k_z] \ge 0$ (planar uses $x, y$)</li>
+<li><code>translational_damping</code>: $[c_x, c_y, c_z] \ge 0$ (planar uses $x, y$)</li>
+<li><code>rotational_stiffness</code>: $[k_{rx}, k_{ry}, k_{rz}] \ge 0$ (planar uses $z$)</li>
+<li><code>rotational_damping</code>: $[c_{rx}, c_{ry}, c_{rz}] \ge 0$ (planar uses $z$)</li>
+</ul>
+<hr />
+<h3 id="aerodynamic-drag-drag">Aerodynamic Drag (<code>drag</code>)<a class="headerlink" href="#aerodynamic-drag-drag" title="Permanent link">&para;</a></h3>
+<p>Models linear and quadratic fluid resistance on <code>body_i</code> at application point <code>point_i</code>/<code>pi</code> moving through an ambient fluid with world-frame wind/current velocity <code>fluid_velocity</code> ($\mathbf{v}_f$). Letting $\mathbf{v}_{\text{rel}} = \mathbf{v}_{P_i} - \mathbf{v}_f$:</p>
+<p>$$
+\mathbf{F}_{\text{drag}} = -c_1\,\mathbf{v}_{\text{rel}} - c_2\,\|\mathbf{v}_{\text{rel}}\|\,\mathbf{v}_{\text{rel}}, \qquad
+\mathbf{T}_{\text{drag}} = -c_{\omega 1}\,\boldsymbol{\omega} - c_{\omega 2}\,\|\boldsymbol{\omega}\|\,\boldsymbol{\omega}
+$$</p>
+<p>Fields: <code>fluid_velocity</code>, <code>linear_drag</code> ($c_1$), <code>quadratic_drag</code> ($c_2$), <code>rotational_linear_drag</code> ($c_{\omega 1}$), <code>rotational_quadratic_drag</code> ($c_{\omega 2}$).</p>
+<hr />
+<h3 id="coulomb-viscous-friction-friction">Coulomb &amp; Viscous Friction (<code>friction</code>)<a class="headerlink" href="#coulomb-viscous-friction-friction" title="Permanent link">&para;</a></h3>
+<p>Models sliding (<code>rotational: false</code>) or rotational (<code>rotational: true</code>) friction along/about local <code>axis_i</code> between <code>body_i</code> and <code>body_j</code> (leave <code>body_j</code> unset to act against <code>Ground</code>). To remain smooth and well-conditioned for the RK4 integrator without chattering near zero velocity, the dry Coulomb term uses a hyperbolic tangent regularization controlled by <code>transition_speed</code> ($v_\varepsilon &gt; 0$, default <code>0.01</code>):</p>
+<p>$$
+F_f = -F_c\,\tanh\!\left(\frac{v_{\text{rel}}}{v_\varepsilon}\right) - c_v\,v_{\text{rel}}
+$$</p>
+<p>where $F_c$ is <code>coulomb_force</code> (force if translational, torque if rotational) and $c_v$ is <code>viscous_damping</code>. Smaller $v_\varepsilon$ sharpens the stick–slip transition but increases numerical stiffness—reduce <code>step_size</code> accordingly if you use very small $v_\varepsilon$.</p>
+<hr />
+<h2 id="2-colliders-penalty-contact">2. Colliders &amp; Penalty Contact<a class="headerlink" href="#2-colliders-penalty-contact" title="Permanent link">&para;</a></h2>
+<p>Add a <strong><code>Collider</code></strong> component to a body entity—or to a child entity beneath a body—to enable geometric overlap detection, Lua collision callbacks, and penalty-based impact forces. A collider moves rigidly with the nearest ancestor (or self) carrying a <code>Body</code>; a collider with no <code>Body</code> ancestor (or parented to <code>Ground</code>) is static.</p>
+<h3 id="all-7-collider-shapes">All 7 Collider Shapes<a class="headerlink" href="#all-7-collider-shapes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th><code>shape</code></th>
+<th><code>size</code> Meaning (before entity <code>scale</code>)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>sphere</code></td>
+<td><code>[radius, —, —]</code> (<code>x &gt; 0</code>)</td>
+<td>Single contact point per pair; fast and smooth.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>box</code></td>
+<td><code>[half_x, half_y, half_z]</code> (half-extents $&gt; 0$)</td>
+<td>Up to 4 contact points on flat faces.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>capsule</code></td>
+<td><code>[radius, half_height, —]</code> (<code>y</code> = cylindrical half-height along $+Y$)</td>
+<td><code>half_height = 0</code> degenerates to a sphere.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>cylinder</code></td>
+<td><code>[radius, half_height, —]</code> (axis along $+Y$)</td>
+<td>Flat end caps + curved side wall.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>plane</code></td>
+<td><em>(infinite plane)</em></td>
+<td>Static surface passing through entity origin with normal facing $+Y$ (rotated by entity/collider <code>rotation</code>).</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>convex_hull</code></td>
+<td><em>(from <code>mesh</code> asset)</em></td>
+<td>Convex hull of up to 256 vertices extracted from a <code>.gltf</code>/<code>.glb</code> or primitive asset.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>mesh</code></td>
+<td><em>(from <code>mesh</code> asset)</em></td>
+<td>Triangle surface mesh (surface-only, non-solid).</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Untested Shape Pairs:</strong> <code>mesh</code>–<code>mesh</code>, <code>mesh</code>–<code>plane</code>, and <code>plane</code>–<code>plane</code> pairs are not tested by the narrow-phase collision detector. For moving rigid bodies colliding with complex geometry, use <code>convex_hull</code> or compound primitive child colliders.</p>
+</blockquote>
+<p>Every collider also has local <code>offset</code> and quaternion <code>rotation</code> relative to its entity, plus <code>enabled</code> to toggle it out of the collision world.</p>
+<hr />
+<h3 id="collision-filtering-layers-masks-jointed-bodies">Collision Filtering: Layers, Masks &amp; Jointed Bodies<a class="headerlink" href="#collision-filtering-layers-masks-jointed-bodies" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>layer</code> (<code>0..15</code>):</strong> Assigns the collider to one of 16 collision layers.</li>
+<li><strong><code>mask</code> (<code>0..65535</code>):</strong> 16-bit bitmask where bit $i$ (value $2^i$) allows collision with layer $i$ (default <code>65535</code> = all layers). Two shapes are tested <strong>only if both</strong> include each other's layer in their <code>mask</code>.</li>
+<li><strong><code>collide_connected</code> (<code>bool</code>, default <code>false</code>):</strong> By default, two bodies linked directly by a <code>Joint</code> do not collide. Set <code>collide_connected = true</code> on <strong>both</strong> colliders to enable self-collision across a joint (for example, mechanical end-stops).</li>
+<li>Two static colliders are never tested against each other.</li>
+</ul>
+<hr />
+<h3 id="sensor-vs-penalty-contact-response">Sensor vs. Penalty Contact Response<a class="headerlink" href="#sensor-vs-penalty-contact-response" title="Permanent link">&para;</a></h3>
+<p>Set <code>Collider.response</code> to choose how contacts behave:</p>
+<ul>
+<li><strong><code>none</code> (Sensor / Trigger):</strong> Detects overlaps and fires Lua <code>on_collision_begin</code> / <code>on_collision_end</code> callbacks and contact event logs without exerting any physical force.</li>
+<li><strong><code>penalty</code> (Dynamic Models Only):</strong> Applies a normal spring-damper contact force whenever <strong>both</strong> touching colliders have <code>response: penalty</code>.</li>
+</ul>
+<h4 id="penalty-contact-law-series-combination">Penalty Contact Law &amp; Series Combination<a class="headerlink" href="#penalty-contact-law-series-combination" title="Permanent link">&para;</a></h4>
+<p>When collider $A$ (stiffness $k_a$, damping $c_a$) and collider $B$ (stiffness $k_b$, damping $c_b$) penetrate by depth $\delta &gt; 0$ at approach rate $\dot{\delta}$ at each contact point, their parameters combine <strong>in series</strong>:</p>
+<p>$$
+k_{\text{eff}} = \frac{k_a\,k_b}{k_a + k_b}, \qquad
+c_{\text{eff}} = \frac{c_a\,c_b}{c_a + c_b}, \qquad
+F_n = \max\!\left(0,\; k_{\text{eff}}\,\delta + c_{\text{eff}}\,\dot{\delta}\right)
+$$</p>
+<p>Notice three crucial properties of this formulation:
+1. <strong>Zero on Either Side Means Zero Force:</strong> Because $k_a$ and $k_b$ act in series, setting <code>stiffness = 0</code> on <em>either</em> collider yields $k_{\text{eff}} = 0$ (no spring force). Always assign positive stiffness to <strong>both</strong> colliding objects (including the static floor plane!).
+2. <strong>Unilateral (No Adhesion):</strong> The $\max(0, \dots)$ clamp guarantees a contact pushes bodies apart and <strong>never pulls</strong> during rebound.
+3. <strong>No Separate Restitution or Tangential Contact Friction Parameters:</strong>
+   - <strong>Rebound / Restitution:</strong> Bounce height emerges naturally from <code>stiffness</code>, <code>damping</code>, body mass, and <code>step_size</code>. Even with <code>damping = 0</code>, discrete-step penalty contact loses roughly <strong>2% to 14%</strong> of impact energy as $\sqrt{k/m}\,\Delta t$ increases from <code>0.02</code> to <code>0.2</code>.
+   - <strong>Tangential Friction:</strong> Penalty contact exerts normal force only (bodies slide freely across contact planes). To model surface or joint friction, pair your mechanism with a <code>Force</code> element of <code>type: friction</code> or a custom Lua contact script.
+4. <strong>Discrete-Step Detection (No CCD):</strong> Overlaps are detected at discrete simulation steps. A fast-moving thin collider that travels more than its thickness in one <code>step_size</code> can tunnel through another collider. Reduce <code>step_size</code> or thicken thin walls/floors.</p>
+<h4 id="numerical-stability-bounds-checked-by-simvalidate">Numerical Stability Bounds (Checked by <code>sim.validate</code>)<a class="headerlink" href="#numerical-stability-bounds-checked-by-simvalidate" title="Permanent link">&para;</a></h4>
+<p>Explicit RK4 integration of stiff contacts requires keeping the contact natural frequency and damping rate well resolved by <code>step_size</code> ($\Delta t$):</p>
+<p>$$
+\sqrt{\frac{k}{m}}\,\Delta t \le 0.2 \qquad \text{and} \qquad \frac{c\,\Delta t}{m} \le 0.1
+$$</p>
+<p>If either inequality is exceeded, <code>sim.validate</code> emits a warning and calculates the largest safe <code>stiffness</code> or <code>damping</code> for your current step size and mass.</p>
+<blockquote>
+<p><strong>Energy Diagnostics Note:</strong> The <code>system.energy.*</code> channels track rigid-body kinetic/potential energy, <code>SpringDamper</code> elastic energy, damper dissipation, and driver work—they do not currently integrate penalty contact energy, so total mechanical energy balance stays flat <em>between</em> impacts and steps during impact.</p>
+</blockquote>
+<hr />
+<h3 id="visualizing-contacts-inspecting-contact-events">Visualizing Contacts &amp; Inspecting Contact Events<a class="headerlink" href="#visualizing-contacts-inspecting-contact-events" title="Permanent link">&para;</a></h3>
+<p>Turn on <strong>View &gt; Colliders</strong> and <strong>View &gt; Contacts</strong> (or toggle <code>Colliders</code> and <code>Contacts</code> in the Viewport floating toolbar's <strong>Overlays</strong> menu) to inspect collision geometry as wireframes and watch contact points and normal arrows live during simulation or Timeline playback.</p>
+<p><img alt="Viewport during a bouncing-ball impact showing collider wireframes, contact point marker, and contact normal arrow" src="../../assets/images/gui/contacts.png" /></p>
+<p>Every simulation run records a bounded log of contact begin and end events (timestamp, step, entity pair, world position, normal, penetration depth, max depth, and approach speed). You can:
+- Inspect events via Console/agent commands (<code>physics.events</code>, <code>physics.contacts</code>).
+- React to impacts in Lua scripts via <code>on_collision_begin(other, contact)</code> and <code>on_collision_end(other, contact)</code> (see <a href="../scripting-and-automation/">Scripting, AI Agents &amp; Standalone Export</a>).
+- Save and reload the full contact event log automatically in <code>.msimres</code> version 2+ results files.</p>
+<hr />
+<p><strong>Next:</strong> Build visual control loops, signal processing pipelines, and organized diagram hierarchies in <a href="../diagram-and-blocks/">Node Diagram, Signal Blocks &amp; Controls</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../modeling-basics/" class="btn btn-neutral float-left" title="Modeling Basics (Bodies, Joints & Drivers)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../diagram-and-blocks/" class="btn btn-neutral float-right" title="Node Diagram, Signal Blocks & Controls">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../modeling-basics/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../diagram-and-blocks/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

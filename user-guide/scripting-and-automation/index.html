@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/scripting-and-automation/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Scripting, AI Agents & Standalone Export - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Scripting, AI Agents \u0026 Standalone Export";
+        var mkdocs_page_input_path = "user-guide\\scripting-and-automation.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/scripting-and-automation/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Scripting, AI Agents & Standalone Export</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-lua-54-scripting">1. Lua 5.4 Scripting</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#script-component-lifecycle-callbacks">Script Component Lifecycle Callbacks</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#inline-lua-signal-blocks-block-with-kind-script">Inline Lua Signal Blocks (Block with kind: script)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#editor-automation-scripts-script">Editor Automation Scripts (--script)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#sandbox-rules-determinism-error-diagnostics">Sandbox Rules, Determinism &amp; Error Diagnostics</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#lua-api-namespace-overview-100-functions">Lua API Namespace Overview (~100 Functions)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-headless-automation-msimctl-cli-ai-agents-mcp">2. Headless Automation, msimctl CLI &amp; AI Agents (MCP)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#transport-1-json-rpc-20-over-stdio">Transport 1: JSON-RPC 2.0 over --stdio</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#transport-2-unix-domain-socket-listen-msimctl-cli">Transport 2: Unix Domain Socket (--listen) + msimctl CLI</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#transport-3-model-context-protocol-mcp-for-ai-agents">Transport 3: Model Context Protocol (--mcp) for AI Agents</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#security-determinism-flags">Security &amp; Determinism Flags</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-exporting-standalone-simulators-msim-runtime">3. Exporting Standalone Simulators (msim-runtime)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#what-export-produces">What Export Produces</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#running-verifying-an-exported-program">Running &amp; Verifying an Exported Program</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Scripting, AI Agents & Standalone Export</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/scripting-and-automation.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../visuals-and-rendering/" class="btn btn-neutral float-left" title="Visuals, Assets & Rendering"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../reference/" class="btn btn-neutral float-right" title="Quick Reference & Tutorials">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lua-scripting-cli-msimctl-ai-agents-mcp-standalone-export">Lua Scripting, CLI (<code>msimctl</code>), AI Agents (MCP) &amp; Standalone Export<a class="headerlink" href="#lua-scripting-cli-msimctl-ai-agents-mcp-standalone-export" title="Permanent link">&para;</a></h1>
+<p>Beyond interactive GUI modeling, <code>msim-gui</code> is engineered from the ground up for programmatic extensibility, deterministic headless automation, AI agent collaboration, and single-file distribution.</p>
+<hr />
+<h2 id="1-lua-54-scripting">1. Lua 5.4 Scripting<a class="headerlink" href="#1-lua-54-scripting" title="Permanent link">&para;</a></h2>
+<p><code>msim-gui</code> embeds a deterministic, sandboxed <strong>Lua 5.4</strong> runtime across three execution contexts:</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Where It Runs</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>run</code></strong></td>
+<td><code>Script</code> components &amp; inline <code>script</code> signal blocks inside <code>msim-editor</code></td>
+<td>Custom controllers, contact event loggers, state machines, custom force laws, interactive keyboard/mouse controls.</td>
+</tr>
+<tr>
+<td><strong><code>runtime</code></strong></td>
+<td>Same scripts inside an exported <code>msim-runtime</code> executable</td>
+<td>Runs identically—bit-for-bit—without the editor.</td>
+</tr>
+<tr>
+<td><strong><code>editor</code></strong></td>
+<td><code>script.run</code> in Console or <code>msim-editor --headless --script FILE</code></td>
+<td>Batch parameter sweeps, procedural model generation, automated verification via <code>editor.exec(name, params)</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="script-component-lifecycle-callbacks"><code>Script</code> Component Lifecycle Callbacks<a class="headerlink" href="#script-component-lifecycle-callbacks" title="Permanent link">&para;</a></h3>
+<p>Attach a <strong><code>Script</code></strong> component (<code>asset</code>: relative <code>.lua</code> path, <code>fields</code>: inspector property overrides, <code>enabled</code>) to any entity. Your Lua file returns a class table with optional default <code>properties</code> and lifecycle callbacks:</p>
+<pre><code class="language-lua">local Controller = {
+  properties = { kp = 20.0, kd = 4.0, target = 0.0 },
+}
+
+function Controller:on_create()
+  self.bounces = 0
+end
+
+function Controller:on_start()
+  log.info(&quot;Controller ready on &quot; .. self.entity:name())
+end
+
+function Controller:on_fixed_update(dt)
+  local phi = sim.angle(self.entity)
+  local omega = sim.angular_velocity(self.entity).z
+  local tau = -self.kp * (phi - self.target) - self.kd * omega
+  sim.add_torque(self.entity, vec3.new(0, 0, tau))
+end
+
+function Controller:on_collision_begin(other, contact)
+  self.bounces = self.bounces + 1
+  sim.set_parameter(&quot;bounces&quot;, self.bounces)
+end
+
+function Controller:on_collision_end(other, contact)
+  -- called when contact pair separates
+end
+
+return Controller
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Callback</th>
+<th>When Called</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on_create()</code></td>
+<td>Once at run start (and after every Reset) in scene hierarchy order.</td>
+</tr>
+<tr>
+<td><code>on_start()</code></td>
+<td>Once after all instances finish <code>on_create()</code>.</td>
+</tr>
+<tr>
+<td><code>on_collision_begin(other, contact)</code></td>
+<td>Whenever a collider on this entity (or child collider) begins touching <code>other</code>. <code>contact</code> provides <code>position</code>, <code>normal</code>, <code>depth</code>, <code>max_depth</code>, <code>approach_speed</code>, <code>time</code>, <code>step</code>.</td>
+</tr>
+<tr>
+<td><code>on_collision_end(other, contact)</code></td>
+<td>When that contact ends.</td>
+</tr>
+<tr>
+<td><code>on_fixed_update(dt)</code></td>
+<td>At every simulation state ($t = 0$ and after every step: $N + 1$ times for $N$ steps). <strong>All physics logic belongs here</strong> so runs remain bit-for-bit identical headless and windowed.</td>
+</tr>
+<tr>
+<td><code>on_update(dt)</code></td>
+<td>Once per rendered frame in windowed playback only (never called by headless stepping). Use for visual-only updates and user input polling.</td>
+</tr>
+<tr>
+<td><code>on_destroy()</code></td>
+<td>When the entity is destroyed or the run ends.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="inline-lua-signal-blocks-block-with-kind-script">Inline Lua Signal Blocks (<code>Block</code> with <code>kind: script</code>)<a class="headerlink" href="#inline-lua-signal-blocks-block-with-kind-script" title="Permanent link">&para;</a></h3>
+<p>For compact stateful signal processing inside the <strong>Diagram</strong> without creating a separate script component, drop a <strong><code>script</code></strong> block (<code>0..8</code> inputs, fixed <code>output_width</code> in <code>1..16</code>). Provide inline <code>script_code</code> (up to 16 KiB) or a <code>script_asset</code> file defining <code>step(t, dt, u, state)</code> and optional <code>init(state)</code>:</p>
+<pre><code class="language-lua">function init(state)
+  state.peak = 0.0
+end
+
+function step(t, dt, u, state)
+  state.peak = math.max(state.peak, math.abs(u[1]))
+  return state.peak
+end
+</code></pre>
+<h3 id="editor-automation-scripts-script">Editor Automation Scripts (<code>--script</code>)<a class="headerlink" href="#editor-automation-scripts-script" title="Permanent link">&para;</a></h3>
+<p>Automate builds, sweeps, or regressions headlessly from the command line:</p>
+<pre><code class="language-bash">msim-editor --headless --script sweep.lua -- 0.5 1.0 2.0
+</code></pre>
+<p>Inside an editor script, <code>editor.args()</code> returns the trailing arguments (<code>{"0.5", "1.0", "2.0"}</code>) and <code>editor.exec(command, params)</code> invokes any editor command synchronously.</p>
+<h3 id="sandbox-rules-determinism-error-diagnostics">Sandbox Rules, Determinism &amp; Error Diagnostics<a class="headerlink" href="#sandbox-rules-determinism-error-diagnostics" title="Permanent link">&para;</a></h3>
+<p>Scripts are tightly sandboxed for safety and cross-machine reproducibility:
+- <strong>Removed Libraries:</strong> <code>io</code>, <code>os</code>, <code>package</code>, <code>debug</code> are not linked into the binary; <code>dofile</code>, <code>loadfile</code>, <code>string.dump</code>, binary <code>load</code>, and <code>__gc</code> finalizers are disabled.
+- <strong>Scoped Modules:</strong> <code>require("mod.sub")</code> loads <code>.lua</code> files strictly inside the project directory ($\le 1\text{ MiB}$, symlinks resolved—escaping paths are rejected).
+- <strong>Resource Budgets:</strong> Default <strong>64 MiB</strong> memory cap and <strong>10,000,000 instructions/callback</strong> (deterministic VM + C-stdlib charging so infinite loops fail cleanly at the exact same instruction on every CPU). Editor scripts also have a wall-clock timeout (<code>--script-seconds</code>, default <code>600</code>).
+- <strong>Deterministic Execution:</strong> <code>table.sort</code> uses deterministic heap sort, <code>pairs</code> iterates string keys in deterministic order, and <code>math.random</code> is deterministically seeded per run.</p>
+<p>If a script fails during a run, the simulation halts cleanly in state <strong><code>Failed</code></strong>. The Status Bar and Console pinpoint the exact file, line number, entity, and callback—fix the script and press <strong>Play</strong> to reload and re-run immediately. Use <code>script.validate</code> in the Console to syntax-check scripts before running.</p>
+<p><img alt="Status Bar and toolbar after a Lua script runtime failure" src="../../assets/images/gui/run-failed.png" /></p>
+<p><img alt="Console displaying a formatted Lua error with file, line number, entity name, and callback" src="../../assets/images/gui/console-error.png" /></p>
+<h3 id="lua-api-namespace-overview-100-functions">Lua API Namespace Overview (~100 Functions)<a class="headerlink" href="#lua-api-namespace-overview-100-functions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Namespace</th>
+<th>Highlights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Global &amp; Logging</strong></td>
+<td><code>require</code>, <code>print</code>, <code>log.info</code>, <code>log.warn</code>, <code>log.error</code></td>
+</tr>
+<tr>
+<td><strong>Math</strong></td>
+<td><code>vec3.new</code> / <code>Vec3</code> (<code>length</code>, <code>normalized</code>, <code>dot</code>, <code>cross</code>, <code>unpack</code>), <code>quat.new</code>, <code>quat.from_axis_angle</code> / <code>Quat</code> (<code>rotate</code>, <code>inverse</code>, <code>normalized</code>, <code>to_axis_angle</code>, <code>unpack</code>)</td>
+</tr>
+<tr>
+<td><strong>Scene &amp; Entities</strong></td>
+<td><code>scene.find</code>, <code>scene.find_all</code>, <code>scene.get</code>, <code>scene.entities</code>, <code>scene.roots</code>, <code>scene.settings</code>, <code>scene.create</code>, <code>scene.destroy</code>; <code>Entity:{id, name, set_name, is_valid, parent, children, set_parent, has, components, get, set, add, remove, position, rotation, script}</code></td>
+</tr>
+<tr>
+<td><strong>Simulation</strong></td>
+<td><code>sim.time</code>, <code>sim.step</code>, <code>sim.dt</code>, <code>sim.total_steps</code>, <code>sim.state</code>, <code>sim.pause</code>, <code>sim.finish</code>, <code>sim.position</code>, <code>sim.rotation</code>, <code>sim.angle</code>, <code>sim.velocity</code>, <code>sim.angular_velocity</code>, <code>sim.acceleration</code>, <code>sim.angular_acceleration</code>, <code>sim.q</code>, <code>sim.qd</code>, <code>sim.qdd</code>, <code>sim.add_force</code>, <code>sim.add_torque</code>, <code>sim.signal</code>, <code>sim.spring</code>, <code>sim.set_spring</code>, <code>sim.driver</code>, <code>sim.set_driver</code>, <code>sim.parameter</code>, <code>sim.set_parameter</code>, <code>sim.block_value</code></td>
+</tr>
+<tr>
+<td><strong>Results</strong></td>
+<td><code>results.count</code>, <code>results.names</code>, <code>results.times</code>, <code>results.signal</code>, <code>results.value</code>, <code>results.contacts</code></td>
+</tr>
+<tr>
+<td><strong>Physics Queries</strong></td>
+<td><code>physics.raycast</code>, <code>physics.raycast_all</code>, <code>physics.overlap_sphere</code>, <code>physics.overlap_box</code>, <code>physics.sweep_sphere</code>, <code>physics.contacts</code></td>
+</tr>
+<tr>
+<td><strong>Input</strong> <em>(<code>run</code>/<code>runtime</code>)</em></td>
+<td><code>input.key_down</code>, <code>input.key_pressed</code>, <code>input.key_released</code>, <code>input.mouse_down</code>, <code>input.mouse_position</code>, <code>input.mouse_delta</code>, <code>input.scroll</code></td>
+</tr>
+<tr>
+<td><strong>Editor</strong> <em>(<code>editor</code> only)</em></td>
+<td><code>editor.exec(name, params)</code>, <code>editor.args()</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-headless-automation-msimctl-cli-ai-agents-mcp">2. Headless Automation, <code>msimctl</code> CLI &amp; AI Agents (MCP)<a class="headerlink" href="#2-headless-automation-msimctl-cli-ai-agents-mcp" title="Permanent link">&para;</a></h2>
+<p>Every user action in <code>msim-editor</code> routes through a single unified command registry. Three external transports expose that exact same registry—both headlessly (<code>--headless</code>) and live alongside an open GUI window:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Shell / CI Pipeline\n(msimctl CLI)&quot;] --&gt;|&quot;--listen Unix Socket&quot;| E[&quot;msim-editor\nCommand Registry&quot;]
+    B[&quot;Batch Script / Pipe\n(JSON-RPC 2.0)&quot;] --&gt;|&quot;--stdio&quot;| E
+    C[&quot;AI Coding / Simulation Agent\n(MCP 2025-06-18)&quot;] --&gt;|&quot;--mcp&quot;| E
+    E --&gt; S[&quot;Scene ECS + msim-core + Vulkan&quot;]
+</code></pre>
+<h3 id="transport-1-json-rpc-20-over-stdio">Transport 1: JSON-RPC 2.0 over <code>--stdio</code><a class="headerlink" href="#transport-1-json-rpc-20-over-stdio" title="Permanent link">&para;</a></h3>
+<p>Pipe newline-delimited JSON-RPC 2.0 requests (or JSON batch arrays of up to 1000 requests) into <code>stdin</code> and read structured responses from <code>stdout</code> (all logs write exclusively to <code>stderr</code>):</p>
+<pre><code class="language-bash">msim-editor --headless --uuid-seed 1 --stdio &lt;&lt;'END'
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;file.open&quot;,&quot;params&quot;:{&quot;path&quot;:&quot;assets/examples/models/crankslider.msim&quot;}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;sim.run&quot;,&quot;params&quot;:{}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:3,&quot;method&quot;:&quot;agent.describe_results&quot;,&quot;params&quot;:{}}
+END
+</code></pre>
+<h3 id="transport-2-unix-domain-socket-listen-msimctl-cli">Transport 2: Unix Domain Socket (<code>--listen</code>) + <code>msimctl</code> CLI<a class="headerlink" href="#transport-2-unix-domain-socket-listen-msimctl-cli" title="Permanent link">&para;</a></h3>
+<p>For interactive shell scripts, multi-step workflows, or controlling a live windowed session, <code>msimctl</code> speaks JSON-RPC 2.0 over a same-user Unix domain socket (<code>mode 0600</code>, up to 8 concurrent clients, no network exposure):</p>
+<pre><code class="language-bash"># Start a headless editor daemon listening on the default per-user socket
+msimctl serve --headless --uuid-seed 1
+msimctl wait-ready
+
+# Open a model, inspect it, run it, summarize results, and capture a screenshot
+msimctl call file.open path=assets/examples/models/crankslider.msim
+msimctl describe-scene
+msimctl call sim.run
+msimctl wait-for-run --timeout 30
+msimctl describe-results
+msimctl screenshot viewport crank.png
+
+# Clean shutdown
+msimctl stop
+</code></pre>
+<p>Key <code>msimctl</code> subcommands: <code>serve</code>, <code>wait-ready</code>, <code>call</code>, <code>list</code>, <code>describe</code>, <code>batch</code>, <code>describe-scene</code>, <code>describe-results</code>, <code>screenshot</code>, <code>wait-for-run</code>, <code>events</code> (<code>--follow</code>), <code>docs</code>, and <code>stop</code>.</p>
+<h3 id="transport-3-model-context-protocol-mcp-for-ai-agents">Transport 3: Model Context Protocol (<code>--mcp</code>) for AI Agents<a class="headerlink" href="#transport-3-model-context-protocol-mcp-for-ai-agents" title="Permanent link">&para;</a></h3>
+<p>Launch <code>msim-editor --headless --mcp</code> (or without <code>--headless</code> to watch an AI agent construct and simulate models live in the 3D Viewport!). The server implements <strong>MCP <code>2025-06-18</code></strong> over <code>stdin</code>/<code>stdout</code>:</p>
+<ul>
+<li><strong>Compact 18-Tool Set (default):</strong> Exposes <code>list_commands</code>, <code>describe_command</code>, <code>call</code>, <code>batch</code> (up to 200 commands), <code>describe_scene</code>, <code>describe_results</code>, <code>screenshot</code> (returns inline PNG image content up to 4 MiB), <code>run_script</code>, plus high-frequency tools (<code>template_new</code>, <code>entity_create</code>, <code>entity_destroy</code>, <code>field_set</code>, <code>settings_set</code>, <code>sim_validate</code>, <code>sim_run</code>, <code>file_open</code>, <code>file_save</code>, <code>events_poll</code>). Pass <code>--mcp-all-tools</code> to expose every command individually.</li>
+<li><strong>Built-in Documentation &amp; Skill Resources:</strong> AI clients can read <code>msim://scene</code> (live serialized document) plus <code>msim://docs/commands</code>, <code>msim://docs/components</code>, <code>msim://docs/lua-api</code>, <code>msim://docs/agent-guide</code>, and <code>msim://skills/mse-build-simulation/SKILL.md</code> directly from the binary—zero external docs lookup required.</li>
+</ul>
+<h3 id="security-determinism-flags">Security &amp; Determinism Flags<a class="headerlink" href="#security-determinism-flags" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>--sandbox-dir DIR</code>:</strong> Strictly fences every command file path and every scene asset/script read (after resolving symlinks) inside <code>DIR</code>. Recommended whenever connecting autonomous agents or untrusted inputs.</li>
+<li><strong><code>--uuid-seed N</code>:</strong> Seeds UUID generation so newly created entities and saved <code>.msim</code> files are byte-for-byte reproducible across runs.</li>
+<li><strong><code>--fixed-log-clock</code>:</strong> Replaces wall-clock timestamps in logs with deterministic line indices for reproducible screenshots and golden tests.</li>
+</ul>
+<hr />
+<h2 id="3-exporting-standalone-simulators-msim-runtime">3. Exporting Standalone Simulators (<code>msim-runtime</code>)<a class="headerlink" href="#3-exporting-standalone-simulators-msim-runtime" title="Permanent link">&para;</a></h2>
+<p>Click <strong>File &gt; Export...</strong> (or run <code>export.runtime</code> / <code>export.pack</code>) to package any validated model—along with its signal blocks, Lua scripts (including <code>require</code> dependencies), glTF meshes, textures, and HDRI panoramas—into either a portable <strong><code>.msimpak</code></strong> pack or a <strong>self-contained executable</strong> that anyone can run without installing <code>msim-editor</code>.</p>
+<p><img alt="File &gt; Export dialog showing output filename, window title and size, HUD toggle, mechanism mode, graphics quality preset, and Pack only option" src="../../assets/images/gui/export.png" /></p>
+<h3 id="what-export-produces">What Export Produces<a class="headerlink" href="#what-export-produces" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Pack Only (<code>.msimpak</code>):</strong> Deterministic CRC-32-verified archive containing the cooked <code>.msimb</code> model (editor-only data such as <code>NodeLayout</code>, saved plots, and diagram groups stripped), <code>.msimpak/info.json</code>, third-party notices, and all referenced project assets under relative paths. Identical inputs always yield the exact same SHA-256 hash.</li>
+<li><strong>Standalone Executable (<code>export.runtime</code>):</strong> Appends the <code>.msimpak</code> archive plus a 32-byte <code>MSIMEXE\0</code> trailer directly onto a copy of <code>msim-runtime</code>, and writes two companion files beside it:</li>
+<li><code>&lt;name&gt;.manifest.json</code> — versions, entry sizes, and the pack's <code>SHA-256</code> digest.</li>
+<li><code>&lt;name&gt;.NOTICES.txt</code> — third-party license notices (distribute alongside the executable).</li>
+</ol>
+<h3 id="running-verifying-an-exported-program">Running &amp; Verifying an Exported Program<a class="headerlink" href="#running-verifying-an-exported-program" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># Play interactively in a Vulkan window
+./my_sim
+
+# Headless GPU-free verification: runs to end_time and prints results_sha256
+# (matches results.checksum in msim-editor bit for bit!)
+./my_sim --verify --save-results verified.msimres
+
+# Inspect pack manifest and verify every entry's CRC-32 without GPU
+./my_sim --info
+
+# Override display quality, mechanism mode, or capture a headless PNG
+./my_sim --quality ultra --mechanism shapes
+./my_sim --headless --frames 3 --screenshot preview.png
+</code></pre>
+<p>When running interactively in a window, <code>msim-runtime</code> provides built-in viewer hotkeys: <strong><code>Space</code></strong> (play/pause), <strong><code>R</code></strong> (restart), <strong><code>+</code>/<code>-</code></strong> (double/halve speed), <strong><code>H</code></strong> (toggle status HUD), <strong><code>M</code></strong> (cycle mechanism mode <code>meshes → shapes → wires → both → off</code>), <strong><code>C</code></strong> (toggle scene vs. free orbit camera), <strong><code>F</code></strong> (frame scene), and <strong><code>Esc</code></strong> (quit).</p>
+<hr />
+<p><strong>Next:</strong> Bookmark the complete CLI flags, 22 ECS components, file formats, and 8 built-in E2E tutorials in the <a href="../reference/">Quick Reference</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../visuals-and-rendering/" class="btn btn-neutral float-left" title="Visuals, Assets & Rendering"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../reference/" class="btn btn-neutral float-right" title="Quick Reference & Tutorials">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../visuals-and-rendering/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../reference/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

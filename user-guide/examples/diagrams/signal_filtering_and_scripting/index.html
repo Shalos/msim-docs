@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/diagrams/signal_filtering_and_scripting/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Signal Filtering & Lua Analytics - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Signal Filtering \u0026 Lua Analytics";
+        var mkdocs_page_input_path = "user-guide\\examples\\diagrams\\signal_filtering_and_scripting.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/diagrams/signal_filtering_and_scripting/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Diagrams & Analysis (5)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Signal Filtering & Lua Analytics</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-feature-focus">1. Physical Overview &amp; Feature Focus</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-diagram-signal-pipeline-analysis-configuration">3. Diagram, Signal Pipeline &amp; Analysis Configuration</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-analytical-verification">4. Governing Equations &amp; Analytical Verification</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Diagrams & Analysis (5)</li>
+      <li class="breadcrumb-item active">Signal Filtering & Lua Analytics</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/diagrams/signal_filtering_and_scripting.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../sensors_trails_and_states/" class="btn btn-neutral float-left" title="Sensors, Trails & Pose States"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="signal-filtering-lua-analytics">Signal Filtering &amp; Lua Analytics<a class="headerlink" href="#signal-filtering-lua-analytics" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/diagrams/signal_filtering_and_scripting.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Diagrams &amp; Analysis</td>
+</tr>
+<tr>
+<td><strong>Mode / Analysis</strong></td>
+<td>Planar (<code>2D</code>) / Dynamic (Y-up, MKS units, angle display in degrees)</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>2 bodies (<code>6</code> coordinates), 1 revolute joint, 3 forces, <code>5</code> constraint equations, <strong>1 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\,\text{s}$, $\Delta t = 0.005\,\text{s}$ (<code>800</code> steps, <code>801</code> recorded samples)</td>
+</tr>
+<tr>
+<td><strong>Gravity &amp; Stabilization</strong></td>
+<td>Gravity Force entity $[0, -9.81, 0]\,\text{m/s}^2$; Baumgarte stabilization ON ($\alpha = 10$, $\beta = 10$)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Dual-tone forced torsional oscillator, 12-block signal-processing pipeline (<code>sine</code>, <code>pulse</code>, <code>source</code>, <code>low_pass</code>, <code>derivative</code>, <code>integrator</code>, <code>dead_zone</code>, <code>relay</code>, <code>time_delay</code>, <code>switch</code>, 2-output inline Lua <code>script</code> block <code>rms_peak_lua</code>, 4-channel <code>scope</code>), 1 Saved Plot (<code>Raw vs Low-Pass Filtered Velocity</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-feature-focus">1. Physical Overview &amp; Feature Focus<a class="headerlink" href="#1-physical-overview-feature-focus" title="Permanent link">&para;</a></h2>
+<p>This example serves as a complete <strong>signal-processing and embedded-Lua test bench</strong> inside <code>msim-gui</code>. A driven torsional flywheel produces a clean, dual-tone angular velocity signal—a large $0.6\,\text{Hz}$ oscillation near torsional resonance superposed with a faster $3.0\,\text{Hz}$ harmonic ripple—which immediately feeds a <strong>12-block processing pipeline</strong> spanning filtering, differentiation, integration, nonlinear shaping, transport delay, gated switching, and a custom <strong>multi-output inline Lua <code>script</code> block</strong>.</p>
+<p>In <code>msim-gui</code>, this model brings together the full signal-block library from <a href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control</a>, the visualization workflow from <a href="../../../simulation-and-analysis/">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices</a>, and sandboxed Lua scripting from <a href="../../../scripting-and-automation/">Scripting &amp; Automation</a>:</p>
+<ol>
+<li><strong>Dynamic Filtering &amp; Calculus Blocks:</strong> A first-order <code>low_pass</code> filter ($\tau = 0.12\,\text{s}$) attenuates the $3.0\,\text{Hz}$ ripple while preserving the $0.6\,\text{Hz}$ fundamental, feeding both a backward-difference <code>derivative</code> acceleration estimator (<code>accel_est</code>) and an <code>integrator</code> angle estimator (<code>angle_est</code>).</li>
+<li><strong>Nonlinear Conditioning &amp; Hysteresis:</strong> A <code>dead_zone</code> (<code>deadband</code>, $[-0.25, +0.25]$) suppresses small zero-crossing excursions, while a <code>relay</code> (<code>hysteresis_relay</code>, switching at $\pm 0.4\,\text{rad/s}$) produces a chatter-free $\pm 1$ direction indicator.</li>
+<li><strong>Transport Delay &amp; Gated Signal Routing:</strong> A <code>time_delay</code> block (<code>0.15 s</code>) and a $0.5\,\text{Hz}$ <code>pulse</code> generator (<code>gate_pulse</code>) drive a 3-input <code>switch</code> (<code>mode_switch</code>) that alternates every second between the live filtered velocity and its $0.15\,\text{s}$-delayed copy.</li>
+<li><strong>Inline Multi-Output Lua Script Block (<code>rms_peak_lua</code>):</strong> A 13-line sandboxed Lua block maintains persistent state (<code>sum_sq</code>, <code>count</code>, <code>peak</code>) across all 801 steps and emits a <strong>2-element vector</strong> <code>[running_rms, running_peak]</code> (<code>block.rms_peak_lua.value1</code> and <code>.value2</code>) directly into the recording and <strong>Plot 1</strong>.</li>
+</ol>
+<hr />
+<h2 id="2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy<a class="headerlink" href="#2-mechanical-plant-anatomy" title="Permanent link">&para;</a></h2>
+<p>The document contains <strong>18 entities</strong> in total: 2 bodies, 1 revolute joint, 3 force elements, and 12 signal blocks.</p>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Orientation</th>
+<th>Initial Velocity</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td><code>1.0</code></td>
+<td><code>[1.0, 1.0, 1.0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>$\phi = 0^\circ$ (<code>use_angle=false</code>), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{v} = \mathbf{0}$, $\boldsymbol{\omega} = \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/clevis_pedestal.glb</code></td>
+</tr>
+<tr>
+<td><code>flywheel</code></td>
+<td>No</td>
+<td><code>2.5</code></td>
+<td><code>[1.0, 1.0, 0.12]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>$\phi = 0^\circ$ (<code>use_angle=false</code>), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{v} = \mathbf{0}$, $\boldsymbol{\omega} = \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/flywheel_rotor.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+Because <code>flywheel</code>'s center of mass sits directly on the fixed <code>spindle</code> pivot at $[0, 0, 0]$, gravity exerts zero net torque about the spindle ($x \equiv 0$, $y \equiv 0$, $\text{PE} \equiv 0$) and the plant behaves as a pure 1-DOF linear rotational oscillator.</p>
+</blockquote>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>Local $\mathbf{p}_i$ (m)</th>
+<th>Local $\mathbf{p}_j$ (m)</th>
+<th>Equations Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spindle</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>flywheel</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>2 (planar pin $x, y$)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="force-elements">Force Elements<a class="headerlink" href="#force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Bodies</th>
+<th>Key Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>harmonic_torque</code></td>
+<td><code>applied_torque</code></td>
+<td><code>flywheel</code> (<code>frame = world</code>)</td>
+<td>Base vector <code>torque = [0, 0, 1.2] N·m</code>; <code>expression = "sin(2*pi*0.6*t) + 0.35*sin(2*pi*3.0*t)"</code></td>
+</tr>
+<tr>
+<td><code>return_torsion</code></td>
+<td><code>torsional_spring_damper</code></td>
+<td><code>ground</code> $\to$ <code>flywheel</code></td>
+<td><code>axis_i = [0, 0, 1]</code>, <code>free_angle = 0 rad</code>, <code>stiffness = 1.5 N·m/rad</code>, <code>damping = 0.15 N·m·s/rad</code></td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td><code>gravity</code></td>
+<td>Global (all bodies with <code>gravity=true</code>)</td>
+<td><code>acceleration = [0, -9.81, 0] m/s²</code> <em>(reacted at <code>spindle</code>)</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="dof-accounting-simvalidate">DOF Accounting (<code>sim.validate</code>)<a class="headerlink" href="#dof-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Generalized coordinates:</strong> 2 planar bodies $\times$ 3 coordinates $(x, y, \phi) = 6$.</li>
+<li><strong>Constraint equations:</strong> 3 ground constraints + 2 from <code>spindle</code> + 0 drivers $= 5$.</li>
+<li><strong>Degrees of freedom:</strong> $6 - 5 = \mathbf{1\text{ DOF}}$ (flywheel rotation $\phi$).</li>
+<li><strong>Initial residuals:</strong> <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 0</code> (<code>valid = true</code>, 0 errors, 0 warnings).</li>
+</ul>
+<hr />
+<h2 id="3-diagram-signal-pipeline-analysis-configuration">3. Diagram, Signal Pipeline &amp; Analysis Configuration<a class="headerlink" href="#3-diagram-signal-pipeline-analysis-configuration" title="Permanent link">&para;</a></h2>
+<p>This model uses <strong>0 user parameters</strong> and <strong>0 diagram groups</strong>, focusing all diagram real estate on <strong>12 signal blocks</strong> and <strong>1 Saved Plot</strong>.</p>
+<h3 id="signal-blocks-wiring-12-blocks">Signal Blocks &amp; Wiring (12 Blocks)<a class="headerlink" href="#signal-blocks-wiring-12-blocks" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Block Name</th>
+<th>Kind</th>
+<th>Inputs (<code>u1</code>, <code>u2</code>, ...)</th>
+<th>Out Width</th>
+<th>Parameters &amp; Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ref_sine</code></td>
+<td><code>sine</code></td>
+<td>—</td>
+<td>1</td>
+<td><code>amplitude = 1</code>, <code>frequency = 0.6 Hz</code>, <code>phase = 0 rad</code>, <code>bias = 0</code> (reference tone matching primary drive frequency)</td>
+</tr>
+<tr>
+<td><code>gate_pulse</code></td>
+<td><code>pulse</code></td>
+<td>—</td>
+<td>1</td>
+<td><code>amplitude = 1</code>, <code>frequency = 0.5 Hz</code>, <code>duty_cycle = 0.5</code>, <code>delay_time = 0.1 s</code>, <code>bias = 0</code> (0.5 Hz switching gate)</td>
+</tr>
+<tr>
+<td><code>omega_src</code></td>
+<td><code>source</code></td>
+<td>—</td>
+<td>1</td>
+<td>Reads <code>flywheel</code> $\to$ <code>velocity.phi</code> ($\omega = \dot{\phi}$ in rad/s)</td>
+</tr>
+<tr>
+<td><code>lowpass_omega</code></td>
+<td><code>low_pass</code> <em>(Delay)</em></td>
+<td><code>u1 = omega_src</code></td>
+<td>1</td>
+<td><code>time_constant = 0.12 s</code>, <code>initial = 0</code> (first-order smoothing filter)</td>
+</tr>
+<tr>
+<td><code>accel_est</code></td>
+<td><code>derivative</code></td>
+<td><code>u1 = lowpass_omega</code></td>
+<td>1</td>
+<td>Backward difference $(u_n - u_{n-1}) / \Delta t$ (<code>0</code> at $t = 0$)</td>
+</tr>
+<tr>
+<td><code>angle_est</code></td>
+<td><code>integrator</code> <em>(Delay)</em></td>
+<td><code>u1 = lowpass_omega</code></td>
+<td>1</td>
+<td><code>initial = 0</code>, <code>limited = false</code> (Euler integration of filtered velocity)</td>
+</tr>
+<tr>
+<td><code>deadband</code></td>
+<td><code>dead_zone</code></td>
+<td><code>u1 = lowpass_omega</code></td>
+<td>1</td>
+<td><code>lower = -0.25</code>, <code>upper = 0.25</code> (zeroes small speeds within $\pm 0.25\,\text{rad/s}$)</td>
+</tr>
+<tr>
+<td><code>hysteresis_relay</code></td>
+<td><code>relay</code></td>
+<td><code>u1 = lowpass_omega</code></td>
+<td>1</td>
+<td><code>lower = -0.4</code> (<code>switch_off</code>), <code>upper = 0.4</code> (<code>switch_on</code>), <code>output_low = -1.0</code>, <code>output_high = 1.0</code></td>
+</tr>
+<tr>
+<td><code>delayed_signal</code></td>
+<td><code>time_delay</code> <em>(Delay)</em></td>
+<td><code>u1 = lowpass_omega</code></td>
+<td>1</td>
+<td><code>delay_time = 0.15 s</code> (30 steps at $\Delta t = 0.005\,\text{s}$), <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>mode_switch</code></td>
+<td><code>switch</code></td>
+<td><code>u1 = lowpass_omega</code>, <code>u2 = gate_pulse</code>, <code>u3 = delayed_signal</code></td>
+<td>1</td>
+<td><code>threshold = 0.5</code> (outputs <code>u1</code> when <code>u2 &gt;= 0.5</code>, else <code>u3</code>)</td>
+</tr>
+<tr>
+<td><code>rms_peak_lua</code></td>
+<td><code>script</code></td>
+<td><code>u1 = omega_src</code></td>
+<td><strong>2</strong></td>
+<td>Inline Lua block emitting <code>{running_rms, running_peak}</code> as <code>value1</code> and <code>value2</code></td>
+</tr>
+<tr>
+<td><code>pipeline_scope</code></td>
+<td><code>scope</code></td>
+<td><code>u1 = omega_src</code>, <code>u2 = lowpass_omega</code>, <code>u3 = mode_switch</code>, <code>u4 = hysteresis_relay</code></td>
+<td>—</td>
+<td>4-channel rolling oscilloscope (<code>span = 4.0 s</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="signal-flow-architecture">Signal-Flow Architecture<a class="headerlink" href="#signal-flow-architecture" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    FLY[&quot;flywheel (Body)&quot;]
+    OMG[&quot;omega_src (velocity.phi)&quot;]
+    REF[&quot;ref_sine (0.6 Hz)&quot;]
+    PULSE[&quot;gate_pulse (0.5 Hz square)&quot;]
+
+    FLY --&gt; OMG
+
+    LP[&quot;lowpass_omega (low_pass, T=0.12 s)&quot;]
+    LUA[&quot;rms_peak_lua (Lua script, w=2)&quot;]
+    DER[&quot;accel_est (derivative)&quot;]
+    INT[&quot;angle_est (integrator)&quot;]
+    DZ[&quot;deadband (dead_zone, +-0.25)&quot;]
+    REL[&quot;hysteresis_relay (relay, +-0.4 -&gt; +-1)&quot;]
+    DLY[&quot;delayed_signal (time_delay, 0.15 s)&quot;]
+    SW[&quot;mode_switch (switch, thr=0.5)&quot;]
+    SCOPE[&quot;pipeline_scope (scope, span=4 s)&quot;]
+    PLOT1[&quot;Plot 1: Raw vs Low-Pass Filtered Velocity&quot;]
+
+    OMG --&gt; LP
+    OMG --&gt; LUA
+    OMG -- &quot;u1&quot; --&gt; SCOPE
+    OMG --&gt; PLOT1
+
+    LP --&gt; DER
+    LP --&gt; INT
+    LP --&gt; DZ
+    LP --&gt; REL
+    LP --&gt; DLY
+    LP -- &quot;u1 (high)&quot; --&gt; SW
+    PULSE -- &quot;u2 (ctrl)&quot; --&gt; SW
+    DLY -- &quot;u3 (low)&quot; --&gt; SW
+
+    LP -- &quot;u2&quot; --&gt; SCOPE
+    SW -- &quot;u3&quot; --&gt; SCOPE
+    REL -- &quot;u4&quot; --&gt; SCOPE
+
+    LP --&gt; PLOT1
+    LUA -- &quot;value1 (Running RMS)&quot; --&gt; PLOT1
+</code></pre>
+<h3 id="inline-lua-script-verbatim-rms_peak_lua-output_width-2">Inline Lua Script Verbatim — <code>rms_peak_lua</code> (<code>output_width = 2</code>)<a class="headerlink" href="#inline-lua-script-verbatim-rms_peak_lua-output_width-2" title="Permanent link">&para;</a></h3>
+<pre><code class="language-lua">function init(s)
+  s.sum_sq = 0.0
+  s.count = 0
+  s.peak = 0.0
+end
+function step(t, dt, u, s)
+  local v = u[1]
+  s.sum_sq = s.sum_sq + v * v
+  s.count = s.count + 1
+  local av = math.abs(v)
+  if av &gt; s.peak then s.peak = av end
+  return {math.sqrt(s.sum_sq / s.count), s.peak}
+end
+</code></pre>
+<h4 id="line-by-line-walkthrough">Line-by-Line Walkthrough<a class="headerlink" href="#line-by-line-walkthrough" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Lines 1–5 (<code>init(s)</code>):</strong> Called once at simulation reset/start with a fresh per-block state table <code>s</code>. Initializes the cumulative sum of squares (<code>s.sum_sq = 0.0</code>), the sample counter (<code>s.count = 0</code>), and the running absolute peak (<code>s.peak = 0.0</code>).</li>
+<li><strong>Line 6 (<code>step(t, dt, u, s)</code>):</strong> Invoked once at $t = 0$ and once after every simulation step (801 invocations total over $4.0\,\text{s}$). Receives current time <code>t</code>, step size <code>dt</code>, flattened input table <code>u</code>, and persistent state table <code>s</code>.</li>
+<li><strong>Line 7 (<code>local v = u[1]</code>):</strong> Reads scalar input <code>u1</code> (<code>omega_src</code>, i.e., <code>flywheel.velocity.phi</code>) using Lua's 1-based indexing.</li>
+<li><strong>Lines 8–9 (<code>s.sum_sq</code> &amp; <code>s.count</code>):</strong> Accumulates $v^2$ and increments the sample count $k = 1, 2, \dots, 801$.</li>
+<li><strong>Lines 10–11 (<code>av</code> &amp; <code>s.peak</code>):</strong> Computes $|v|$ and updates the running peak latch whenever a new maximum speed is observed.</li>
+<li><strong>Line 12 (<code>return {math.sqrt(s.sum_sq / s.count), s.peak}</code>):</strong> Returns a 2-element Lua table matching <code>output_width = 2</code>. Element 1 is recorded as <code>block.rms_peak_lua.value1</code> (cumulative running RMS) and element 2 as <code>block.rms_peak_lua.value2</code> (cumulative running peak $|\omega|$).</li>
+</ul>
+<h3 id="saved-plot-1-raw-vs-low-pass-filtered-velocity">Saved Plot 1 — <code>"Raw vs Low-Pass Filtered Velocity"</code><a class="headerlink" href="#saved-plot-1-raw-vs-low-pass-filtered-velocity" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>X-Axis:</strong> <code>time</code></li>
+<li><strong>Display Options:</strong> <code>grid = true</code>, <code>equal = false</code>, <code>log_x = false</code>, <code>log_y = false</code>, <code>hold = false</code>, <code>fit = true</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Curve #</th>
+<th>Label</th>
+<th>Signal</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Raw Omega</code></td>
+<td><code>block.omega_src.value</code></td>
+<td><code>#4da3ff</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Filtered Omega</code></td>
+<td><code>block.lowpass_omega.value</code></td>
+<td><code>#ff9e4a</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Running RMS (Lua)</code></td>
+<td><code>block.rms_peak_lua.value1</code></td>
+<td><code>#5ad67d</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-governing-equations-analytical-verification">4. Governing Equations &amp; Analytical Verification<a class="headerlink" href="#4-governing-equations-analytical-verification" title="Permanent link">&para;</a></h2>
+<h3 id="forced-torsional-flywheel-dynamics">Forced Torsional Flywheel Dynamics<a class="headerlink" href="#forced-torsional-flywheel-dynamics" title="Permanent link">&para;</a></h3>
+<p>With $I_{zz} = 0.12\,\text{kg}\cdot\text{m}^2$, $k_t = 1.5\,\text{N}\cdot\text{m/rad}$, $c_t = 0.15\,\text{N}\cdot\text{m}\cdot\text{s/rad}$, and dual-tone applied torque $\tau_{\text{ext}}(t) = 1.2\left[\sin(2\pi f_1 t) + 0.35\sin(2\pi f_2 t)\right]\,\text{N}\cdot\text{m}$ ($f_1 = 0.60\,\text{Hz}$, $f_2 = 3.0\,\text{Hz}$), the flywheel satisfies the linear second-order ODE:</p>
+<p>$$
+I_{zz}\ddot{\phi} + c_t\dot{\phi} + k_t\phi = 1.2\sin(2\pi \cdot 0.6\,t) + 0.42\sin(2\pi \cdot 3.0\,t)
+$$</p>
+<p>Its undamped natural frequency and damping ratio are:</p>
+<p>$$
+\omega_n = \sqrt{\frac{k_t}{I_{zz}}} = \sqrt{\frac{1.5}{0.12}} = \sqrt{12.5} \approx 3.5355\,\text{rad/s} \quad (f_n \approx 0.5627\,\text{Hz})
+$$</p>
+<p>$$
+\zeta = \frac{c_t}{2\sqrt{k_t I_{zz}}} = \frac{0.15}{2\sqrt{0.18}} \approx 0.1768
+$$</p>
+<p>Because the primary excitation $f_1 = 0.60\,\text{Hz}$ ($\omega_1 = 3.7699\,\text{rad/s}$) sits right next to torsional resonance ($f_n = 0.5627\,\text{Hz}$), the mechanical impedance $Z(j\omega) = c_t + j(\omega I_{zz} - k_t/\omega)$ is very small at $f_1$ ($|Z(j\omega_1)| \approx 0.1596\,\text{N}\cdot\text{m}\cdot\text{s/rad}$), yielding a large steady-state velocity amplitude $|\Omega_1| = 1.2 / 0.1596 \approx 7.52\,\text{rad/s}$—matching the verified peak angular velocity <strong><code>7.4414 rad/s</code></strong>! Meanwhile, the $3.0\,\text{Hz}$ harmonic ($\omega_2 = 18.8496\,\text{rad/s}$) sits well above resonance ($|Z(j\omega_2)| \approx 2.188\,\text{N}\cdot\text{m}\cdot\text{s/rad}$), adding a crisp $\approx 0.19\,\text{rad/s}$ ripple on top of the main waveform.</p>
+<h3 id="first-order-low-pass-filter-analysis-lowpass_omega">First-Order Low-Pass Filter Analysis (<code>lowpass_omega</code>)<a class="headerlink" href="#first-order-low-pass-filter-analysis-lowpass_omega" title="Permanent link">&para;</a></h3>
+<p>In <code>msim-gui</code>, the <code>low_pass</code> block with time constant $T = 0.12\,\text{s}$ and step size $\Delta t = 0.005\,\text{s}$ outputs $x_n$ ($x_0 = 0$) and updates via the backward-Euler recurrence:</p>
+<p>$$
+x_{n+1} = x_n + \frac{\Delta t}{T + \Delta t}(u_n - x_n) = x_n + 0.04\,(u_n - x_n)
+$$</p>
+<p>Its continuous-time counterpart $H(j\omega) = \frac{1}{1 + j\omega T}$ has $-3\,\text{dB}$ cutoff frequency:</p>
+<p>$$
+f_c = \frac{1}{2\pi T} = \frac{1}{2\pi(0.12)} \approx \mathbf{1.3263\,\text{Hz}}
+$$</p>
+<p>which sits cleanly between the two excitation tones ($0.60\,\text{Hz} &lt; f_c &lt; 3.0\,\text{Hz}$):</p>
+<table>
+<thead>
+<tr>
+<th>Tone</th>
+<th>Frequency $f$</th>
+<th>Normalized $\omega T$</th>
+<th>Gain $|H(j\omega)|$</th>
+<th>Attenuation (dB)</th>
+<th>Phase Lag $\angle H(j\omega)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fundamental drive</strong></td>
+<td><code>0.60 Hz</code></td>
+<td><code>0.4524</code></td>
+<td><code>0.9111</code></td>
+<td><code>-0.81 dB</code> <em>(passed)</em></td>
+<td><code>-24.3°</code> ($\approx 0.113\,\text{s}$ lag)</td>
+</tr>
+<tr>
+<td><strong>High-freq ripple</strong></td>
+<td><code>3.00 Hz</code></td>
+<td><code>2.2619</code></td>
+<td><code>0.4043</code></td>
+<td><code>-7.86 dB</code> <em>(suppressed ~60%)</em></td>
+<td><code>-66.2°</code></td>
+</tr>
+</tbody>
+</table>
+<p>This immediately explains why <code>lowpass_omega</code> RMS drops cleanly from <code>4.0074</code> to <code>3.5186</code> (ratio <code>0.878</code>, reflecting both the $0.911$ fundamental gain, ripple suppression, and startup transient) and peaks drop from <code>7.4414</code> to <code>6.6584 rad/s</code>.</p>
+<h3 id="exact-verification-of-running-lua-analytics-nonlinear-blocks">Exact Verification of Running Lua Analytics &amp; Nonlinear Blocks<a class="headerlink" href="#exact-verification-of-running-lua-analytics-nonlinear-blocks" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Lua Running RMS &amp; Running Peak (<code>rms_peak_lua</code>):</strong>
+   Over all $N = 801$ recorded samples ($k = 1, \dots, 801$), the Lua script computes:</li>
+</ol>
+<p>$$
+y_1[N] = \sqrt{\frac{1}{N}\sum_{i=1}^{N} \omega_i^2}, \qquad y_2[N] = \max_{1 \le i \le N} |\omega_i|
+$$</p>
+<p>Comparing the final Lua outputs at $t = 4.0\,\text{s}$ directly against <code>analysis.signal</code> statistics for <code>flywheel.velocity.phi</code>:
+   - <code>block.rms_peak_lua.value1</code> (End) = <strong><code>4.0074</code></strong> $\equiv$ <code>flywheel.velocity.phi</code> (RMS) = <strong><code>4.0074</code></strong> <em>(exact match to 4 decimal places!)</em>.
+   - <code>block.rms_peak_lua.value2</code> (End) = <strong><code>7.4414</code></strong> $\equiv$ $\max(|-7.0084|, |7.4414|)$ = <strong><code>7.4414</code></strong> <em>(exact match to 4 decimal places!)</em>.
+2. <strong>Dead Zone (<code>deadband</code>, $[-0.25, +0.25]$):</strong>
+   Applies $y = u - \operatorname{clamp}(u, -0.25, +0.25)$, shifting positive extrema down by <code>0.25</code> and negative extrema up by <code>0.25</code>:
+   - Min: $-6.2843 + 0.25 = \mathbf{-6.0343}$ <em>(exact match!)</em>.
+   - Max: $6.6584 - 0.25 = \mathbf{6.4084}$ <em>(exact match!)</em>.
+   - End: $6.4059 - 0.25 = \mathbf{6.1559}$ <em>(exact match!)</em>.
+3. <strong>Hysteresis Relay (<code>hysteresis_relay</code>, $\pm 0.4 \to \pm 1$):</strong>
+   Because the output is always either <code>-1.0</code> or <code>+1.0</code>, $|y(t)|^2 \equiv 1$ at every sample, yielding exact verified <strong><code>RMS = 1.0000</code></strong>.
+4. <strong>Gated Switch (<code>mode_switch</code>) &amp; Transport Delay (<code>delayed_signal</code>):</strong>
+   <code>delayed_signal</code> buffers <code>lowpass_omega</code> by $0.15\,\text{s}$ ($30$ steps). At $t = 4.0\,\text{s}$, <code>gate_pulse = 0 &lt; 0.5</code>, so <code>mode_switch</code> routes <code>u3 = delayed_signal</code> and its final value (<code>6.2859</code>) matches <code>delayed_signal</code> (<code>6.2859</code>) identically!</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the example:</strong> Load <strong>File &gt; Examples &gt; Diagrams &amp; Analysis &gt; Signal Filtering &amp; Lua Analytics</strong> (<code>assets/examples/diagrams/signal_filtering_and_scripting.msim</code>).</li>
+<li><strong>Walk the signal graph in the Diagram tab:</strong></li>
+<li>Switch to the <strong>Diagram</strong> tab and press <strong><code>F</code></strong> to frame all 18 nodes.</li>
+<li>Trace the fan-out from <code>omega_src</code> into <code>lowpass_omega</code> and <code>rms_peak_lua</code>, and then the fan-out from <code>lowpass_omega</code> into <code>accel_est</code>, <code>angle_est</code>, <code>deadband</code>, <code>hysteresis_relay</code>, <code>delayed_signal</code>, and <code>mode_switch</code>.</li>
+<li>Select <code>rms_peak_lua</code> and inspect its inline Lua source code and <code>output_width = 2</code> setting right in the <strong>Properties</strong> inspector.</li>
+<li><strong>Run (<code>F5</code>) &amp; Inspect Plot 1 + Scope:</strong></li>
+<li>Press <strong><code>F5</code></strong> to run the $4.0\,\text{s}$ simulation.</li>
+<li>Look at <strong>Plot 1</strong> (<code>Raw vs Low-Pass Filtered Velocity</code>):<ul>
+<li>Blue (<code>Raw Omega</code>): shows the $0.6\,\text{Hz}$ resonant oscillation carrying small $3.0\,\text{Hz}$ ripples.</li>
+<li>Orange (<code>Filtered Omega</code>): smoother, slightly phase-lagged curve with the $3.0\,\text{Hz}$ ripple attenuated.</li>
+<li>Green (<code>Running RMS (Lua)</code>): climbs smoothly from <code>0</code> and settles toward the exact steady-run RMS <strong><code>4.0074 rad/s</code></strong>.</li>
+</ul>
+</li>
+<li>Open <code>pipeline_scope</code> (in the Diagram or bottom <strong>Scope</strong> tab) to inspect all four channels simultaneously: note the square $\pm 1$ transitions of <code>hysteresis_relay</code> and the sharp vertical steps in <code>mode_switch</code> every $1.0\,\text{s}$ as <code>gate_pulse</code> toggles between live and $0.15\,\text{s}$-delayed signals.</li>
+<li><strong>Compare Calculus Estimates in Plot 2:</strong></li>
+<li>Open <strong>Plot 2</strong> (<strong>Results &gt; New plot</strong>) and overlay <code>flywheel.position.phi</code> against <code>block.angle_est.value</code> to see how the low-pass filter's $24.3^\circ$ phase lag propagates into the integrated angle estimate (<code>1.2382 rad</code> vs. <code>0.4237 rad</code> at $t = 4.0\,\text{s}$).</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless execution (<code>msim-editor --headless</code>):</p>
+<ul>
+<li><strong>Execution:</strong> <code>state = finished</code>, <code>800 / 800</code> steps (<code>final_time = 4.0 s</code>), <code>801</code> samples, <code>0</code> invalid samples, <code>88</code> recorded signals, <code>0</code> errors/warnings.</li>
+<li><strong>Constraint accuracy (final step):</strong> Max position residual $= 0$, max velocity residual $= 0$.</li>
+<li><strong>Energy summary (<code>analysis.energy</code>):</strong> <code>KE: 0 -&gt; 1.8322 J</code> ($\frac{1}{2}(0.12)(5.526)^2 = 1.8322\,\text{J}$, exact match!), <code>PE: 0 -&gt; 0 J</code>, <code>balance_drift = 3.322465 J</code> <em>(driven by <code>harmonic_torque</code> work minus <code>return_torsion</code> spring storage and damping)</em>.</li>
+</ul>
+<h3 id="key-recorded-signals">Key Recorded Signals<a class="headerlink" href="#key-recorded-signals" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start ($t=0$)</th>
+<th>End ($t=4\,\text{s}$)</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flywheel.position.phi</code></td>
+<td>rad</td>
+<td><code>0.0000</code></td>
+<td><code>1.2382</code></td>
+<td><code>-1.9210</code></td>
+<td><code>1.7742</code></td>
+<td><code>-0.0446</code></td>
+<td><code>1.0445</code></td>
+</tr>
+<tr>
+<td><code>flywheel.velocity.phi</code></td>
+<td>rad/s</td>
+<td><code>0.0000</code></td>
+<td><code>5.5260</code></td>
+<td><code>-7.0084</code></td>
+<td><code>7.4414</code></td>
+<td><code>0.3126</code></td>
+<td><code>4.0074</code></td>
+</tr>
+<tr>
+<td><code>block.ref_sine.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>0.5878</code></td>
+<td><code>-1.0000</code></td>
+<td><code>1.0000</code></td>
+<td><code>0.1202</code></td>
+<td><code>0.7179</code></td>
+</tr>
+<tr>
+<td><code>block.gate_pulse.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>0.0000</code></td>
+<td><code>0.0000</code></td>
+<td><code>1.0000</code></td>
+<td><code>0.4994</code></td>
+<td><code>0.7067</code></td>
+</tr>
+<tr>
+<td><code>block.omega_src.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>5.5260</code></td>
+<td><code>-7.0084</code></td>
+<td><code>7.4414</code></td>
+<td><code>0.3126</code></td>
+<td><code>4.0074</code></td>
+</tr>
+<tr>
+<td><code>block.lowpass_omega.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>6.4059</code></td>
+<td><code>-6.2843</code></td>
+<td><code>6.6584</code></td>
+<td><code>0.1138</code></td>
+<td><code>3.5186</code></td>
+</tr>
+<tr>
+<td><code>block.accel_est.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>-6.6404</code></td>
+<td><code>-23.1278</code></td>
+<td><code>25.1730</code></td>
+<td><code>1.5995</code></td>
+<td><code>12.6791</code></td>
+</tr>
+<tr>
+<td><code>block.angle_est.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>0.4237</code></td>
+<td><code>-1.7457</code></td>
+<td><code>1.6176</code></td>
+<td><code>-0.0596</code></td>
+<td><code>0.9476</code></td>
+</tr>
+<tr>
+<td><code>block.deadband.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>6.1559</code></td>
+<td><code>-6.0343</code></td>
+<td><code>6.4084</code></td>
+<td><code>0.0851</code></td>
+<td><code>3.3137</code></td>
+</tr>
+<tr>
+<td><code>block.hysteresis_relay.value</code></td>
+<td>—</td>
+<td><code>-1.0000</code></td>
+<td><code>1.0000</code></td>
+<td><code>-1.0000</code></td>
+<td><code>1.0000</code></td>
+<td><code>0.0537</code></td>
+<td><code>1.0000</code></td>
+</tr>
+<tr>
+<td><code>block.delayed_signal.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>6.2859</code></td>
+<td><code>-6.2843</code></td>
+<td><code>6.2859</code></td>
+<td><code>-0.1317</code></td>
+<td><code>3.2820</code></td>
+</tr>
+<tr>
+<td><code>block.mode_switch.value</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><code>6.2859</code></td>
+<td><code>-6.2843</code></td>
+<td><code>6.2859</code></td>
+<td><code>-0.5276</code></td>
+<td><code>3.4139</code></td>
+</tr>
+<tr>
+<td><code>block.rms_peak_lua.value1</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><strong><code>4.0074</code></strong></td>
+<td><code>0.0000</code></td>
+<td><code>4.0074</code></td>
+<td><code>2.4877</code></td>
+<td><code>2.7136</code></td>
+</tr>
+<tr>
+<td><code>block.rms_peak_lua.value2</code></td>
+<td>—</td>
+<td><code>0.0000</code></td>
+<td><strong><code>7.4414</code></strong></td>
+<td><code>0.0000</code></td>
+<td><code>7.4414</code></td>
+<td><code>4.8121</code></td>
+<td><code>5.2772</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Extend <code>rms_peak_lua</code> to a 3-Output Crest-Factor Monitor:</strong> Change <code>rms_peak_lua</code>'s <code>output_width</code> from <code>2</code> to <code>3</code> and update its <code>return</code> line to:
+   <code>lua
+   local rms = math.sqrt(s.sum_sq / s.count)
+   local crest = rms &gt; 1e-9 and (s.peak / rms) or 0.0
+   return {rms, s.peak, crest}</code>
+   Re-run and plot <code>block.rms_peak_lua.value3</code>—verify that the crest factor (<code>peak / RMS</code>) settles near <code>7.4414 / 4.0074 ≈ 1.857</code> (higher than a pure sine wave's $\sqrt{2} \approx 1.414$ because of the transient ramp-up and $3\,\text{Hz}$ ripple!).</li>
+<li><strong>Sweep the Low-Pass Cutoff Frequency:</strong> Enable <strong>Hold</strong> on <strong>Plot 1</strong>, then change <code>lowpass_omega</code>'s <code>time_constant</code> from <code>0.12 s</code> ($f_c = 1.33\,\text{Hz}$) to <code>0.02 s</code> ($f_c = 7.96\,\text{Hz}$, passes both tones with minimal lag) and <code>0.50 s</code> ($f_c = 0.32\,\text{Hz}$, heavily attenuates even the $0.6\,\text{Hz}$ fundamental). Compare the resulting curves directly in <strong>Plot 1</strong> and in <strong>Spectrum</strong>!</li>
+<li><strong>Compare Raw vs. Filtered Differentiation Noise:</strong> Wire a second <code>derivative</code> block directly from <code>omega_src</code> (bypassing <code>lowpass_omega</code>) and plot it alongside <code>block.accel_est.value</code> and <code>flywheel.acceleration.phi</code>. Notice how the $3.0\,\text{Hz}$ ripple is amplified $5\times$ relative to the $0.6\,\text{Hz}$ tone when differentiated raw ($d/dt$ multiplies each harmonic by $2\pi f$), showing why practical estimators always low-pass filter before differentiating.</li>
+</ol>
+<hr />
+<p><strong>Related Documentation:</strong>
+- <a href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control</a>
+- <a href="../../../simulation-and-analysis/">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices</a>
+- <a href="../../../scripting-and-automation/">Scripting &amp; Automation</a>
+- Previous example: <a href="../sensors_trails_and_states/">Sensors, Trails &amp; Pose States</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../sensors_trails_and_states/" class="btn btn-neutral float-left" title="Sensors, Trails & Pose States"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../sensors_trails_and_states/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

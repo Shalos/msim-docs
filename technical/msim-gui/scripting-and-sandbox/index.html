@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-gui/scripting-and-sandbox/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lua Scripting & Deterministic Sandbox - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lua Scripting \u0026 Deterministic Sandbox";
+        var mkdocs_page_input_path = "technical\\msim-gui\\scripting-and-sandbox.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-gui/scripting-and-sandbox/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-gui Architecture</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lua Scripting & Deterministic Sandbox</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-build-time-hardening-header-isolation">1. Build-Time Hardening &amp; Header Isolation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-the-three-phase-c-trampoline-enginesrcscriptbindingcpp">2. The Three-Phase C-Trampoline (engine/src/script/binding.cpp)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-outer-protected-entry-callscriptprotected">2.1 Outer Protected Entry (callScriptProtected)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-api-call-entry-phases-a-b-and-c">2.2 API Call Entry: Phases A, B, and C</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-registry-driven-api-context-gating-scriptapih-apicpp">3. Registry-Driven API &amp; Context Gating (scriptapi.h, api*.cpp)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-deterministic-sandbox-resource-bounds-scripthosth-luastatecpp">4. Deterministic Sandbox &amp; Resource Bounds (scripthost.h, luastate.cpp)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#41-stripped-standard-library-confined-require">4.1 Stripped Standard Library &amp; Confined require</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#42-memory-instruction-c-loop-budgets">4.2 Memory, Instruction &amp; C-Loop Budgets</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#43-bit-for-bit-determinism-proof-scriptdeterminism_test">4.3 Bit-for-Bit Determinism Proof (scriptdeterminism_test)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-simulation-lifecycle-scriptrunh-inline-block-scripts-blockscripth-editor-bridge">5. Simulation Lifecycle (scriptrun.h), Inline Block Scripts (blockscript.h) &amp; Editor Bridge</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#51-scriptrun-unified-startup-startscriptedrun">5.1 ScriptRun &amp; Unified Startup (startScriptedRun)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#52-inline-signal-block-scripting-blockscripth-static-validation-scriptcheckh">5.2 Inline Signal Block Scripting (blockscript.h) &amp; Static Validation (scriptcheck.h)</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-gui Architecture</li>
+      <li class="breadcrumb-item active">Lua Scripting & Deterministic Sandbox</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-gui/scripting-and-sandbox.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../simulation-physics-signals/" class="btn btn-neutral float-left" title="Physics, Simulation Bridge & Signal Blocks"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../rendering-pipeline/" class="btn btn-neutral float-right" title="Vulkan PBR Rendering Pipeline">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lua-54-scripting-deterministic-sandbox">Lua 5.4 Scripting &amp; Deterministic Sandbox<a class="headerlink" href="#lua-54-scripting-deterministic-sandbox" title="Permanent link">&para;</a></h1>
+<p><code>mse::script</code> (<code>msim-gui/engine/include/mse/script/</code>) sits at the top of the headless simulation branch (<code>core &lt;- scene &lt;- asset &lt;- physics &lt;- sim &lt;- analysis &lt;- script</code>). It embeds <strong>Lua <code>v5.4.9</code></strong> in a hardened, bit-for-bit deterministic sandbox supporting three distinct execution contexts: simulation entity scripts (<code>RUN</code>), exported standalone runtimes (<code>RUNTIME</code>), and editor automation scripts (<code>EDITOR</code>), plus inline <code>BlockKind::SCRIPT</code> signal blocks.</p>
+<hr />
+<h2 id="1-build-time-hardening-header-isolation">1. Build-Time Hardening &amp; Header Isolation<a class="headerlink" href="#1-build-time-hardening-header-isolation" title="Permanent link">&para;</a></h2>
+<p>Lua's security and determinism start at CMake configuration time:</p>
+<ul>
+<li><strong>Plain-C Compilation:</strong> Lua <code>v5.4.9</code> (<code>312b9ef</code>) is compiled strictly as <strong>plain C</strong> from 27 source files. Six standard files—<code>lua.c</code>, <code>linit.c</code>, <code>liolib.c</code>, <code>loslib.c</code>, <code>loadlib.c</code>, and <code>ldblib.c</code>—are omitted from the build entirely, so <code>io</code>, <code>os</code>, <code>package</code>, and <code>debug</code> are <strong>never linked</strong> into <code>mse_engine</code> or <code>msim-runtime</code>.</li>
+<li><strong>Fixed Compile-Time Hash Seed:</strong> Lua's internal string/table hash seed is locked at compile time via <code>-Dluai_makeseed(L)=0x6d736531u</code> (or <code>/FI lua_seed_override.h</code> on MSVC). Without this override, Lua mixes ASLR pointer addresses and <code>time()</code> into string hashing, causing nondeterministic <code>pairs()</code> iteration order across runs.</li>
+<li><strong>POSIX Signal-Safe Jumps:</strong> On Unix platforms, <code>LUA_USE_POSIX</code> enables <code>_setjmp</code>/<code>_longjmp</code> for low-overhead protected error unwinding.</li>
+<li><strong>Strict Header Isolation:</strong> Only <code>engine/src/script/*.cpp</code> includes <code>lua.h</code>, <code>lauxlib.h</code>, or <code>lualib.h</code> (and only Lua's four public headers are exposed). No Lua type appears anywhere in <code>engine/include/mse/script/*.h</code>.</li>
+</ul>
+<hr />
+<h2 id="2-the-three-phase-c-trampoline-enginesrcscriptbindingcpp">2. The Three-Phase C-Trampoline (<code>engine/src/script/binding.cpp</code>)<a class="headerlink" href="#2-the-three-phase-c-trampoline-enginesrcscriptbindingcpp" title="Permanent link">&para;</a></h2>
+<p>Because Lua is compiled as <strong>plain C</strong>, any Lua runtime error—wrong argument, out-of-memory allocation failure, or exhausted instruction budget—unwinds via C <code>longjmp</code> to the nearest <code>lua_pcall</code> frame. <strong>A C <code>longjmp</code> never invokes C++ destructors.</strong> If a <code>std::string</code>, <code>std::vector</code>, or <code>mse::Json</code> is alive on any stack frame crossed by <code>longjmp</code>, its memory is leaked or left corrupted.</p>
+<p><code>mse::script</code> enforces one uncompromising invariant across the entire module:</p>
+<blockquote>
+<p><strong>Invariant:</strong> <em>No C++ object with a non-trivial destructor may ever be alive on any stack frame where a Lua C API function can raise.</em></p>
+</blockquote>
+<h3 id="21-outer-protected-entry-callscriptprotected">2.1 Outer Protected Entry (<code>callScriptProtected</code>)<a class="headerlink" href="#21-outer-protected-entry-callscriptprotected" title="Permanent link">&para;</a></h3>
+<p>Every call from C++ host code into Lua (<code>engine/src/script/luastate.cpp</code>) enters through <code>lua_pcall</code> of a C trampoline with zero upvalues plus a single light userdata pointer—neither push allocates memory, so neither can raise. All potentially raising operations (pushing arguments, <code>lua_getfield</code>, <code>lua_call</code>) execute inside that protected C frame whose locals are exclusively trivially destructible (raw numbers and pointers).</p>
+<h3 id="22-api-call-entry-phases-a-b-and-c">2.2 API Call Entry: Phases A, B, and C<a class="headerlink" href="#22-api-call-entry-phases-a-b-and-c" title="Permanent link">&para;</a></h3>
+<p>Every Lua-callable API function, method, and metamethod enters through a single universal C-trampoline split into three strictly separated stack phases:</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant VM as Lua 5.4 VM
+    participant TR as C-Trampoline (trivially destructible locals only)
+    participant AB as runApiCall() [Phase A + Phase B]
+    participant HOST as ScriptHostImpl::ScriptCallStorage
+    participant C as finishApiCall() [Phase C]
+
+    VM-&gt;&gt;TR: lua_CFunction(L)
+    TR-&gt;&gt;AB: Enter C++ frame (destructors allowed)
+    Note over AB: Phase A: Non-raising Lua reads only&lt;br/&gt;(no lua_pushstring, no luaL_check*, no lua_tolstring on numbers)&lt;br/&gt;Populate ScriptCall arguments + raw-access JSON tables
+    Note over AB: Phase B: Invoke bool (*Run)(ScriptCall&amp;)&lt;br/&gt;Ordinary C++ making ZERO Lua calls&lt;br/&gt;Write outputs or error string to Host storage
+    AB--&gt;&gt;HOST: Store typed results / error text
+    AB--&gt;&gt;TR: Return (ALL C++ destructors run cleanly!)
+    TR-&gt;&gt;C: finishApiCall(L, host) [trivially destructible locals only]
+    Note over C: Phase C: Read Host storage by pointer/ref&lt;br/&gt;Push Lua results (may raise OOM) OR lua_error()
+    C--&gt;&gt;VM: Return result count or longjmp safely
+</code></pre>
+<ol>
+<li><strong>Phase A (Non-Raising Argument Extraction):</strong> Reads and type-checks arguments against <code>ScriptApiFunction::Params</code> using <strong>only</strong> Lua C API calls guaranteed never to raise: <code>lua_gettop</code>, <code>lua_type</code>, <code>lua_typename</code>, <code>lua_toboolean</code>, <code>lua_isinteger</code>, <code>lua_tonumberx</code>, <code>lua_tointegerx</code>, <code>lua_tolstring</code> (<strong>strictly</strong> after verifying <code>lua_type == LUA_TSTRING</code>, because <code>lua_tolstring</code> on a number allocates and can raise), <code>lua_touserdata</code>, <code>lua_topointer</code>, <code>lua_getmetatable</code>, <code>lua_rawequal</code>, <code>lua_rawlen</code>, <code>lua_rawgeti</code>, <code>lua_rawget</code> (with pre-pushed key), <code>lua_next</code>, <code>lua_pushvalue</code>, <code>lua_pushnil</code>, <code>lua_settop</code>/<code>lua_pop</code>, <code>lua_checkstack</code> (returns <code>0</code> instead of raising), <code>lua_getstack</code>, and <code>lua_getinfo("Sl")</code>. Forbidden functions (<code>lua_pushstring</code>, <code>lua_newtable</code>, <code>lua_newuserdatauv</code>, <code>lua_getfield</code>, <code>lua_setfield</code>, <code>lua_gettable</code>, <code>lua_len</code>, <code>lua_concat</code>, <code>lua_call</code>, <code>luaL_check*</code>, <code>luaL_error</code>) are banned from Phase A. Plain values, string views into Lua stack strings, and raw-traversed tables (capped at <code>MaxScriptTableDepth = 32</code>, <code>MaxScriptTableValues = 100,000</code>) are stored in <code>ScriptCall</code>.</li>
+<li><strong>Phase B (Pure C++ Implementation):</strong> Executes <code>bool (*Run)(ScriptCall&amp;)</code>—normal C++20 code that may freely allocate and use destructors, but makes <strong>zero Lua API calls</strong>. Return values or error messages are written into reusable host-owned <code>ScriptCallStorage</code> buffers. Both Phase A and Phase B live inside <code>runApiCall()</code>, which returns before Phase C begins—guaranteeing every C++ destructor has already run.</li>
+<li><strong>Phase C (Raising Result Push / Error Raise):</strong> <code>finishApiCall()</code> holds only trivially destructible locals and reads host storage strictly by pointer/reference without copying. Pushing strings or tables may raise an out-of-memory <code>longjmp</code>, or <code>lua_error</code> may raise a Phase B failure—and zero C++ destructors exist on the unwound stack.</li>
+<li><strong>No Finalizer Re-entrancy:</strong> <code>setmetatable</code> explicitly forbids <code>__gc</code> metamethods and engine userdata carry no finalizers, so garbage collection during a Phase C push can never re-enter user script code or corrupt <code>ScriptCallStorage</code>. The sole exception—<code>require</code> loading a module—executes the module chunk <em>after</em> <code>ScriptCallStorage</code> has been consumed.</li>
+</ol>
+<hr />
+<h2 id="3-registry-driven-api-context-gating-scriptapih-apicpp">3. Registry-Driven API &amp; Context Gating (<code>scriptapi.h</code>, <code>api*.cpp</code>)<a class="headerlink" href="#3-registry-driven-api-context-gating-scriptapih-apicpp" title="Permanent link">&para;</a></h2>
+<p>Every global function (<code>print</code>, <code>sim.time</code>), userdata method (<code>Vec3:length</code>, <code>Entity:get</code>), and metamethod (<code>Vec3.__add</code>) is declared <strong>once</strong> in the static <code>ScriptApiFunction</code> registry (<code>getScriptApi()</code>).</p>
+<p>Each entry specifies:</p>
+<ul>
+<li><strong>Signature &amp; Types:</strong> <code>Name</code>, <code>Doc</code>, <code>Params</code>, <code>Returns</code> (bitmask of <code>ScriptValueType</code>: <code>NIL</code>, <code>BOOLEAN</code>, <code>NUMBER</code>, <code>INTEGER</code>, <code>STRING</code>, <code>TABLE</code>, <code>VEC3</code>, <code>QUAT</code>, <code>ENTITY</code>, <code>FUNCTION</code>, <code>ANY</code>), <code>Optional</code>, <code>Variadic</code>, and <code>WantsCaller</code> (captures calling file/line for log helpers).</li>
+<li><strong>Executable Example:</strong> Real Lua statements executed continuously by <code>scriptapi_test</code>.</li>
+<li><strong>Context Bitmask (<code>Contexts</code>):</strong> Controls which Lua states expose the symbol:</li>
+<li><code>ScriptInRun</code> (<code>1</code>, <code>"run"</code>): Entity <code>ScriptComponent</code> runs inside <code>msim-editor</code>.</li>
+<li><code>ScriptInEditor</code> (<code>2</code>, <code>"editor"</code>): Automation scripts invoked via <code>script.run</code> or <code>--script</code> (grants <code>editor.exec</code> and read-only scene inspection; <code>MutableScene</code> is <code>nullptr</code> so document mutations must flow through <code>CommandRegistry</code>).</li>
+<li><code>ScriptInRuntime</code> (<code>4</code>, <code>"runtime"</code>): Entity <code>ScriptComponent</code> runs inside standalone <code>msim-runtime</code>.</li>
+</ul>
+<p>This single table drives runtime Phase A argument validation, context symbol registration, the <code>script.api</code> editor command, generated Lua API documentation, and automated coverage tests.</p>
+<hr />
+<h2 id="4-deterministic-sandbox-resource-bounds-scripthosth-luastatecpp">4. Deterministic Sandbox &amp; Resource Bounds (<code>scripthost.h</code>, <code>luastate.cpp</code>)<a class="headerlink" href="#4-deterministic-sandbox-resource-bounds-scripthosth-luastatecpp" title="Permanent link">&para;</a></h2>
+<p><code>ScriptHost</code> creates an isolated sandboxed Lua state per simulation run or editor automation invocation.</p>
+<h3 id="41-stripped-standard-library-confined-require">4.1 Stripped Standard Library &amp; Confined <code>require</code><a class="headerlink" href="#41-stripped-standard-library-confined-require" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Permitted Libraries:</strong> Only <code>base</code>, <code>string</code>, <code>table</code>, <code>math</code>, <code>utf8</code>, and <code>coroutine</code> are opened.</li>
+<li><strong>Removed Functions:</strong> <code>dofile</code>, <code>loadfile</code>, and <code>string.dump</code> are stripped; <code>load</code> accepts UTF-8 text chunks only (rejecting binary Lua bytecode that could bypass VM safety); <code>setmetatable</code> rejects <code>__gc</code>.</li>
+<li><strong>Confined <code>require</code>:</strong> Resolves modules strictly through the active <code>FileSource</code> (<code>DirectoryFileSource(root, confined=true)</code> in editor—resolving symlinks and refusing escapes outside the project root; <code>PackFileSource</code> in runtime) with a <code>MaxScriptFileBytes = 1 MiB</code> cap per file.</li>
+</ul>
+<h3 id="42-memory-instruction-c-loop-budgets">4.2 Memory, Instruction &amp; C-Loop Budgets<a class="headerlink" href="#42-memory-instruction-c-loop-budgets" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Bound / Mechanism</th>
+<th>Default / Limit</th>
+<th>Architectural Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Custom Allocator Cap (<code>MemoryBytes</code>)</strong></td>
+<td>Default <code>64 MiB</code> (<code>1 MiB</code> – <code>1 GiB</code>)</td>
+<td>Rejects allocations exceeding budget and returns <code>ScriptErrorKind::MEMORY</code>.</td>
+</tr>
+<tr>
+<td><strong>VM Instruction Hook (<code>CallInstructions</code>)</strong></td>
+<td>Default <code>10,000,000</code> (<code>1,000</code> – $2^{40}$), polled every <code>ScriptHookInterval = 1,000</code> ops</td>
+<td>Deterministic execution cap returning <code>ScriptErrorKind::BUDGET</code>. Because instructions are counted rather than wall-clock timed, a runaway loop aborts at the exact same instruction on every machine. (<code>WallSeconds</code> is honored <em>only</em> in <code>EDITOR</code> context.)</td>
+</tr>
+<tr>
+<td><strong>Hardened <code>xpcall</code> &amp; <code>coroutine.wrap</code></strong></td>
+<td>Replaced wrappers</td>
+<td>Prevent error handlers or nested coroutines from clearing or bypassing the instruction-budget hook.</td>
+</tr>
+<tr>
+<td><strong>Pre-Charged C-Loop Functions</strong></td>
+<td>1 instruction per 16 bytes or per element</td>
+<td>Prevents scripts from hiding unbounded work inside C standard library loops before the VM hook fires.</td>
+</tr>
+<tr>
+<td><strong><code>string.rep</code> Cap</strong></td>
+<td><code>MaxScriptStringBytes = 16 MiB</code></td>
+<td>Prevents single-call memory exhaustion bombs.</td>
+</tr>
+<tr>
+<td><strong>Pattern Matching Guard</strong></td>
+<td><code>MaxScriptPatternBytes = 256</code>, worst-case backtracking $(n+1)^{q+1} \le 10^9$</td>
+<td>Prevents catastrophic regex/pattern backtracking DoS.</td>
+</tr>
+<tr>
+<td><strong>Table Ops &amp; Deterministic Sort</strong></td>
+<td><code>MaxScriptTableRange = 16,777,216</code> elements</td>
+<td>Replaces Lua's stock <code>table.sort</code> (whose pivot selection calls C <code>time()</code>/<code>clock()</code>) with a <strong>deterministic heap sort</strong>.</td>
+</tr>
+<tr>
+<td><strong>Structured Error Reporting</strong></td>
+<td><code>ScriptErrorKind</code>: <code>NONE</code>, <code>SYNTAX</code>, <code>LOAD</code>, <code>RUNTIME</code>, <code>ARGUMENT</code>, <code>BUDGET</code>, <code>MEMORY</code></td>
+<td>Captures file, line, entity UUID/name, callback name, and formatted diagnostic (<code>formatScriptError</code>). Max <code>MaxScriptLogLinesPerCall = 1,000</code> log lines per callback.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-bit-for-bit-determinism-proof-scriptdeterminism_test">4.3 Bit-for-Bit Determinism Proof (<code>scriptdeterminism_test</code>)<a class="headerlink" href="#43-bit-for-bit-determinism-proof-scriptdeterminism_test" title="Permanent link">&para;</a></h3>
+<p>Combining five guarantees—(1) compile-time fixed Lua hash seed <code>0x6d736531u</code>, (2) per-run seeded <code>math.randomseed</code>, (3) deterministic heap sort for <code>table.sort</code>, (4) instruction-count budgets instead of wall-clock timers during runs, and (5) strict scene-order callback dispatch—ensures that scripted simulations produce <strong>bit-for-bit identical <code>.msimres</code> SHA-256 recordings</strong> across repeated runs, different frame/step chunkings, separate OS processes, and between <code>msim-editor</code> and <code>msim-runtime</code>.</p>
+<hr />
+<h2 id="5-simulation-lifecycle-scriptrunh-inline-block-scripts-blockscripth-editor-bridge">5. Simulation Lifecycle (<code>scriptrun.h</code>), Inline Block Scripts (<code>blockscript.h</code>) &amp; Editor Bridge<a class="headerlink" href="#5-simulation-lifecycle-scriptrunh-inline-block-scripts-blockscripth-editor-bridge" title="Permanent link">&para;</a></h2>
+<h3 id="51-scriptrun-unified-startup-startscriptedrun">5.1 <code>ScriptRun</code> &amp; Unified Startup (<code>startScriptedRun</code>)<a class="headerlink" href="#51-scriptrun-unified-startup-startscriptedrun" title="Permanent link">&para;</a></h3>
+<p><code>ScriptRun</code> implements <code>SimRunHooks</code> and manages up to <strong>4,096</strong> per-entity script instances ordered canonically by <code>Scene::GetEntitiesInOrder()</code>. Both <code>msim-editor</code> and <code>msim-runtime</code> launch simulations through the shared helper <code>startScriptedRun</code>, which always attaches <strong><code>ScriptRun</code> first</strong> and <strong><code>BlockRun</code> (wired with <code>LuaBlockScriptEvaluator</code>) second</strong>.</p>
+<p>Per-run callback ordering is strictly deterministic:</p>
+<ol>
+<li><strong>Startup:</strong> <code>on_create()</code> for every scripted entity in scene order $\to$ <code>on_start()</code> in scene order.</li>
+<li><strong>Per Fixed Simulation Step (<code>OnStep</code>):</strong></li>
+<li>Dispatch <code>on_collision_begin(contact)</code> and <code>on_collision_end(contact)</code> for Jolt events produced on the step;</li>
+<li>Invoke <code>on_fixed_update(dt)</code> in scene order;</li>
+<li>Flush queued entity creations/destructions (supporting up to <strong>16 nested creation cascades</strong>);</li>
+<li>Commit accumulated entity wrenches into <code>SimModel::SetScriptForce</code>.</li>
+<li><strong>Per Presentation Frame:</strong> Invoke <code>on_update(dt)</code> (for visual/UI/camera scripts) followed by deferred entity flush.</li>
+<li><strong>Teardown:</strong> Invoke <code>on_destroy()</code> in <strong>reverse scene order</strong>.</li>
+</ol>
+<h3 id="52-inline-signal-block-scripting-blockscripth-static-validation-scriptcheckh">5.2 Inline Signal Block Scripting (<code>blockscript.h</code>) &amp; Static Validation (<code>scriptcheck.h</code>)<a class="headerlink" href="#52-inline-signal-block-scripting-blockscripth-static-validation-scriptcheckh" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>LuaBlockScriptEvaluator</code> (<code>blockscript.h</code>):</strong> Implements <code>mse::analysis</code>'s pure-virtual <code>BlockScriptEvaluator</code> interface so <code>BlockKind::SCRIPT</code> blocks execute inside an isolated, maximally stripped sandbox exposing only <code>step(t, dt, u, state)</code> and optional <code>init(state)</code>—with zero access to <code>sim</code>, <code>scene</code>, or <code>editor</code> mutation APIs.</li>
+<li><strong>Static Checking (<code>scriptcheck.h</code>):</strong> <code>checkScript</code>, <code>describeScript</code>, and <code>checkSceneScripts</code> syntax-check, inspect exported properties/callbacks, and validate scene scripts without launching a simulation.</li>
+<li><strong>Editor Scripting Bridge (<code>ScriptEditorBridge</code>):</strong> In <code>EDITOR</code> context, scripts cannot mutate <code>Scene</code> directly; instead, <code>editor.exec(command, params)</code> routes every mutation through <code>CommandRegistry</code>, inheriting full JSON Schema validation, <code>--sandbox-dir</code> enforcement, and atomic <code>UndoStack</code> recording.</li>
+</ul>
+<hr />
+<p><strong>Next:</strong> <a href="../rendering-pipeline/">Vulkan/NVRHI PBR Rendering Pipeline &amp; Mechanism Visualization</a> | <strong>Previous:</strong> <a href="../simulation-physics-signals/">Physics (Jolt), Simulation Bridge, Force System &amp; Signal Blocks</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../simulation-physics-signals/" class="btn btn-neutral float-left" title="Physics, Simulation Bridge & Signal Blocks"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../rendering-pipeline/" class="btn btn-neutral float-right" title="Vulkan PBR Rendering Pipeline">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../simulation-physics-signals/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../rendering-pipeline/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

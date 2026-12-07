@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/modeling-basics/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Modeling Basics (Bodies, Joints & Drivers) - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Modeling Basics (Bodies, Joints \u0026 Drivers)";
+        var mkdocs_page_input_path = "user-guide\\modeling-basics.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/modeling-basics/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Modeling Basics (Bodies, Joints & Drivers)</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-coordinate-modes-units-analysis-types">1. Coordinate Modes, Units &amp; Analysis Types</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#planar-2d-vs-spatial-3d">Planar (2D) vs. Spatial (3D)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#kinematic-vs-dynamic-analysis">Kinematic vs. Dynamic Analysis</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#consistent-units-convention">Consistent Units Convention</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-creating-rigid-bodies">2. Creating Rigid Bodies</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#key-body-transform-fields">Key Body &amp; Transform Fields</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-attachment-points">3. Attachment Points</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#why-use-attachment-points">Why Use Attachment Points?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-all-7-kinematic-joint-types">4. All 7 Kinematic Joint Types</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#practical-assembly-tips-for-joints">Practical Assembly Tips for Joints</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-motion-drivers-symbolic-expressions">5. Motion Drivers &amp; Symbolic Expressions</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#expression-syntax-auto-differentiation">Expression Syntax &amp; Auto-Differentiation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#kinematic-vs-dynamic-driver-effort">Kinematic vs. Dynamic Driver Effort</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-model-validation-dof-counting">6. Model Validation &amp; DOF Counting</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#how-msim-gui-counts-degrees-of-freedom">How msim-gui Counts Degrees of Freedom</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#common-validation-messages-fixes">Common Validation Messages &amp; Fixes</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Modeling Basics (Bodies, Joints & Drivers)</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/modeling-basics.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../getting-started/" class="btn btn-neutral float-left" title="Getting Started & Workspace"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../forces-and-contact/" class="btn btn-neutral float-right" title="Forces, Springs & Penalty Contact">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="modeling-basics-bodies-attachment-points-joints-drivers">Modeling Basics: Bodies, Attachment Points, Joints &amp; Drivers<a class="headerlink" href="#modeling-basics-bodies-attachment-points-joints-drivers" title="Permanent link">&para;</a></h1>
+<p>A model in <code>msim-gui</code> is an Entity-Component-System (ECS) document combined with document-level <code>SimSettings</code>. Every physical element—rigid bodies, attachment points, joints, motion drivers, forces, sensors, and signal blocks—is an <strong>entity</strong> whose behavior is defined by its <strong>components</strong>.</p>
+<p>This chapter teaches the practical workflow for setting up simulation modes, rigid bodies, attachment points, all 7 kinematic joint types, symbolic motion drivers, and pre-run validation.</p>
+<hr />
+<h2 id="1-coordinate-modes-units-analysis-types">1. Coordinate Modes, Units &amp; Analysis Types<a class="headerlink" href="#1-coordinate-modes-units-analysis-types" title="Permanent link">&para;</a></h2>
+<p>Before adding entities, configure <strong>Settings</strong> (click <strong>Settings</strong> at the top of the <strong>Model</strong> tree, or start via <strong>File &gt; New from template</strong>).</p>
+<h3 id="planar-2d-vs-spatial-3d">Planar (2D) vs. Spatial (3D)<a class="headerlink" href="#planar-2d-vs-spatial-3d" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Coordinate System</th>
+<th>Coordinates per Moving Body</th>
+<th>Orientation Representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Planar (<code>planar</code>)</strong></td>
+<td>Motion in the <strong>X–Y plane</strong>, rotation about <strong>+Z</strong> (<code>[x, y, 0]</code>).</td>
+<td><strong>3</strong> ($x, y, \phi$)</td>
+<td>Angle $\phi$ in radians from $+X$ toward $+Y$ (displayed in degrees or radians per <code>angle_display</code>).</td>
+</tr>
+<tr>
+<td><strong>Spatial (<code>spatial</code>)</strong></td>
+<td>Full 3D right-handed coordinates. Default gravity is <strong>Y-up</strong> (<code>[0, -9.81, 0]</code>), and you can equally set <strong>Z-up</strong> gravity (e.g. <code>[0, 0, -9.81]</code>) for Z-up models.</td>
+<td><strong>6</strong> (3 translation + 3 rotational DOF, represented internally by 4 Euler parameters $[e_0, e_1, e_2, e_3]$ plus 1 unit-norm constraint).</td>
+<td>Unit quaternion <code>[w, x, y, z]</code> (displayed as Euler angles or quaternion in Properties).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="kinematic-vs-dynamic-analysis">Kinematic vs. Dynamic Analysis<a class="headerlink" href="#kinematic-vs-dynamic-analysis" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Kinematic (<code>kinematic</code>)</strong> <em>(Planar models only)</em>: Every degree of freedom must be prescribed ($\text{DOF} = 0$) by joints and motion drivers. <code>msim-core</code> solves the nonlinear position constraints $\mathbf{\Phi}(\mathbf{q}, t) = \mathbf{0}$ via Newton-Raphson at each step (to <code>kinematic_tolerance</code>, default <code>1e-4</code>), followed by linear velocity, acceleration, and inverse-dynamics solves so you still obtain <strong>joint reaction forces</strong> and <strong>driver efforts</strong> from body masses, inertias, gravity, and spring-dampers.<blockquote>
+<p><strong>Note:</strong> Spatial kinematic analysis is not currently available in <code>msim-core</code> (<code>sim.validate</code> reports an error if <code>spatial</code> + <code>kinematic</code> is selected). Use <strong>Spatial Dynamic</strong>—even for fully driven 0-DOF spatial mechanisms, dynamic mode solves the constrained motion and computes reaction forces and driver efforts.</p>
+</blockquote>
+</li>
+<li><strong>Dynamic (<code>dynamic</code>)</strong> <em>(Planar and Spatial)</em>: Integrates the constrained differential-algebraic equations of motion forward in time using fixed-step RK4 with optional Baumgarte constraint stabilization (<code>stabilization</code>, <code>alpha</code>, <code>beta</code>). Systems with $\text{DOF} &gt; 0$ move freely under gravity, forces, springs, contacts, and actuators; systems with $\text{DOF} = 0$ track their drivers dynamically and report driving efforts.</li>
+</ul>
+<h3 id="consistent-units-convention">Consistent Units Convention<a class="headerlink" href="#consistent-units-convention" title="Permanent link">&para;</a></h3>
+<p>Numbers in <code>msim-gui</code> carry <strong>no automatic unit conversion</strong>. Choose one consistent unit system and stick to it across all lengths, masses, inertias, forces, and stiffnesses.</p>
+<p>In <strong>Settings</strong>, selecting a <strong>Unit preset</strong> populates the display labels (<code>length_unit</code>, <code>time_unit</code>, <code>force_unit</code>) and updates the default gravity magnitude:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Length</th>
+<th>Time</th>
+<th>Force</th>
+<th>Default Gravity Magnitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mks</code> <em>(default)</em></td>
+<td><code>m</code></td>
+<td><code>s</code></td>
+<td><code>N</code></td>
+<td><code>9.81</code></td>
+</tr>
+<tr>
+<td><code>mmgs</code></td>
+<td><code>mm</code></td>
+<td><code>s</code></td>
+<td><code>mN</code></td>
+<td><code>9810</code></td>
+</tr>
+<tr>
+<td><code>ips</code></td>
+<td><code>in</code></td>
+<td><code>s</code></td>
+<td><code>lbf</code></td>
+<td><code>386</code></td>
+</tr>
+<tr>
+<td><code>fps</code></td>
+<td><code>ft</code></td>
+<td><code>s</code></td>
+<td><code>lbf</code></td>
+<td><code>32.174</code></td>
+</tr>
+<tr>
+<td><code>custom</code></td>
+<td>user-defined</td>
+<td>user-defined</td>
+<td>user-defined</td>
+<td>user-defined</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Warning:</strong> Changing the unit preset updates only the display labels and gravity magnitude—existing numeric field values are <strong>not</strong> scaled. Switching a model from <code>mks</code> to <code>mmgs</code> leaves a <code>0.25</code> length at <code>0.25</code> (now interpreted as <code>0.25 mm</code>).</p>
+</blockquote>
+<hr />
+<h2 id="2-creating-rigid-bodies">2. Creating Rigid Bodies<a class="headerlink" href="#2-creating-rigid-bodies" title="Permanent link">&para;</a></h2>
+<p>Click the <strong><code>+</code></strong> button in the <strong>Model</strong> tree (or <strong>Model &gt; Add</strong>) to create entities. Every valid model must have <strong>exactly one</strong> body with <code>Body.ground = true</code> (<code>Ground</code>), which remains stationary in the world frame and anchors the mechanism.</p>
+<p><img alt="The Model tree '+' create menu showing entity and joint creation options for a planar model" src="../../assets/images/gui/hierarchy-create.png" /></p>
+<h3 id="key-body-transform-fields">Key <code>Body</code> &amp; <code>Transform</code> Fields<a class="headerlink" href="#key-body-transform-fields" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Center of Mass &amp; Initial Pose (<code>Transform</code>):</strong> A body's <code>Transform.position</code> and <code>Transform.rotation</code> define the initial world position and orientation of its <strong>center of mass (body origin)</strong>. Gravity acts at this origin, and inertia is taken about its principal axes.</li>
+<li><strong>Exact Planar Start Angle (<code>use_angle</code>, <code>angle</code>):</strong> In planar models, quaternion-to-angle conversion wraps to $(-\pi, \pi]$. Enable <code>use_angle</code> and set <code>angle</code> (<code>start</code>-bindable) to specify an exact start angle in radians across any number of full turns.</li>
+<li><strong>Mass &amp; Principal Inertia (<code>mass</code>, <code>inertia</code>):</strong></li>
+<li><code>mass</code> $&gt; 0$ (<code>start</code>-bindable).</li>
+<li><code>inertia</code> $= [I_{xx}, I_{yy}, I_{zz}] &gt; 0$ (<code>start</code>-bindable) about the body's local axes. Planar models use $I_{zz}$ only.</li>
+<li><strong>Initial Velocities (<code>linear_velocity</code>, <code>angular_velocity</code>):</strong> Dynamic models only (<code>start</code>-bindable). <code>linear_velocity</code> is expressed in the <strong>world frame</strong>; <code>angular_velocity</code> is about $+Z$ in planar models and in the <strong>body-local frame</strong> $\boldsymbol{\omega}'$ in spatial models.</li>
+<li><strong>Constant Body Loads (<code>force</code>, <code>torque</code>, <code>gravity</code>):</strong> World-frame constant force and torque applied at the body origin (<code>run</code>-bindable, so they can be updated live by parameters or actuator blocks), plus a <code>gravity</code> boolean toggling whether weight $m\mathbf{g}$ acts on the body.</li>
+</ul>
+<blockquote>
+<p><strong>Order Matters:</strong> Inside the <strong>Bodies</strong> folder of the <strong>Model</strong> tree, drag rows to control entity order. The tree order is the exact order in which <code>msim-core</code> assigns body indices, builds coordinate vectors $\mathbf{q}$, and orders rows/columns in the <strong>Matrices</strong> panel.</p>
+</blockquote>
+<hr />
+<h2 id="3-attachment-points">3. Attachment Points<a class="headerlink" href="#3-attachment-points" title="Permanent link">&para;</a></h2>
+<p>Joints, spring-dampers, forces, and sensors all need local coordinates on the bodies they connect. While you can type local vectors (<code>pi</code>, <code>qi</code>, <code>pj</code>, <code>qj</code>) manually, <strong><code>AttachmentPoint</code></strong> entities are the cleanest, least error-prone way to anchor connections.</p>
+<h3 id="why-use-attachment-points">Why Use Attachment Points?<a class="headerlink" href="#why-use-attachment-points" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Single Source of Truth:</strong> Place an <code>AttachmentPoint</code> as a child (or descendant) of a <code>Body</code> via <strong>Right-click Body &gt; Create child &gt; Attachment point</strong>, or select a body in the <strong>Diagram</strong> and click <strong>Add point</strong>. Move the attachment point visually with the 3D Translate/Rotate gizmo and every joint, spring, force, or sensor linked to it moves automatically.</li>
+<li><strong>Built-in Joint Axis Definition:</strong> Every <code>AttachmentPoint</code> stores an <code>axis</code> vector (default <code>[0, 0, 1]</code>) in its own local frame (rotated by its relative orientation to the parent body). When a joint attaches to that point, <code>msim-gui</code> computes:</li>
+<li>Joint anchor $\mathbf{p}$ = relative position of the attachment point on the body (including body scale), and</li>
+<li>Axis reference point $\mathbf{q} = \mathbf{p} - \mathbf{a}$, so the joint axis vector $\mathbf{s} = \mathbf{p} - \mathbf{q} = \mathbf{a}$ points cleanly along <code>axis</code>.</li>
+<li><strong>One-Drag Diagram Wiring:</strong> Every attachment point appears as a named pin right below its parent body's <code>frame</code> port in the <strong>Diagram</strong>. Dragging a joint's <code>base</code> or <code>follower</code> port onto an attachment point sets <strong>both</strong> <code>body_i</code>/<code>body_j</code> and <code>point_i</code>/<code>point_j</code> in one atomic undoable step. When <code>point_i</code> is set, typed <code>pi</code>/<code>qi</code> fields grey out in Properties so there is never ambiguity.</li>
+<li><strong>Bit-for-Bit Equivalence:</strong> An <code>AttachmentPoint</code> produces the exact same underlying vectors in <code>msim-core</code> as typing the equivalent <code>pi</code>/<code>qi</code> numbers directly.</li>
+</ol>
+<p><img alt="Diagram showing the bob body's attachment point 'eye' as a dedicated port beneath its frame port, cleanly anchoring the pivot joint" src="../../assets/images/gui/nodes-blocks.png" /></p>
+<blockquote>
+<p><strong>Validation Rule:</strong> An <code>AttachmentPoint</code> must be a child or descendant of the body referenced by the joint/force/sensor. Reparenting it away from that body triggers a validation error.</p>
+</blockquote>
+<hr />
+<h2 id="4-all-7-kinematic-joint-types">4. All 7 Kinematic Joint Types<a class="headerlink" href="#4-all-7-kinematic-joint-types" title="Permanent link">&para;</a></h2>
+<p><code>msim-gui</code> exposes all <strong>7 joint types</strong> implemented in <code>msim-core</code>. Each joint connects a <strong>Base body</strong> (<code>body_i</code>) and a <strong>Follower body</strong> (<code>body_j</code>) using either attachment points (<code>point_i</code>, <code>point_j</code>) or local body coordinates (<code>pi</code>, <code>qi</code>, <code>pj</code>, <code>qj</code>, where the joint axis points from $\mathbf{q}$ to $\mathbf{p}$, i.e., $\mathbf{s} = \mathbf{p} - \mathbf{q}$).</p>
+<p><img alt="Properties panel showing the Bodies and Points groups for a prismatic joint in a planar slider-crank model" src="../../assets/images/gui/inspector.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Joint Type (<code>type</code>)</th>
+<th>Availability</th>
+<th>Constraints Removed (2D / 3D)</th>
+<th>Remaining Relative DOF (2D / 3D)</th>
+<th>Required Geometry (<code>point_i</code>/<code>point_j</code> or Typed Vectors)</th>
+<th>Simplified Shape Glyph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Revolute</strong> (<code>revolute</code>)</td>
+<td>Planar &amp; Spatial</td>
+<td><strong>2</strong> / <strong>5</strong></td>
+<td><strong>1</strong> rot / <strong>1</strong> rot</td>
+<td>Planar: <code>pi</code>, <code>pj</code> (hinge pin about $Z$). Spatial: <code>pi</code>, <code>qi</code>, <code>pj</code>, <code>qj</code> (coincident pin + coaxial hinge axes).</td>
+<td>Disc (2D) or cylinder along axis (3D)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Prismatic</strong> (<code>prismatic</code>)</td>
+<td>Planar &amp; Spatial</td>
+<td><strong>2</strong> / <strong>5</strong></td>
+<td><strong>1</strong> trans / <strong>1</strong> trans</td>
+<td>Planar &amp; Spatial: <code>pi</code>, <code>qi</code>, <code>pj</code>, <code>qj</code> (collinear slide rail + locked relative rotation).</td>
+<td>Slide rail + sliding block</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Fixed</strong> (<code>fixed</code>)</td>
+<td>Planar &amp; Spatial</td>
+<td><strong>3</strong> / <strong>6</strong></td>
+<td><strong>0</strong> / <strong>0</strong></td>
+<td>Locks <code>body_i</code> rigidly to <code>body_j</code> at its initial pose (<code>body_j</code> must be the <code>Ground</code> body).</td>
+<td>Cube</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Spherical</strong> (<code>spherical</code>)</td>
+<td>Spatial only</td>
+<td>— / <strong>3</strong></td>
+<td>— / <strong>3</strong> rot</td>
+<td><code>pi</code>, <code>pj</code> (ball-and-socket coincidence; no axis needed).</td>
+<td>Ball</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Cylindrical</strong> (<code>cylindrical</code>)</td>
+<td>Spatial only</td>
+<td>— / <strong>4</strong></td>
+<td>— / <strong>2</strong> (1 trans + 1 rot)</td>
+<td><code>pi</code>, <code>qi</code>, <code>pj</code>, <code>qj</code> (coaxial translation + rotation along axis).</td>
+<td>Cylinder on a rod</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Distance</strong> (<code>distance</code>)</td>
+<td>Spatial only</td>
+<td>— / <strong>1</strong></td>
+<td>— / <strong>5</strong></td>
+<td><code>pi</code>, <code>pj</code> + <code>length</code> $\ge 0$ (<code>start</code>-bindable; constant Euclidean distance between points).</td>
+<td>Rod with two end balls</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Universal</strong> (<code>universal</code>)</td>
+<td>Spatial only</td>
+<td>— / <strong>4</strong></td>
+<td>— / <strong>2</strong> rot</td>
+<td><code>pi</code>, <code>qi</code>, <code>pj</code>, <code>qj</code> (coincident center + perpendicular cross-pin axes $\mathbf{s}_i \perp \mathbf{s}_j$).</td>
+<td>Cross / Cardan spider</td>
+</tr>
+</tbody>
+</table>
+<h3 id="practical-assembly-tips-for-joints">Practical Assembly Tips for Joints<a class="headerlink" href="#practical-assembly-tips-for-joints" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Assemble at $t = 0$:</strong> Make sure the initial world positions of <code>pi</code> on <code>body_i</code> and <code>pj</code> on <code>body_j</code> coincide (for revolute, spherical, universal), lie along the rail axis (for prismatic, cylindrical), or sit <code>length</code> apart (for distance). If a joint is pulled apart at $t = 0$, the Viewport highlights the gap with a <strong>red separation line</strong> and <code>sim.validate</code> reports the exact residual error.</li>
+<li><strong>Avoid Zero-Length Axes:</strong> For joints that use axes (<code>prismatic</code>, <code>cylindrical</code>, <code>universal</code>, and spatial <code>revolute</code>), ensure $\mathbf{p}_i \neq \mathbf{q}_i$ and $\mathbf{p}_j \neq \mathbf{q}_j$. Because <code>msim-core</code> scales constraint rows by $\|\mathbf{p} - \mathbf{q}\|$, unit-length axes (<code>axis = [0, 0, 1]</code>, <code>[1, 0, 0]</code>, etc.) give the best numerical conditioning.</li>
+<li><strong>See Dedicated Examples:</strong> Every joint type has a focused example model in the <a href="../examples/">Example Library Catalog</a>.</li>
+</ul>
+<hr />
+<h2 id="5-motion-drivers-symbolic-expressions">5. Motion Drivers &amp; Symbolic Expressions<a class="headerlink" href="#5-motion-drivers-symbolic-expressions" title="Permanent link">&para;</a></h2>
+<p>A <strong><code>Driver</code></strong> component prescribes a single generalized coordinate of a body as a symbolic function of time $f(t)$, removing <strong>1 DOF</strong>:</p>
+<ul>
+<li><strong>Planar coordinates (<code>coordinate</code>):</strong> <code>x</code>, <code>y</code>, <code>phi</code> (rotation about $+Z$ in radians).</li>
+<li><strong>Spatial coordinates (<code>coordinate</code>):</strong> <code>x</code>, <code>y</code>, <code>z</code>, or Euler parameters <code>e1</code>, <code>e2</code>, <code>e3</code> (for example, driving $e_3(t) = \sin(\theta(t)/2)$ for a pure Z-axis rotation $\theta(t)$).</li>
+</ul>
+<h3 id="expression-syntax-auto-differentiation">Expression Syntax &amp; Auto-Differentiation<a class="headerlink" href="#expression-syntax-auto-differentiation" title="Permanent link">&para;</a></h3>
+<p>Type $f(t)$ directly into the <strong>Motion $f(t)$</strong> (<code>expression</code>) field (up to 4096 bytes). <strong><code>msim-core</code> symbolically differentiates your expression</strong> to compute $\dot{f}(t)$ and $\ddot{f}(t)$ automatically—you never have to type velocity or acceleration formulas by hand!</p>
+<p>Supported tokens:
+- <strong>Variable &amp; Constants:</strong> <code>t</code> (simulation time), <code>pi</code>, <code>e</code>, and any named numeric parameter defined on the <strong>Parameters</strong> page (such as <code>omega</code>, <code>amp</code>, <code>f</code>).
+- <strong>Operators:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code>, parentheses <code>(...)</code>.
+- <strong>Functions:</strong> <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2</code>, <code>sinh</code>, <code>cosh</code>, <code>tanh</code>, <code>exp</code>, <code>log</code>, <code>log10</code>, <code>sqrt</code>, <code>abs</code>, <code>pow</code>, <code>min</code>, <code>max</code>, <code>step(x)</code> (<code>1</code> for $x \ge 0$, <code>0</code> for $x &lt; 0$).</p>
+<p>Examples:</p>
+<pre><code class="language-text">omega*t
+0.05*sin(2*pi*f*t)
+0.2*step(t - 1)
+</code></pre>
+<p>While you type in <strong>Properties</strong>, the editor evaluates the expression live and displays either a syntax error or the exact values of $f(0)$, $f'(0)$, and $f''(0)$. You can also test any expression at any time $t$ in the Console:</p>
+<pre><code class="language-json">expression.evaluate {&quot;expression&quot;: &quot;omega*t&quot;, &quot;t&quot;: 0.25}
+</code></pre>
+<h3 id="kinematic-vs-dynamic-driver-effort">Kinematic vs. Dynamic Driver Effort<a class="headerlink" href="#kinematic-vs-dynamic-driver-effort" title="Permanent link">&para;</a></h3>
+<p>In both <strong>Kinematic</strong> and <strong>Dynamic</strong> simulations, a driver enforces $q_k(t) = f(t)$ through a Lagrange multiplier $\lambda$. The recorded signal <code>&lt;driver&gt;.driver_effort.value</code> reports the generalized force or torque required to sustain that motion against gravity, inertia, friction, and spring loads.</p>
+<blockquote>
+<p><strong>Consistency Tip:</strong> Match the body's initial pose (<code>Transform</code> / <code>angle</code>) to $f(0)$ and its initial velocity (<code>linear_velocity</code> / <code>angular_velocity</code>) to $f'(0)$. Otherwise <code>sim.validate</code> warns of an initial mismatch, and in dynamic mode Baumgarte stabilization will snap the body onto the trajectory during the opening steps.</p>
+</blockquote>
+<hr />
+<h2 id="6-model-validation-dof-counting">6. Model Validation &amp; DOF Counting<a class="headerlink" href="#6-model-validation-dof-counting" title="Permanent link">&para;</a></h2>
+<p>Run <strong>Model &gt; Validate</strong> (or execute <code>sim.validate</code> in the Console, or click the toolbar status chip) at any time before simulating.</p>
+<h3 id="how-msim-gui-counts-degrees-of-freedom">How <code>msim-gui</code> Counts Degrees of Freedom<a class="headerlink" href="#how-msim-gui-counts-degrees-of-freedom" title="Permanent link">&para;</a></h3>
+<p>$$
+\text{DOF} = n_c - n_m
+$$</p>
+<p>where:
+- $n_c = 3 N_{\text{bodies}}$ in <strong>Planar</strong> mode or $6 N_{\text{bodies}}$ in <strong>Spatial</strong> mode (counting <code>Ground</code>), and
+- $n_m$ is the total number of scalar constraint equations: ground lock (3 planar / 6 spatial) + sum of joint constraints + number of drivers.</p>
+<h3 id="common-validation-messages-fixes">Common Validation Messages &amp; Fixes<a class="headerlink" href="#common-validation-messages-fixes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Validation Message</th>
+<th>Meaning &amp; How to Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no entity is set</code> (on <code>body_i</code>, <code>body_j</code>, or <code>body</code>)</td>
+<td>Select the missing body reference in Properties or wire the port in the Diagram.</td>
+</tr>
+<tr>
+<td><code>the model does not start assembled: '&lt;joint&gt;' is violated by ...</code></td>
+<td>The world positions of <code>pi</code> and <code>pj</code> do not satisfy the joint at $t = 0$. Adjust body transforms or attachment point offsets so the red separation line disappears.</td>
+</tr>
+<tr>
+<td><code>the start velocities do not fit the joints and drivers</code></td>
+<td>Initial body velocities disagree with $\mathbf{C}_q \dot{\mathbf{q}} + \mathbf{C}_t = \mathbf{0}$. Compute consistent start velocities (or accept brief Baumgarte settling in dynamic mode).</td>
+</tr>
+<tr>
+<td><code>more constraint equations (M) than coordinates (N)</code></td>
+<td>Over-constrained mechanism: redundant joints or conflicting drivers. Remove the duplicate constraint or switch to a joint with fewer constraint equations (e.g., spherical + distance instead of two revolutes).</td>
+</tr>
+<tr>
+<td><code>a kinematic analysis needs as many constraint equations as coordinates</code></td>
+<td>Kinematic mode requires $\text{DOF} = 0$. Add drivers for remaining free coordinates or switch <strong>Settings &gt; Analysis</strong> to <code>dynamic</code>.</td>
+</tr>
+<tr>
+<td><code>a spatial kinematic analysis is not available</code></td>
+<td>Change <strong>Settings &gt; Analysis</strong> to <code>dynamic</code> (or switch to <code>planar</code> if the mechanism is 2D).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Next:</strong> Add realistic compliance, loads, friction, aerodynamic drag, and collision contact in <a href="../forces-and-contact/">Forces, Springs &amp; Penalty Contact</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../getting-started/" class="btn btn-neutral float-left" title="Getting Started & Workspace"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../forces-and-contact/" class="btn btn-neutral float-right" title="Forces, Springs & Penalty Contact">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../getting-started/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../forces-and-contact/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

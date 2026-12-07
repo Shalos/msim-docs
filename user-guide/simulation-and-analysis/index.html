@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/simulation-and-analysis/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Simulation, Playback & Analysis - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Simulation, Playback \u0026 Analysis";
+        var mkdocs_page_input_path = "user-guide\\simulation-and-analysis.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/simulation-and-analysis/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Simulation, Playback & Analysis</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-solver-settings-running-a-simulation">1. Solver Settings &amp; Running a Simulation</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#run-lifecycle-isolated-execution">Run Lifecycle &amp; Isolated Execution</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#diagnosing-a-failed-run">Diagnosing a Failed Run</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-timeline-playback-pose-states-sensors-trails">2. Timeline, Playback, Pose States, Sensors &amp; Trails</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#timeline-playback-controls">Timeline &amp; Playback Controls</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#pose-states-states-panel-msimstate">Pose States (States Panel &amp; .msimstate)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#points-of-interest-sensors-panel-3d-motion-trails">Points of Interest (Sensors Panel) &amp; 3D Motion Trails</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-plots-panel-time-series-phase-portraits-derived-expressions">3. Plots Panel: Time-Series, Phase Portraits &amp; Derived Expressions</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#key-plotting-capabilities">Key Plotting Capabilities</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-frequency-analysis-spectrum-panel">4. Frequency Analysis (Spectrum Panel)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-computational-matrices-matrices-panel">5. Computational Matrices (Matrices Panel)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#the-6-inspectable-tables">The 6 Inspectable Tables</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#visual-heatmaps-svd-diagnostics-matrix-signal-plotting">Visual Heatmaps, SVD Diagnostics &amp; Matrix Signal Plotting</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Simulation, Playback & Analysis</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/simulation-and-analysis.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../diagram-and-blocks/" class="btn btn-neutral float-left" title="Node Diagram, Signal Blocks & Controls"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../visuals-and-rendering/" class="btn btn-neutral float-right" title="Visuals, Assets & Rendering">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="simulation-playback-plots-fft-spectrum-matrices">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices<a class="headerlink" href="#simulation-playback-plots-fft-spectrum-matrices" title="Permanent link">&para;</a></h1>
+<p>Once your mechanism and signal diagram pass validation, <code>msim-gui</code> gives you a complete laboratory for running deterministic simulations, scrubbing 3D motion recordings, managing reusable start states, plotting time-series and phase portraits, computing FFT frequency spectra, and inspecting the underlying DAE matrices.</p>
+<hr />
+<h2 id="1-solver-settings-running-a-simulation">1. Solver Settings &amp; Running a Simulation<a class="headerlink" href="#1-solver-settings-running-a-simulation" title="Permanent link">&para;</a></h2>
+<p>Click <strong>Solver</strong> in the <strong>Model</strong> tree (or <strong>Model &gt; Solver</strong>) to configure the document's numerical integration parameters in <code>SimSettings</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning &amp; Practical Tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Step size (<code>step_size</code>)</strong></td>
+<td><code>0.01</code></td>
+<td>Fixed simulation time step $\Delta t$ (seconds) and recording interval. Halve <code>step_size</code> when simulating stiff springs, sharp Coulomb friction (<code>transition_speed</code>), high-frequency oscillations, or penalty contacts.</td>
+</tr>
+<tr>
+<td><strong>End time (<code>end_time</code>)</strong></td>
+<td><code>10.0</code></td>
+<td>Simulation stop time $t_{\text{end}}$. Total recorded states $= \lfloor t_{\text{end}} / \Delta t \rfloor + 1$.</td>
+</tr>
+<tr>
+<td><strong>Baumgarte stabilization (<code>stabilization</code>)</strong></td>
+<td><code>true</code></td>
+<td>Dynamic models only. Adds constraint feedback $\ddot{\mathbf{\Phi}} + 2\alpha\dot{\mathbf{\Phi}} + \beta^2\mathbf{\Phi} = \mathbf{0}$ inside the fixed-step <strong>RK4</strong> DAE integrator to prevent numerical constraint drift.</td>
+</tr>
+<tr>
+<td><strong>Velocity gain (<code>alpha</code>)</strong></td>
+<td><code>10.0</code></td>
+<td>Baumgarte velocity damping gain $\alpha \ge 0$. Typical critically damped rule of thumb: $\alpha = \beta \approx 5$ to $20$ (keep $\alpha\Delta t$ modest, e.g., $&lt; 0.5$, to avoid RK4 stiffness).</td>
+</tr>
+<tr>
+<td><strong>Position gain (<code>beta</code>)</strong></td>
+<td><code>10.0</code></td>
+<td>Baumgarte position stiffness gain $\beta \ge 0$.</td>
+</tr>
+<tr>
+<td><strong>Position tolerance (<code>kinematic_tolerance</code>)</strong></td>
+<td><code>1e-4</code></td>
+<td>Planar kinematic models only. Maximum Newton-Raphson coordinate update $\|\Delta\mathbf{q}\|$ accepted at each kinematic step.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="run-lifecycle-isolated-execution">Run Lifecycle &amp; Isolated Execution<a class="headerlink" href="#run-lifecycle-isolated-execution" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Play / Pause (<code>F5</code>):</strong> Runs the simulation in real time (scaled by the toolbar's <strong>Speed</strong> factor) or pauses an active run.</li>
+<li><strong>Step (<code>F10</code>):</strong> Advances exactly one <code>step_size</code> increment—ideal for debugging impacts, controllers, or sudden solver failures.</li>
+<li><strong>Reset (<code>Ctrl+Shift+F5</code>):</strong> Restores $t = 0$ (using the active Start State) with the model as originally started.</li>
+<li><strong>Stop (<code>Shift+F5</code>):</strong> Ends the active run while keeping all recorded samples available for playback and plotting.</li>
+</ul>
+<p><img alt="Active simulation paused at t = 0.65 s (step 130 of 400): toolbar Paused chip, Status Bar time and step readout, and live-updating Plot panel" src="../../assets/images/gui/run.png" /></p>
+<p>A simulation always executes on an <strong>isolated copy</strong> of the scene document—your authoring poses are never mutated by running or scrubbing playback. If you edit the model during or after a run, the toolbar displays a <strong><code>Results out of date</code></strong> chip (<code>stale = true</code> in API responses) so you know the active plots belong to the previous version; pressing <strong>Play</strong> after stopping starts a fresh run from the edited document.</p>
+<p>When executing headless or scripted runs via <code>sim.run</code>, each command call enforces a safety compute budget (default <strong>100,000 steps</strong> or <strong>10 s</strong> wall time), returning <code>budget_reached</code> so long runs can be continued cleanly without freezing a client.</p>
+<h3 id="diagnosing-a-failed-run">Diagnosing a Failed Run<a class="headerlink" href="#diagnosing-a-failed-run" title="Permanent link">&para;</a></h3>
+<p>If the solver hits a singular configuration (a dead-point lockup, redundant constraints, an unreachable driver target, an overly stiff spring/contact, or a Lua script error), the run stops immediately in state <strong><code>Failed</code></strong>. The viewport freezes at the last valid step, the toolbar shows the red <strong>Failed</strong> chip, and the Status Bar + Console report the exact step, time, and cause.</p>
+<p><img alt="Toolbar and Status Bar showing the Failed state with diagnostic error details" src="../../assets/images/gui/run-failed.png" /></p>
+<hr />
+<h2 id="2-timeline-playback-pose-states-sensors-trails">2. Timeline, Playback, Pose States, Sensors &amp; Trails<a class="headerlink" href="#2-timeline-playback-pose-states-sensors-trails" title="Permanent link">&para;</a></h2>
+<h3 id="timeline-playback-controls">Timeline &amp; Playback Controls<a class="headerlink" href="#timeline-playback-controls" title="Permanent link">&para;</a></h3>
+<p>The slim 32 px <strong>Timeline</strong> bar directly underneath the Viewport controls playback of any completed or loaded recording:</p>
+<ul>
+<li><strong>Transport buttons:</strong> Jump to First sample, Step Back, Play/Pause playback, Step Forward, Jump to Last sample, Stop playback.</li>
+<li><strong>Scrub bar &amp; Readout:</strong> Drag smoothly across all recorded frames with live sample index and timestamp display.</li>
+<li><strong>Speed, Loop &amp; Trails:</strong> Adjust playback speed factor, toggle looping, and toggle <strong>3D Motion Trails</strong> directly on the strip.</li>
+</ul>
+<h3 id="pose-states-states-panel-msimstate">Pose States (<code>States</code> Panel &amp; <code>.msimstate</code>)<a class="headerlink" href="#pose-states-states-panel-msimstate" title="Permanent link">&para;</a></h3>
+<p>Switch to the <strong>States</strong> tab behind the Viewport to capture, edit, preview, and reuse full-system initial conditions (positions, orientations, and velocities):</p>
+<ul>
+<li><strong>Master-Detail Snapshot Manager:</strong> Every model has a pinned, non-deletable <strong><code>Model definition</code></strong> entry plus up to <strong>64 named snapshots</strong> captured either from the authoring model or from any recorded playback frame (for example, capturing a settled equilibrium pose at $t = 5\,\text{s}$ and starting subsequent control experiments from there).</li>
+<li><strong>Per-Body Pose &amp; Velocity Table:</strong> Edit individual non-ground body positions, orientations (unwrapped planar angle or 3D quaternion), and velocities directly inside a snapshot.</li>
+<li><strong>Live Assembly Check:</strong> Continuously evaluates and displays position constraint residual $\|\mathbf{C}\|$ and velocity residual $\|\mathbf{C}_q\dot{\mathbf{q}} + \mathbf{C}_t\|$ so you can confirm a hand-edited snapshot is validly assembled before running.</li>
+<li><strong>Non-Destructive Preview &amp; Thumbnails:</strong> Click a snapshot to preview it in the Viewport without altering your authoring model, inspect on-demand 3D thumbnails (up to 16 cached at 256×144), or select it as the active <strong>Start State</strong> for future runs.</li>
+<li><strong>Portable <code>.msimstate</code> Files:</strong> Export any snapshot to a standalone <code>.msimstate</code> JSON file (<code>state.export</code>) or import one into another model (<code>state.import</code>, matching bodies cleanly and reporting any unmatched names).</li>
+</ul>
+<h3 id="points-of-interest-sensors-panel-3d-motion-trails">Points of Interest (<code>Sensors</code> Panel) &amp; 3D Motion Trails<a class="headerlink" href="#points-of-interest-sensors-panel-3d-motion-trails" title="Permanent link">&para;</a></h3>
+<p>Attach a <strong><code>PointOfInterest</code></strong> entity to any <code>Body</code> (either via an <code>AttachmentPoint</code> or a local <code>position</code> offset) to track world-frame kinematics at an arbitrary point—such as a linkage coupler point, tool tip, or passenger seat.</p>
+<ul>
+<li><strong>Sensors Panel (<code>points</code>):</strong> Displays a live table of world position, velocity, and acceleration for every <code>PointOfInterest</code> at the current simulation or playback sample. Clicking any row selects that sensor entity. Export either the current frame's snapshot (<strong>Table as CSV</strong>) or the complete time history of the selected sensor (<strong>History of the selected point as CSV</strong>). You can also evaluate any point on any body post-hoc without re-running via <code>analysis.point</code>.</li>
+<li><strong>3D Motion Trails:</strong> Enable <strong>Trails</strong> on the Timeline or in Viewport <strong>Overlays</strong> to draw 3D path ribbons behind every <code>PointOfInterest</code> during live runs and playback (configurable trail length from <code>2</code> to <code>5000</code> samples, default <code>200</code>).</li>
+</ul>
+<p><img alt="Sensors (Points of Interest) table at sample 130 displaying world position, velocity, and acceleration" src="../../assets/images/gui/points.png" /></p>
+<hr />
+<h2 id="3-plots-panel-time-series-phase-portraits-derived-expressions">3. Plots Panel: Time-Series, Phase Portraits &amp; Derived Expressions<a class="headerlink" href="#3-plots-panel-time-series-phase-portraits-derived-expressions" title="Permanent link">&para;</a></h2>
+<p><code>msim-gui</code> provides <strong>4 independent ImPlot panels</strong> (<strong>Plot 1</strong> through <strong>Plot 4</strong> in the bottom dock; open extra tabs via <strong>Results &gt; New plot</strong> or <strong>View</strong>). Every simulation channel follows the consistent naming scheme <code>&lt;object&gt;.&lt;property&gt;.&lt;variable&gt;</code> (plus <code>time</code>, <code>block.&lt;name&gt;.value</code>, and <code>system.energy.*</code>).</p>
+<p><img alt="Plot 1 displaying an X–Y phase portrait of slider position x versus crank angle phi alongside an analytical closed-form expression curve" src="../../assets/images/gui/plot.png" /></p>
+<h3 id="key-plotting-capabilities">Key Plotting Capabilities<a class="headerlink" href="#key-plotting-capabilities" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Up to 16 Curves per Plot:</strong> Pick any recorded signal for the <strong>X axis</strong> (default <code>time</code>) and add up to 16 <strong>Y curves</strong>—plots track live runs in real time as samples arrive.</li>
+<li><strong>X–Y Phase Portraits:</strong> Set the X axis to a state variable (such as <code>crank.position.phi</code> or <code>bob.position.phi</code>) and the Y axis to another coordinate or velocity (<code>slider.position.x</code> or <code>bob.velocity.phi</code>) to visualize limit cycles, orbits, and mechanism input–output curves.</li>
+<li><strong>Derived <code>{signal}</code> Expressions:</strong> Write arbitrary algebraic formulas over recorded signals using curly braces—for instance:
+  <code>text
+  {slider.position.x} - 0.1*cos({crank.position.phi})</code>
+  or custom kinetic/potential energy expressions and tracking errors—evaluated live on every sample without re-running the simulation.</li>
+<li><strong>Interactive Inspection &amp; Hold:</strong> Click anywhere on a plot to snap the cursor to the nearest sample and inspect exact numeric values for all curves. Toggle <strong>Grid</strong>, <strong>Equal axes</strong>, <strong>Log X / Log Y</strong>, <strong>Auto-fit</strong>, and <strong>Hold</strong> (retains up to <strong>8</strong> held curves across reruns so you can overlay parameter sweeps directly).</li>
+<li><strong>Energy Balance Verification:</strong> Plot <code>system.energy.kinetic</code>, <code>system.energy.potential</code>, <code>system.energy.elastic</code>, <code>system.energy.mechanical</code>, <code>system.energy.dissipated</code>, <code>system.energy.external_work</code>, and <code>system.energy.balance</code>—for a conservative or damped mechanism without contacts, <code>balance</code> stays constant up to RK4 truncation error, serving as an immediate numerical sanity check.</li>
+<li><strong>Saved Plots &amp; Export:</strong> All plot definitions save automatically inside your <code>.msim</code> model (<code>editor.plots</code>). Click <strong>CSV</strong> to export the exact plotted columns, or <strong>PNG</strong> to capture a publication-ready plot image. Use <strong>File &gt; Save results...</strong> / <strong>Load results...</strong> to archive and reload complete <code>.msimres</code> recordings independently of the model.</li>
+</ul>
+<hr />
+<h2 id="4-frequency-analysis-spectrum-panel">4. Frequency Analysis (<code>Spectrum</code> Panel)<a class="headerlink" href="#4-frequency-analysis-spectrum-panel" title="Permanent link">&para;</a></h2>
+<p>Switch to the <strong>Spectrum</strong> tab in the bottom dock to inspect the frequency content of any recorded signal or <code>{signal}</code> expression.</p>
+<p><img alt="Spectrum panel showing the single-sided FFT amplitude spectrum of slider position with a prominent peak at 1 Hz on a logarithmic axis" src="../../assets/images/gui/spectrum.png" /></p>
+<ul>
+<li><strong>Single-Sided Amplitude &amp; Cosine Phase FFT:</strong> Properly scaled with coherent gain compensation so a pure sine wave of amplitude $A$ reports an amplitude peak of exactly $A$.</li>
+<li><strong>Time Range Selection:</strong> Specify <code>[from, to]</code> seconds to analyze steady-state behavior after transients die out (leaving <code>to &lt;= from</code> analyzes the entire recording).</li>
+<li><strong>5 Windowing Functions:</strong> Choose <code>rectangular</code>, <code>hann</code>, <code>hamming</code>, <code>blackman</code>, or <code>flat_top</code> (use <code>flat_top</code> or an integer number of periods for accurate peak amplitude estimation, and <code>hann</code>/<code>blackman</code> for reduced spectral leakage).</li>
+<li><strong>Diagnostics &amp; Display:</strong> Toggle <strong>Remove DC mean</strong>, switch linear or logarithmic axes, and read sample count, sampling rate $f_s = 1/\Delta t$, frequency bin resolution $\Delta f = 1/(t_{\text{to}} - t_{\text{from}})$, and dominant peak frequency/amplitude directly from the header. Spectrum settings are saved inside <code>.msim</code> (<code>editor.spectrum</code>).</li>
+</ul>
+<hr />
+<h2 id="5-computational-matrices-matrices-panel">5. Computational Matrices (<code>Matrices</code> Panel)<a class="headerlink" href="#5-computational-matrices-matrices-panel" title="Permanent link">&para;</a></h2>
+<p>The <strong>Matrices</strong> tab behind the Viewport opens a direct window into <code>msim-core</code>'s linear algebra at $t = 0$ or at <strong>any recorded playback sample</strong>—invaluable for diagnosing redundant constraints, near-singular configurations, mass conditioning, and constraint reactions.</p>
+<h3 id="the-6-inspectable-tables">The 6 Inspectable Tables<a class="headerlink" href="#the-6-inspectable-tables" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong><code>Jacobian (Cq)</code></strong> — Kinematic constraint Jacobian $\mathbf{C}_q$ ($m \times n$).</li>
+<li><strong><code>Mass Matrix (M)</code></strong> — Generalized mass/inertia matrix $\mathbf{M}$ ($n \times n$).</li>
+<li><strong><code>System Matrix (A)</code></strong> — Augmented saddle-point DAE matrix $\begin{bmatrix} \mathbf{M} &amp; \mathbf{C}_q^T \\ \mathbf{C}_q &amp; \mathbf{0} \end{bmatrix}$.</li>
+<li><strong><code>Forces (Q)</code></strong> — Generalized applied force vector $\mathbf{Q}$.</li>
+<li><strong><code>Constraint RHS</code></strong> — Constraint velocity/acceleration right-hand side ($\gamma$ / $-\mathbf{C}_t$).</li>
+<li><strong><code>System RHS &amp; Sol</code></strong> — Full linear system right-hand side and solution vector $[\ddot{\mathbf{q}};\,\boldsymbol{\lambda}]$.</li>
+</ol>
+<h3 id="visual-heatmaps-svd-diagnostics-matrix-signal-plotting">Visual Heatmaps, SVD Diagnostics &amp; Matrix Signal Plotting<a class="headerlink" href="#visual-heatmaps-svd-diagnostics-matrix-signal-plotting" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>4 Color Modes:</strong> Switch between <strong><code>Activity</code></strong> (highlights non-zero structural sparsity and magnitude), <strong><code>Value</code></strong> (signed heatmap with per-column scaling on heterogeneous tables), <strong><code>Delta</code></strong> (step-to-step change), and <strong><code>Sparsity</code></strong> (binary non-zero pattern). Pan, zoom, and navigate large systems with the built-in minimap.</li>
+<li><strong>SVD &amp; Conditioning Readout:</strong> Displays matrix dimensions, numerical rank, singular values ($\sigma_{\max}, \sigma_{\min}$), condition number $\kappa = \sigma_{\max}/\sigma_{\min}$, and Frobenius/infinity norms—immediately revealing rank-deficient constraint Jacobians at dead points or redundant joints.</li>
+<li><strong>Bidirectional Selection &amp; Multi-Cell Plotting:</strong> Clicking any row or column highlights its corresponding body, joint, or driver in the <strong>Model</strong> tree (and vice versa). Select up to <strong>16 individual matrix entries</strong> across tables to plot their evolution over time in the dedicated <strong><code>Matrix Signals</code></strong> window, or export any matrix snapshot to <strong>CSV</strong>.</li>
+</ul>
+<hr />
+<p><strong>Next:</strong> Customize 3D CAD meshes, materials, HDRI environments, mechanism visuals, and Vulkan graphics quality in <a href="../visuals-and-rendering/">Visuals, Assets &amp; Rendering</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../diagram-and-blocks/" class="btn btn-neutral float-left" title="Node Diagram, Signal Blocks & Controls"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../visuals-and-rendering/" class="btn btn-neutral float-right" title="Visuals, Assets & Rendering">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../diagram-and-blocks/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../visuals-and-rendering/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

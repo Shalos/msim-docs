@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/diagrams/sensors_trails_and_states/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Sensors, Trails & Pose States - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Sensors, Trails \u0026 Pose States";
+        var mkdocs_page_input_path = "user-guide\\examples\\diagrams\\sensors_trails_and_states.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/diagrams/sensors_trails_and_states/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Diagrams & Analysis (5)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Sensors, Trails & Pose States</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-feature-focus">1. Physical Overview &amp; Feature Focus</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-diagram-signal-pipeline-analysis-configuration">3. Diagram, Signal Pipeline &amp; Analysis Configuration</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-analytical-verification">4. Governing Equations &amp; Analytical Verification</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Diagrams & Analysis (5)</li>
+      <li class="breadcrumb-item active">Sensors, Trails & Pose States</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/diagrams/sensors_trails_and_states.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../fft_spectrum_analysis/" class="btn btn-neutral float-left" title="FFT Spectrum Analysis"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../signal_filtering_and_scripting/" class="btn btn-neutral float-right" title="Signal Filtering & Lua Analytics">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="sensors-trails-pose-states">Sensors, Trails &amp; Pose States<a class="headerlink" href="#sensors-trails-pose-states" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/diagrams/sensors_trails_and_states.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Diagrams &amp; Analysis</td>
+</tr>
+<tr>
+<td><strong>Mode / Analysis</strong></td>
+<td>Planar (<code>2D</code>) / Kinematic (Y-up, MKS units, angle display in degrees)</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>4 bodies (<code>12</code> coordinates), 4 revolute joints, 1 motion driver, 2 attachment points, 2 POIs, <code>12</code> constraint equations, <strong>0 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\,\text{s}$, $\Delta t = 0.01\,\text{s}$ (<code>400</code> steps, <code>401</code> recorded samples, <code>kinematic_tolerance = 1e-4</code>)</td>
+</tr>
+<tr>
+<td><strong>Gravity &amp; Stabilization</strong></td>
+<td>Gravity $[0, 0, 0]\,\text{m/s}^2$ (<code>gravity = false</code> on moving links); kinematic Newton-Raphson solver</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Child <code>AttachmentPoint</code> markers (<code>coupler_mid_pt</code>, <code>rocker_tip_pt</code>), 2 <code>PointOfInterest</code> sensors &amp; 3D motion trails (<code>coupler_midpoint</code>, <code>rocker_tip</code>), 3 saved <strong>Pose States</strong> with consistent velocities (<code>Initial</code>, <code>Quarter Turn</code>, <code>Half Turn</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-feature-focus">1. Physical Overview &amp; Feature Focus<a class="headerlink" href="#1-physical-overview-feature-focus" title="Permanent link">&para;</a></h2>
+<p>This example demonstrates <code>msim-gui</code>'s spatial instrumentation and state-management toolkit on a <strong>Grashof crank-rocker four-bar linkage</strong> driven kinematically at a constant angular velocity of $\pi\,\text{rad/s}$ ($0.5\,\text{rev/s}$).</p>
+<p>Mechanically, a $0.50\,\text{m}$ crank rotates through two full $360^\circ$ revolutions over $4.0\,\text{s}$, driving a $1.00\,\text{m}$ coupler and an $0.80\,\text{m}$ rocker anchored to a $1.20\,\text{m}$ ground base. Because the crank is driven by a prescribed motion constraint (<code>phi = pi*t</code>), the mechanism has <strong>0 net degrees of freedom</strong> and solves deterministically via kinematic position, velocity, and acceleration analysis at every step.</p>
+<p>In <code>msim-gui</code>, this model showcases four interconnected features from <a href="../../../simulation-and-analysis/">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices</a> (and complements the schematic authoring workflow in <a href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control</a>):</p>
+<ol>
+<li><strong>Named Attachment Points (<code>AttachmentPoint</code>):</strong> Two child markers (<code>coupler_mid_pt</code> on <code>coupler</code>, <code>rocker_tip_pt</code> on <code>rocker</code>) define reusable body-local reference frames in the scene hierarchy.</li>
+<li><strong>Points of Interest (<code>PointOfInterest</code>) &amp; Sensors Table:</strong> Two sensors (<code>coupler_midpoint</code> and <code>rocker_tip</code>) reference those attachment points to record exact world-frame position, velocity, and acceleration throughout the cycle, viewable live in the <strong>Sensors</strong> panel and exportable as CSV.</li>
+<li><strong>3D Motion Trails:</strong> Toggling <strong>Trails</strong> on the <strong>Timeline</strong> draws crisp 3D trajectory ribbons directly in the Viewport—revealing the classic closed <strong>coupler curve</strong> traced by <code>coupler_midpoint</code> beside the pure <strong>circular arc</strong> traced by <code>rocker_tip</code>.</li>
+<li><strong>Saved Pose States (<code>States</code> Panel):</strong> Three pre-captured snapshots (<code>Initial</code> at $0^\circ$, <code>Quarter Turn</code> at $90^\circ$, and <code>Half Turn</code> at $180^\circ$) store complete body poses and kinematically consistent velocities (<code>has_velocities = true</code>) for instant non-destructive preview, comparison, or <code>.msimstate</code> export.</li>
+</ol>
+<hr />
+<h2 id="2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy<a class="headerlink" href="#2-mechanical-plant-anatomy" title="Permanent link">&para;</a></h2>
+<p>The document contains <strong>13 entities</strong> in total: 4 bodies, 2 attachment points, 4 revolute joints, 1 motion driver, and 2 points of interest.</p>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Orientation</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td><code>1.0</code></td>
+<td><code>[1.0, 1.0, 1.0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>$\phi = 0^\circ$ (<code>use_angle=false</code>), $q = [1, 0, 0, 0]$</td>
+<td>Yes</td>
+<td><code>meshes/four_bar_base.glb</code></td>
+</tr>
+<tr>
+<td><code>crank</code></td>
+<td>No</td>
+<td><code>1.0</code></td>
+<td><code>[1.0, 1.0, 0.02]</code></td>
+<td><code>[0.2500, 0.0000, 0]</code></td>
+<td>$\phi = 0^\circ$ (<code>use_angle=false</code>), $q = [1, 0, 0, 0]$</td>
+<td>No</td>
+<td><code>meshes/crank_link_05m.glb</code></td>
+</tr>
+<tr>
+<td><code>coupler</code></td>
+<td>No</td>
+<td><code>1.5</code></td>
+<td><code>[1.0, 1.0, 0.12]</code></td>
+<td><code>[0.8036, 0.3973, 0]</code></td>
+<td>$\phi = 52.62^\circ = 0.9183\,\text{rad}$ (<code>use_angle=true</code>), $q = [0.8964, 0, 0, 0.4432]$</td>
+<td>No</td>
+<td><code>meshes/coupler_link_1m.glb</code></td>
+</tr>
+<tr>
+<td><code>rocker</code></td>
+<td>No</td>
+<td><code>1.2</code></td>
+<td><code>[1.0, 1.0, 0.06]</code></td>
+<td><code>[1.1536, 0.3973, 0]</code></td>
+<td>$\phi = 6.67^\circ = 0.1163\,\text{rad}$ (<code>use_angle=true</code>), $q = [0.9983, 0, 0, 0.0581]$</td>
+<td>No</td>
+<td><code>meshes/rocker_link_08m.glb</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(All authoring-pose initial velocities are zero; the kinematic solver immediately computes exact constraint-consistent velocities from <code>crank_drive</code> at $t = 0$.)</em></p>
+<h3 id="attachment-points">Attachment Points<a class="headerlink" href="#attachment-points" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Parent Body</th>
+<th>Local Position $[x, y, z]$ (m)</th>
+<th>Local Rotation $[w, x, y, z]$</th>
+<th>Local Axis</th>
+<th>Physical Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coupler_mid_pt</code></td>
+<td><code>coupler</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[1, 0, 0, 0]</code></td>
+<td><code>[0, 0, 1]</code></td>
+<td>Exact geometric midpoint (COM) of the $1.0\,\text{m}$ coupler link</td>
+</tr>
+<tr>
+<td><code>rocker_tip_pt</code></td>
+<td><code>rocker</code></td>
+<td><code>[0, 0.4, 0]</code></td>
+<td><code>[1, 0, 0, 0]</code></td>
+<td><code>[0, 0, 1]</code></td>
+<td>Upper end of the $0.8\,\text{m}$ rocker link (coincident with <code>rocker_pin</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>Local $\mathbf{p}_i$ (m)</th>
+<th>Local $\mathbf{p}_j$ (m)</th>
+<th>Equations Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank_pivot</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>crank</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[-0.25, 0, 0]</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>crank_pin</code></td>
+<td><code>revolute</code></td>
+<td><code>crank</code></td>
+<td><code>coupler</code></td>
+<td><code>[0.25, 0, 0]</code></td>
+<td><code>[-0.5, 0, 0]</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>rocker_pin</code></td>
+<td><code>revolute</code></td>
+<td><code>coupler</code></td>
+<td><code>rocker</code></td>
+<td><code>[0.5, 0, 0]</code></td>
+<td><code>[0, 0.4, 0]</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>rocker_pivot</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>rocker</code></td>
+<td><code>[1.2, 0, 0]</code></td>
+<td><code>[0, -0.4, 0]</code></td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="motion-drivers">Motion Drivers<a class="headerlink" href="#motion-drivers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Target Body</th>
+<th>Coordinate</th>
+<th>Symbolic Expression</th>
+<th>Physical Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank_drive</code></td>
+<td><code>crank</code></td>
+<td><code>phi</code></td>
+<td><code>pi*t</code></td>
+<td>Constant angular velocity $\dot{\phi}_{\text{crank}} = \pi \approx 3.1416\,\text{rad/s}$ ($180^\circ/\text{s}$, $T = 2.0\,\text{s/rev}$)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dof-accounting-simvalidate">DOF Accounting (<code>sim.validate</code>)<a class="headerlink" href="#dof-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Generalized coordinates:</strong> 4 planar bodies $\times$ 3 coordinates $(x, y, \phi) = 12$.</li>
+<li><strong>Constraint equations:</strong> 3 ground constraints + 8 from 4 revolute joints + 1 from 1 motion driver (<code>crank_drive</code>) $= 12$.</li>
+<li><strong>Degrees of freedom:</strong> $12 - 12 = \mathbf{0\text{ DOF}}$ (fully kinematically determined, as required for kinematic analysis).</li>
+<li><strong>Initial residuals:</strong> <code>initial_constraint_error = 1.1102e-16</code>, <code>initial_velocity_error = 2.2204e-16</code> (exact machine precision; <code>valid = true</code>, 0 errors, 0 warnings).</li>
+</ul>
+<hr />
+<h2 id="3-diagram-signal-pipeline-analysis-configuration">3. Diagram, Signal Pipeline &amp; Analysis Configuration<a class="headerlink" href="#3-diagram-signal-pipeline-analysis-configuration" title="Permanent link">&para;</a></h2>
+<p>This example has <strong>0 signal blocks</strong>, <strong>0 saved plots</strong>, and <strong>0 spectrum configs</strong>—instead, it showcases <strong>Points of Interest</strong>, <strong>3D Motion Trails</strong>, and <strong>3 Saved Pose States</strong> stored directly in the <code>.msim</code> document (<code>states.items</code>).</p>
+<h3 id="points-of-interest-sensors-motion-trails">Points of Interest (Sensors &amp; Motion Trails)<a class="headerlink" href="#points-of-interest-sensors-motion-trails" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>POI Name</th>
+<th>Parent Body</th>
+<th>Attachment Point Ref</th>
+<th>Local Position $[x, y, z]$ (m)</th>
+<th>Recorded Channels</th>
+<th>3D Trail Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coupler_midpoint</code></td>
+<td><code>coupler</code></td>
+<td><code>coupler_mid_pt</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>point_position.{x,y}</code>, <code>point_velocity.{x,y}</code>, <code>point_acceleration.{x,y}</code></td>
+<td>Closed oval/bean <strong>coupler curve</strong> ($x \in [-0.0245, 0.8595]\,\text{m}$, $y \in [-0.0822, 0.6384]\,\text{m}$)</td>
+</tr>
+<tr>
+<td><code>rocker_tip</code></td>
+<td><code>rocker</code></td>
+<td><code>rocker_tip_pt</code></td>
+<td><code>[0, 0.4, 0]</code></td>
+<td><code>point_position.{x,y}</code>, <code>point_velocity.{x,y}</code>, <code>point_acceleration.{x,y}</code></td>
+<td>Exact <strong>circular arc</strong> of radius $0.80\,\text{m}$ centered at $(1.20, 0)$</td>
+</tr>
+</tbody>
+</table>
+<h3 id="all-3-saved-pose-states-statesitems">All 3 Saved Pose States (<code>states.items</code>)<a class="headerlink" href="#all-3-saved-pose-states-statesitems" title="Permanent link">&para;</a></h3>
+<p>Every snapshot stores <code>dimension = "planar"</code>, <code>analysis = "kinematic"</code>, and <code>has_velocities = true</code> for all three moving bodies (<code>crank</code>, <code>coupler</code>, <code>rocker</code>):</p>
+<h4 id="state-1-initial-t-00texts">State 1 — <code>"Initial"</code> ($t = 0.0\,\text{s}$)<a class="headerlink" href="#state-1-initial-t-00texts" title="Permanent link">&para;</a></h4>
+<p><em>Notes:</em> <code>"Crank at 0 deg (start configuration)"</code></p>
+<table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Position $[x, y, z]$ (m)</th>
+<th>Angle $\phi$</th>
+<th>Linear Velocity $[v_x, v_y, v_z]$ (m/s)</th>
+<th>Angular Velocity $\omega_z$ (rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank</code></td>
+<td><code>[0.2500, 0.0000, 0]</code></td>
+<td><code>0.0000 rad</code> (<code>0.00°</code>)</td>
+<td><code>[0.0000, 0.7854, 0]</code></td>
+<td><code>3.1416</code></td>
+</tr>
+<tr>
+<td><code>coupler</code></td>
+<td><code>[0.8036, 0.3973, 0]</code></td>
+<td><code>0.9183 rad</code> (<code>52.62°</code>)</td>
+<td><code>[0.8915, 0.8896, 0]</code></td>
+<td><code>-2.2440</code></td>
+</tr>
+<tr>
+<td><code>rocker</code></td>
+<td><code>[1.1536, 0.3973, 0]</code></td>
+<td><code>0.1163 rad</code> (<code>6.67°</code>)</td>
+<td><code>[0.8915, 0.1042, 0]</code></td>
+<td><code>-2.2440</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="state-2-quarter-turn-t-05texts">State 2 — <code>"Quarter Turn"</code> ($t = 0.5\,\text{s}$)<a class="headerlink" href="#state-2-quarter-turn-t-05texts" title="Permanent link">&para;</a></h4>
+<p><em>Notes:</em> <code>"Crank at 90 deg (t = 0.5 s)"</code></p>
+<table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Position $[x, y, z]$ (m)</th>
+<th>Angle $\phi$</th>
+<th>Linear Velocity $[v_x, v_y, v_z]$ (m/s)</th>
+<th>Angular Velocity $\omega_z$ (rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank</code></td>
+<td><code>[0.0000, 0.2500, 0]</code></td>
+<td><code>1.5708 rad</code> (<code>90.00°</code>)</td>
+<td><code>[-0.7854, 0.0000, 0]</code></td>
+<td><code>3.1416</code></td>
+</tr>
+<tr>
+<td><code>coupler</code></td>
+<td><code>[0.4822, 0.6323, 0]</code></td>
+<td><code>0.2677 rad</code> (<code>15.34°</code>)</td>
+<td><code>[-1.5096, -0.2232, 0]</code></td>
+<td><code>-0.4629</code></td>
+</tr>
+<tr>
+<td><code>rocker</code></td>
+<td><code>[1.0822, 0.3823, 0]</code></td>
+<td><code>0.2990 rad</code> (<code>17.13°</code>)</td>
+<td><code>[-0.7242, -0.2232, 0]</code></td>
+<td><code>1.8945</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="state-3-half-turn-t-10texts">State 3 — <code>"Half Turn"</code> ($t = 1.0\,\text{s}$)<a class="headerlink" href="#state-3-half-turn-t-10texts" title="Permanent link">&para;</a></h4>
+<p><em>Notes:</em> <code>"Crank at 180 deg (t = 1.0 s)"</code></p>
+<table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Position $[x, y, z]$ (m)</th>
+<th>Angle $\phi$</th>
+<th>Linear Velocity $[v_x, v_y, v_z]$ (m/s)</th>
+<th>Angular Velocity $\omega_z$ (rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank</code></td>
+<td><code>[-0.2500, 0.0000, 0]</code></td>
+<td><code>3.1416 rad</code> (<code>180.00°</code>)</td>
+<td><code>[0.0000, -0.7854, 0]</code></td>
+<td><code>3.1416</code></td>
+</tr>
+<tr>
+<td><code>coupler</code></td>
+<td><code>[-0.0221, 0.1469, 0]</code></td>
+<td><code>0.2981 rad</code> (<code>17.08°</code>)</td>
+<td><code>[-0.1357, -1.1292, 0]</code></td>
+<td><code>0.9240</code></td>
+</tr>
+<tr>
+<td><code>rocker</code></td>
+<td><code>[0.8279, 0.1469, 0]</code></td>
+<td><code>1.1948 rad</code> (<code>68.46°</code>)</td>
+<td><code>[-0.1357, -0.3438, 0]</code></td>
+<td><code>0.9240</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="kinematic-instrumentation-architecture">Kinematic &amp; Instrumentation Architecture<a class="headerlink" href="#kinematic-instrumentation-architecture" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    DRV[&quot;crank_drive (phi = pi*t)&quot;]
+    CRK[&quot;crank (L2 = 0.5 m)&quot;]
+    CPL[&quot;coupler (L3 = 1.0 m)&quot;]
+    RCK[&quot;rocker (L4 = 0.8 m)&quot;]
+    GND[&quot;ground (L1 = 1.2 m)&quot;]
+
+    DRV -. &quot;driver&quot; .-&gt; CRK
+    GND -- &quot;crank_pivot&quot; --&gt; CRK
+    CRK -- &quot;crank_pin&quot; --&gt; CPL
+    CPL -- &quot;rocker_pin&quot; --&gt; RCK
+    RCK -- &quot;rocker_pivot&quot; --&gt; GND
+
+    AP1[&quot;coupler_mid_pt [0, 0, 0]&quot;]
+    AP2[&quot;rocker_tip_pt [0, 0.4, 0]&quot;]
+    POI1[&quot;POI: coupler_midpoint (Sensors + 3D Trail)&quot;]
+    POI2[&quot;POI: rocker_tip (Sensors + 3D Trail)&quot;]
+    ST[&quot;Saved States: Initial / Quarter Turn / Half Turn&quot;]
+
+    CPL --&gt; AP1 --&gt; POI1
+    RCK --&gt; AP2 --&gt; POI2
+    CRK -. &quot;snapshots&quot; .-&gt; ST
+    CPL -. &quot;snapshots&quot; .-&gt; ST
+    RCK -. &quot;snapshots&quot; .-&gt; ST
+</code></pre>
+<hr />
+<h2 id="4-governing-equations-analytical-verification">4. Governing Equations &amp; Analytical Verification<a class="headerlink" href="#4-governing-equations-analytical-verification" title="Permanent link">&para;</a></h2>
+<h3 id="link-lengths-grashof-mobility-criterion">Link Lengths &amp; Grashof Mobility Criterion<a class="headerlink" href="#link-lengths-grashof-mobility-criterion" title="Permanent link">&para;</a></h3>
+<p>Reading the distances between the revolute joint local anchor points directly gives the four link lengths:</p>
+<p>$$
+L_1 = 1.20\,\text{m}\;\text{(ground)}, \quad L_2 = 0.50\,\text{m}\;\text{(crank)}, \quad L_3 = 1.00\,\text{m}\;\text{(coupler)}, \quad L_4 = 0.80\,\text{m}\;\text{(rocker)}
+$$</p>
+<p>Testing the Grashof condition with shortest link $s = L_2 = 0.50\,\text{m}$, longest link $l = L_1 = 1.20\,\text{m}$, and intermediate links $p = 1.00\,\text{m}$, $q = 0.80\,\text{m}$:</p>
+<p>$$
+s + l = 0.50 + 1.20 = 1.70\,\text{m} \;&lt;\; p + q = 1.00 + 0.80 = 1.80\,\text{m}
+$$</p>
+<p>Because $s + l &lt; p + q$ and the shortest link ($L_2$) is adjacent to ground ($L_1$), the mechanism is a <strong>Grashof crank-rocker</strong>: <code>crank</code> rotates continuously without lockup while <code>rocker</code> oscillates smoothly between finite limits.</p>
+<h3 id="exact-initial-loop-closure-velocity-verification">Exact Initial Loop-Closure &amp; Velocity Verification<a class="headerlink" href="#exact-initial-loop-closure-velocity-verification" title="Permanent link">&para;</a></h3>
+<p>At $t = 0$ ($\phi_2 = 0$), the crank pin $A$ lies at $[L_2, 0]^T = [0.50, 0]^T\,\text{m}$, so its distance to the ground rocker pivot $O_4 = [1.20, 0]^T\,\text{m}$ is $d = L_1 - L_2 = 0.70\,\text{m}$. Applying the law of cosines to triangle $A B O_4$ (sides $d = 0.70$, $L_3 = 1.00$, $L_4 = 0.80$):</p>
+<p>$$
+\cos\phi_3 = \frac{d^2 + L_3^2 - L_4^2}{2 d L_3} = \frac{0.49 + 1.00 - 0.64}{1.40} = \frac{17}{28} \approx 0.607143 \implies \phi_3 = \arccos\!\left(\frac{17}{28}\right) \approx 0.918336\,\text{rad}\;(52.62^\circ)
+$$</p>
+<p>This reproduces the authored <code>coupler</code> angle (<code>0.9183 rad</code>), the <code>coupler_midpoint</code> coordinates:</p>
+<p>$$
+x_{\text{mid}} = 0.50 + 0.50\cos\phi_3 = \frac{45}{56} = 0.8036\,\text{m}, \qquad y_{\text{mid}} = 0.50\sin\phi_3 = 0.3973\,\text{m}
+$$</p>
+<p>and the <code>rocker_tip</code> coordinates (which coincide with <code>rocker_pin</code> $B$):</p>
+<p>$$
+x_B = 0.50 + 1.00\cos\phi_3 = 1.1071\,\text{m}, \qquad y_B = 1.00\sin\phi_3 = 0.7946\,\text{m}
+$$</p>
+<p>Because the rocker's local $+y$-axis points from <code>rocker_pivot</code> (<code>[0, -0.4, 0]</code>) to <code>rocker_tip_pt</code> (<code>[0, 0.4, 0]</code>), rotating the rocker by $\phi_4$ maps local $+y$ to $[-\sin\phi_4, \cos\phi_4]^T$, giving:</p>
+<p>$$
+\phi_4 = \arcsin\!\left(\frac{1.20 - x_B}{0.80}\right) = \arcsin(0.116071) \approx 0.116334\,\text{rad}\;(6.67^\circ)
+$$</p>
+<h3 id="rigid-body-lever-verification-on-rocker_tip">Rigid-Body Lever Verification on <code>rocker_tip</code><a class="headerlink" href="#rigid-body-lever-verification-on-rocker_tip" title="Permanent link">&para;</a></h3>
+<p>Since <code>rocker</code> pivots purely about fixed ground pin $O_4$, its center of mass lies at radius $r_{\text{COM}} = 0.40\,\text{m}$ from $O_4$ while <code>rocker_tip</code> lies at exact radius $r_{\text{tip}} = L_4 = 0.80\,\text{m} = 2\,r_{\text{COM}}$ along the same radial line. Therefore, at every instant:</p>
+<p>$$
+\mathbf{v}_{\text{rocker\_tip}}(t) = 2\,\mathbf{v}_{\text{rocker}}(t), \qquad (x_{\text{rocker\_tip}} - 1.20)^2 + y_{\text{rocker\_tip}}^2 \equiv (0.80)^2
+$$</p>
+<p>Checking the verified signal table at $t = 0$ confirms this identity immediately:
+- <code>rocker.velocity</code> $= [0.8915, 0.1042]\,\text{m/s}$ $\implies$ <code>rocker_tip.point_velocity</code> $= [1.7831, 0.2084]\,\text{m/s}$ (exact $2\times$ scaling!).
+- Maximum <code>rocker_tip.point_position.y</code> $= 0.8000\,\text{m}$ (exact radius $L_4$ as the rocker sweeps through vertical $\phi_4 = 0$).</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the example:</strong> Load <strong>File &gt; Examples &gt; Diagrams &amp; Analysis &gt; Sensors, Trails &amp; Pose States</strong> (<code>assets/examples/diagrams/sensors_trails_and_states.msim</code>).</li>
+<li><strong>Inspect the Hierarchy &amp; Attachment Points:</strong></li>
+<li>Expand <code>coupler</code> and <code>rocker</code> in the <strong>Model</strong> tree to see their child <code>AttachmentPoint</code> entities (<code>coupler_mid_pt</code> and <code>rocker_tip_pt</code>).</li>
+<li>Select <code>coupler_midpoint</code> and <code>rocker_tip</code> under Points of Interest and verify in <strong>Properties</strong> that each references its parent body and attachment point.</li>
+<li><strong>Preview the 3 Saved Pose States:</strong></li>
+<li>Switch to the <strong>States</strong> tab behind the 3D Viewport.</li>
+<li>Click through <strong><code>Initial</code></strong>, <strong><code>Quarter Turn</code></strong>, and <strong><code>Half Turn</code></strong> in the master list—watch the 3D Viewport preview each configuration non-destructively while the per-body pose &amp; velocity table updates and the live assembly checker confirms zero constraint error.</li>
+<li><em>(Optional)</em> Click <strong>Export</strong> on any state to see how <code>.msimstate</code> JSON snapshots can be shared across models.</li>
+<li><strong>Enable 3D Motion Trails &amp; Run (<code>F5</code>):</strong></li>
+<li>Click the <strong>Trails</strong> toggle on the bottom <strong>Timeline</strong> bar (or in Viewport <strong>Overlays</strong>).</li>
+<li>Press <strong><code>F5</code></strong> to run the $4.0\,\text{s}$ kinematic analysis (two full crank revolutions).</li>
+<li>Watch the two glowing 3D path ribbons trace out simultaneously in the Viewport: a closed loop around the coupler workspace (<code>coupler_midpoint</code>) and a crisp circular arc (<code>rocker_tip</code>).</li>
+<li><strong>Inspect the Sensors Panel &amp; Export CSV:</strong></li>
+<li>Open the <strong>Sensors</strong> panel (<code>points</code>) in the bottom dock and scrub the <strong>Timeline</strong> across $t = 0.0\,\text{s}$, $t = 0.5\,\text{s}$, and $t = 1.0\,\text{s}$—verify that the live coordinates match the three saved Pose States identically!</li>
+<li>Click <strong>History of the selected point as CSV</strong> to export the complete $401$-sample trajectory of <code>coupler_midpoint</code> or <code>rocker_tip</code>.</li>
+<li><strong>Plot the Coupler Curve in 2D:</strong></li>
+<li>Open <strong>Plot 1</strong>, set the <strong>X axis</strong> to <code>coupler_midpoint.point_position.x</code>, add Y curve <code>coupler_midpoint.point_position.y</code>, and enable <strong>Equal axes</strong> to view a scaled 2D engineering drawing of the coupler curve.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless execution (<code>msim-editor --headless</code>):</p>
+<ul>
+<li><strong>Execution:</strong> <code>state = finished</code>, <code>400 / 400</code> steps (<code>final_time = 4.0 s</code>), <code>401</code> samples, <code>0</code> invalid samples, <code>147</code> recorded signals, <code>0</code> errors/warnings.</li>
+<li><strong>Constraint accuracy (final step):</strong> Max position residual $= 4.1784 \times 10^{-12}$, max velocity residual $= 3.4694 \times 10^{-16}$.</li>
+<li><strong>Periodicity check:</strong> Because the crank completes exactly 2 revolutions ($4\pi = 12.5664\,\text{rad}$), every non-angle body and POI signal returns to its exact $t = 0$ value at $t = 4.0\,\text{s}$, and kinetic energy returns identically (<code>KE: 2.5334 -&gt; 2.5334 J</code>, <code>balance_drift = 0.001554 J</code>).</li>
+</ul>
+<h3 id="key-recorded-signals-bodies-driver-points-of-interest">Key Recorded Signals (Bodies, Driver &amp; Points of Interest)<a class="headerlink" href="#key-recorded-signals-bodies-driver-points-of-interest" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start ($t=0$)</th>
+<th>End ($t=4\,\text{s}$)</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank.position.phi</code></td>
+<td>rad</td>
+<td><code>0.0000</code></td>
+<td><code>12.5664</code></td>
+<td><code>0.0000</code></td>
+<td><code>12.5664</code></td>
+<td><code>6.2832</code></td>
+<td><code>7.2597</code></td>
+</tr>
+<tr>
+<td><code>crank.velocity.phi</code></td>
+<td>rad/s</td>
+<td><code>3.1416</code></td>
+<td><code>3.1416</code></td>
+<td><code>3.1416</code></td>
+<td><code>3.1416</code></td>
+<td><code>3.1416</code></td>
+<td><code>3.1416</code></td>
+</tr>
+<tr>
+<td><code>crank_drive.driver_effort.value</code></td>
+<td>N·m</td>
+<td><code>-5.0854</code></td>
+<td><code>-5.0854</code></td>
+<td><code>-5.1551</code></td>
+<td><code>2.5432</code></td>
+<td><code>-0.0127</code></td>
+<td><code>1.8185</code></td>
+</tr>
+<tr>
+<td><code>coupler.position.phi</code></td>
+<td>rad</td>
+<td><code>0.9183</code></td>
+<td><code>0.9183</code></td>
+<td><code>0.2045</code></td>
+<td><code>1.2530</code></td>
+<td><code>0.6398</code></td>
+<td><code>0.7399</code></td>
+</tr>
+<tr>
+<td><code>rocker.position.phi</code></td>
+<td>rad</td>
+<td><code>0.1163</code></td>
+<td><code>0.1163</code></td>
+<td><code>-0.0886</code></td>
+<td><code>1.2634</code></td>
+<td><code>0.6757</code></td>
+<td><code>0.8246</code></td>
+</tr>
+<tr>
+<td><code>coupler_midpoint.point_position.x</code></td>
+<td>m</td>
+<td><code>0.8036</code></td>
+<td><code>0.8036</code></td>
+<td><code>-0.0245</code></td>
+<td><code>0.8595</code></td>
+<td><code>0.3761</code></td>
+<td><code>0.4834</code></td>
+</tr>
+<tr>
+<td><code>coupler_midpoint.point_position.y</code></td>
+<td>m</td>
+<td><code>0.3973</code></td>
+<td><code>0.3973</code></td>
+<td><code>-0.0822</code></td>
+<td><code>0.6384</code></td>
+<td><code>0.2771</code></td>
+<td><code>0.3774</code></td>
+</tr>
+<tr>
+<td><code>coupler_midpoint.point_velocity.x</code></td>
+<td>m/s</td>
+<td><code>0.8915</code></td>
+<td><code>0.8915</code></td>
+<td><code>-1.5131</code></td>
+<td><code>1.2504</code></td>
+<td><code>0.0022</code></td>
+<td><code>0.9770</code></td>
+</tr>
+<tr>
+<td><code>coupler_midpoint.point_velocity.y</code></td>
+<td>m/s</td>
+<td><code>0.8896</code></td>
+<td><code>0.8896</code></td>
+<td><code>-1.2885</code></td>
+<td><code>1.1892</code></td>
+<td><code>0.0022</code></td>
+<td><code>0.8112</code></td>
+</tr>
+<tr>
+<td><code>rocker_tip.point_position.x</code></td>
+<td>m</td>
+<td><code>1.1071</code></td>
+<td><code>1.1071</code></td>
+<td><code>0.4375</code></td>
+<td><code>1.2708</code></td>
+<td><code>0.7509</code></td>
+<td><code>0.8067</code></td>
+</tr>
+<tr>
+<td><code>rocker_tip.point_position.y</code></td>
+<td>m</td>
+<td><code>0.7946</code></td>
+<td><code>0.7946</code></td>
+<td><code>0.2421</code></td>
+<td><code>0.8000</code></td>
+<td><code>0.5541</code></td>
+<td><code>0.5928</code></td>
+</tr>
+<tr>
+<td><code>rocker_tip.point_velocity.x</code></td>
+<td>m/s</td>
+<td><code>1.7831</code></td>
+<td><code>1.7831</code></td>
+<td><code>-1.4611</code></td>
+<td><code>2.0249</code></td>
+<td><code>0.0044</code></td>
+<td><code>1.0243</code></td>
+</tr>
+<tr>
+<td><code>rocker_tip.point_velocity.y</code></td>
+<td>m/s</td>
+<td><code>0.2084</code></td>
+<td><code>0.2084</code></td>
+<td><code>-1.1835</code></td>
+<td><code>1.0848</code></td>
+<td><code>0.0005</code></td>
+<td><code>0.6864</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Capture a Fourth Pose State (<code>Three-Quarter Turn</code>):</strong> Scrub the <strong>Timeline</strong> to $t = 1.50\,\text{s}$ ($\phi_{\text{crank}} = 270^\circ = 4.7124\,\text{rad}$), switch to the <strong>States</strong> tab, and click <strong>Capture from playback</strong> to add a <strong><code>Three-Quarter Turn</code></strong> snapshot. Confirm that its live position and velocity constraint residuals read near $10^{-16}$!</li>
+<li><strong>Add an Off-Axis Coupler Tracer Point:</strong> Add a new child <code>AttachmentPoint</code> on <code>coupler</code> at local position <code>[0.0, 0.35, 0.0]</code> (a triangular offset above the coupler centerline) and attach a third <code>PointOfInterest</code> to it. Re-run with <strong>Trails</strong> enabled to see how moving the tracer point perpendicular to the coupler line dramatically reshapes the coupler curve into a sharp loop or D-shape!</li>
+<li><strong>Inspect Required Driving Torque (<code>driver_effort</code>):</strong> Plot <code>crank_drive.driver_effort.value</code> vs. <code>time</code> in <strong>Plot 1</strong> alongside <code>rocker.velocity.phi</code>. Even in pure kinematic mode with zero gravity, <code>msim-core</code> solves the inverse dynamics reaction torque required to maintain constant crank speed $\dot{\phi} = \pi\,\text{rad/s}$ against the links' inertia—peaking at <code>-5.155 N·m</code> near $t = 0$ and $t = 2\,\text{s}$ where the coupler and rocker experience peak inertial acceleration!</li>
+</ol>
+<hr />
+<p><strong>Related Documentation:</strong>
+- <a href="../../../simulation-and-analysis/">Simulation, Playback, Plots, FFT Spectrum &amp; Matrices</a>
+- <a href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control</a>
+- Previous example: <a href="../fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+- Next example: <a href="../signal_filtering_and_scripting/">Signal Filtering &amp; Lua Analytics</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../fft_spectrum_analysis/" class="btn btn-neutral float-left" title="FFT Spectrum Analysis"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../signal_filtering_and_scripting/" class="btn btn-neutral float-right" title="Signal Filtering & Lua Analytics">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../fft_spectrum_analysis/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../signal_filtering_and_scripting/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

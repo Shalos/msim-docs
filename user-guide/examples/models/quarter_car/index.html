@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/models/quarter_car/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Quarter Car Suspension - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Quarter Car Suspension";
+        var mkdocs_page_input_path = "user-guide\\examples\\models\\quarter_car.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/models/quarter_car/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Mechanism Models (13)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Quarter Car Suspension</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Mechanism Models (13)</li>
+      <li class="breadcrumb-item active">Quarter Car Suspension</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/models/quarter_car.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../cardan_shaft/" class="btn btn-neutral float-left" title="Cardan Shaft"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../spring_pendulum2d/" class="btn btn-neutral float-right" title="2D Spring Pendulum">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="quarter-car-suspension">Quarter Car Suspension<a class="headerlink" href="#quarter-car-suspension" title="Permanent link">&para;</a></h1>
+<p>A classic two-degree-of-freedom automotive vertical suspension model combining a sprung chassis mass, an unsprung wheel assembly, two coaxial spatial prismatic guides, a damped suspension strut, and an undamped pneumatic tire spring under Z-up gravity.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/models/quarter_car.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Mechanism Models</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Spatial 3D (<code>Z-up</code>)</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>3 bodies (1 ground, 2 moving) · 2 joints · 16 constraints · <strong>2 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Force Elements</strong></td>
+<td>2 linear spring-dampers (<code>suspension</code>, <code>tire</code>) · 1 gravity (<code>[0, 0, -9.8]</code> m/s²)</td>
+</tr>
+<tr>
+<td><strong>Time Settings</strong></td>
+<td>Duration $t_{\text{end}} = 4.0\text{ s}$ · Step size $\Delta t = 0.01\text{ s}$ (400 steps)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Stabilization</strong></td>
+<td>Baumgarte stabilization enabled ($\alpha = 1$, $\beta = 1$), <code>kinematic_tolerance = 0.0001</code></td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in degrees)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>2-DOF coupled vibration modes (body bounce vs. wheel hop), static-equilibrium settling, viscous energy dissipation, child visual meshes (<code>wheel_tire</code>, <code>wheel_rim</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives<a class="headerlink" href="#1-physical-overview-learning-objectives" title="Permanent link">&para;</a></h2>
+<p>The <strong>quarter-car model</strong> is the foundational benchmark in vehicle ride and handling dynamics. It isolates one corner of a passenger vehicle into two vertically translating lumped masses:</p>
+<ol>
+<li>The <strong>sprung mass</strong> (<code>body</code>, $m_s = 250\text{ kg}$), representing one quarter of the vehicle chassis.</li>
+<li>The <strong>unsprung mass</strong> (<code>wheel</code>, $m_u = 35\text{ kg}$), representing the wheel, tire, brake, and hub assembly.</li>
+</ol>
+<p>The chassis is released $50\text{ mm}$ above its static equilibrium height while the wheel starts at static equilibrium on the tire spring. As the chassis settles, the suspension damper dissipates the initial elastic-gravitational excess energy and excites both the low-frequency <strong>body-bounce mode</strong> ($\approx 1.21\text{ Hz}$) and the high-frequency <strong>wheel-hop mode</strong> ($\approx 11.29\text{ Hz}$).</p>
+<h3 id="learning-objectives">Learning Objectives<a class="headerlink" href="#learning-objectives" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Understand how serial spatial prismatic joints constrain 3D rigid bodies to pure 1-axis translation while removing 5 DOF per joint (see <a href="../../../../technical/msim-core/03-spatial-constraints/">Spatial Constraints</a>).</li>
+<li>Model multi-stage compliant assemblies using coaxial linear spring-damper elements (see <a href="../../../../technical/msim-core/05-dynamics-and-forces/">Dynamics and Applied Forces</a>).</li>
+<li>Verify coupled 2-DOF natural frequencies, static-equilibrium deflections, and viscous energy dissipation against analytical predictions.</li>
+<li>Inspect child visual meshes attached to a single dynamic rigid body without adding extra coordinates or constraints.</li>
+</ul>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ (kg·m²)</th>
+<th>Initial Position $[x, y, z]$ (m)</th>
+<th>Initial Orientation $[w, x, y, z]$</th>
+<th>Initial Velocity $\mathbf{v}$ / $\boldsymbol{\omega}$</th>
+<th>Gravity</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1, 1, 1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[1, 0, 0, 0]$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/quarter_car/ground.glb</code></td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>No</td>
+<td>$250.0$</td>
+<td>$[25, 25, 25]$</td>
+<td>$[0, 0, 0.6794]$</td>
+<td>$[1, 0, 0, 0]$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/quarter_car/body.glb</code></td>
+</tr>
+<tr>
+<td><code>wheel</code></td>
+<td>No</td>
+<td>$35.0$</td>
+<td>$[1, 1.6, 1]$</td>
+<td>$[0, 0, 0.2825]$</td>
+<td>$[1, 0, 0, 0]$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td>None (uses child meshes)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Child Visual Mesh Entities</strong> (rigidly parented to <code>wheel</code> at local offset $[0, 0, 0]$, identity rotation, unit scale):</p>
+<ul>
+<li><code>wheel_tire</code> — <code>meshes/quarter_car/wheel_tire.glb</code></li>
+<li><code>wheel_rim</code> — <code>meshes/quarter_car/wheel_rim.glb</code></li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> This example defines <strong>0 attachment points</strong>; all joints and spring-dampers anchor directly to body centers of mass (<code>[0, 0, 0]</code>).</p>
+</blockquote>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Constraints Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jnt1</code></td>
+<td><code>prismatic</code></td>
+<td><code>ground</code></td>
+<td><code>body</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, -1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, -1]$</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>jnt2</code></td>
+<td><code>prismatic</code></td>
+<td><code>body</code></td>
+<td><code>wheel</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, -1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, -1]$</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Both prismatic joints define their sliding axis along local $[0, 0, -1]$ (vertical $Z$-axis), locking all horizontal translations ($x, y$) and all three rotational coordinates for both <code>body</code> and <code>wheel</code>.</p>
+<h3 id="degrees-of-freedom-accounting">Degrees-of-Freedom Accounting<a class="headerlink" href="#degrees-of-freedom-accounting" title="Permanent link">&para;</a></h3>
+<p>Matches <code>sim.validate</code> (<code>valid = True</code>, 0 errors, 0 warnings):</p>
+<table>
+<thead>
+<tr>
+<th>Contribution</th>
+<th>Count</th>
+<th>Calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spatial generalized coordinates</td>
+<td>$+18$</td>
+<td>$3\text{ bodies} \times 6\text{ spatial DOF}$</td>
+</tr>
+<tr>
+<td>Ground lock constraints</td>
+<td>$-6$</td>
+<td>$1\text{ fixed body} \times 6$</td>
+</tr>
+<tr>
+<td>Prismatic joint constraints</td>
+<td>$-10$</td>
+<td>$2\text{ joints} \times 5\text{ equations}$</td>
+</tr>
+<tr>
+<td>Motion drivers</td>
+<td>$0$</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Net Degrees of Freedom</strong></td>
+<td><strong>$2$</strong></td>
+<td>$18 - 16 = 2$ ($z_{\text{body}}$ and $z_{\text{wheel}}$)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="kinematic-force-topology">Kinematic &amp; Force Topology<a class="headerlink" href="#kinematic-force-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart TD
+    G[&quot;ground (fixed)&lt;br/&gt;z = 0 m&quot;]
+    B[&quot;body (sprung mass)&lt;br/&gt;m_s = 250 kg, z_0 = 0.6794 m&quot;]
+    W[&quot;wheel (unsprung mass)&lt;br/&gt;m_u = 35 kg, z_0 = 0.2825 m&quot;]
+    WT[&quot;wheel_tire &amp; wheel_rim&lt;br/&gt;(child visual meshes)&quot;]
+
+    G -- &quot;jnt1: Prismatic (Z-axis, -5 DOF)&quot; --&gt; B
+    B -- &quot;jnt2: Prismatic (Z-axis, -5 DOF)&quot; --&gt; W
+    W -. &quot;suspension: k=16000 N/m, c=1000 N·s/m, l_0=0.5 m&quot; .- B
+    G -. &quot;tire: k=160000 N/m, c=0, l_0=0.3 m&quot; .- W
+    W --- WT
+</code></pre>
+<hr />
+<h2 id="3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements<a class="headerlink" href="#3-forces-drivers-sensors-plots-analysis-elements" title="Permanent link">&para;</a></h2>
+<h3 id="linear-spring-dampers">Linear Spring-Dampers<a class="headerlink" href="#linear-spring-dampers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$</th>
+<th>$\mathbf{p}_j$</th>
+<th>Stiffness $k$ (N/m)</th>
+<th>Damping $c$ (N·s/m)</th>
+<th>Free Length $l_0$ (m)</th>
+<th>Actuator Force (N)</th>
+<th>Enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>suspension</code></td>
+<td><code>wheel</code></td>
+<td><code>body</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$16000$</td>
+<td>$1000$</td>
+<td>$0.5$</td>
+<td>$0$</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>tire</code></td>
+<td><code>ground</code></td>
+<td><code>wheel</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$160000$</td>
+<td>$0$</td>
+<td>$0.3$</td>
+<td>$0$</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gravity-other-elements">Gravity &amp; Other Elements<a class="headerlink" href="#gravity-other-elements" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Gravity force (<code>gravity</code>):</strong> Enabled on all bodies, $\mathbf{g} = [0, 0, -9.8]\text{ m/s}^2$ (<code>settings.gravity</code> is <code>[0, 0, 0]</code>; gravity is applied via the dedicated force entity).</li>
+<li><strong>Motion Drivers:</strong> None.</li>
+<li><strong>Sensors / POIs / Colliders / Signal Blocks / Scripts:</strong> None (standard body and spring-damper signals are automatically recorded—189 signals total).</li>
+</ul>
+<hr />
+<h2 id="4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics<a class="headerlink" href="#4-governing-equations-mechanics" title="Permanent link">&para;</a></h2>
+<p>Because both prismatic joints eliminate lateral motion and rotation, the spatial DAE system reduces exactly to two coupled vertical equations of motion in the sprung height $z_s(t) = z_{\text{body}}$ and unsprung height $z_u(t) = z_{\text{wheel}}$ (with $z_s &gt; z_u &gt; 0$):</p>
+<p>$$
+m_s \ddot{z}_s = -k_s \bigl((z_s - z_u) - l_{0,s}\bigr) - c_s (\dot{z}_s - \dot{z}_u) - m_s g
+$$</p>
+<p>$$
+m_u \ddot{z}_u = k_s \bigl((z_s - z_u) - l_{0,s}\bigr) + c_s (\dot{z}_s - \dot{z}_u) - k_t (z_u - l_{0,t}) - m_u g
+$$</p>
+<h3 id="static-equilibrium">Static Equilibrium<a class="headerlink" href="#static-equilibrium" title="Permanent link">&para;</a></h3>
+<p>Setting $\ddot{z}_s = \ddot{z}_u = \dot{z}_s = \dot{z}_u = 0$ yields the exact static equilibrium positions:</p>
+<p>$$
+z_{u,\text{eq}} = l_{0,t} - \frac{(m_s + m_u) g}{k_t} = 0.3 - \frac{(250 + 35)(9.8)}{160000} = 0.282544\text{ m}
+$$</p>
+<p>$$
+l_{s,\text{eq}} = l_{0,s} - \frac{m_s g}{k_s} = 0.5 - \frac{250(9.8)}{16000} = 0.346875\text{ m}
+$$</p>
+<p>$$
+z_{s,\text{eq}} = z_{u,\text{eq}} + l_{s,\text{eq}} = 0.629419\text{ m}
+$$</p>
+<p>At $t = 0$, the wheel begins at $z_u(0) = 0.2825\text{ m} \approx z_{u,\text{eq}}$ (bearing the full static vehicle corner weight $2793\text{ N}$), while the chassis starts at $z_s(0) = 0.6794\text{ m}$—an initial upward offset of $\Delta z_0 = +0.050\text{ m}$ above equilibrium.</p>
+<h3 id="linearized-modal-dynamics-energy-balance">Linearized Modal Dynamics &amp; Energy Balance<a class="headerlink" href="#linearized-modal-dynamics-energy-balance" title="Permanent link">&para;</a></h3>
+<p>Defining perturbations $u_s = z_s - z_{s,\text{eq}}$ and $u_u = z_u - z_{u,\text{eq}}$, the homogeneous matrix system is:</p>
+<p>$$
+\begin{bmatrix} m_s &amp; 0 \\ 0 &amp; m_u \end{bmatrix} \begin{bmatrix} \ddot{u}_s \\ \ddot{u}_u \end{bmatrix}
++ \begin{bmatrix} c_s &amp; -c_s \\ -c_s &amp; c_s \end{bmatrix} \begin{bmatrix} \dot{u}_s \\ \dot{u}_u \end{bmatrix}
++ \begin{bmatrix} k_s &amp; -k_s \\ -k_s &amp; k_s + k_t \end{bmatrix} \begin{bmatrix} u_s \\ u_u \end{bmatrix}
+= \begin{bmatrix} 0 \\ 0 \end{bmatrix}
+$$</p>
+<p>Solving the undamped eigenvalue problem $\det(\mathbf{K} - \omega^2 \mathbf{M}) = 0$ produces the two well-separated ride modes:</p>
+<ul>
+<li><strong>Mode 1 (Body Bounce):</strong> $\omega_1 \approx 7.62\text{ rad/s}$ ($f_1 \approx 1.21\text{ Hz}$), with uncoupled sprung damping ratio $\zeta_s = \frac{c_s}{2\sqrt{k_s m_s}} = \frac{1000}{4000} = 0.25$ (underdamped ride-comfort tuning).</li>
+<li><strong>Mode 2 (Wheel Hop):</strong> $\omega_2 \approx 70.95\text{ rad/s}$ ($f_2 \approx 11.29\text{ Hz}$), dominated by the stiff tire spring $k_t = 10 k_s$ acting on the light unsprung mass $m_u$.</li>
+</ul>
+<p>Because the initial state is displaced purely by $\Delta z_0 = 0.05\text{ m}$ in the suspension strut relative to static equilibrium, the total mechanical energy available to be dissipated as heat in the shock absorber is:</p>
+<p>$$
+E_{\text{diss},\infty} = \frac{1}{2} k_s (\Delta z_0)^2 = \frac{1}{2}(16000)(0.05)^2 = 20.00\text{ J}
+$$</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> In <code>msim-gui</code>, open <code>assets/examples/models/quarter_car.msim</code> via <strong>File → Open Example → Models → Quarter Car Suspension</strong>.</li>
+<li><strong>Inspect the Viewport:</strong> Confirm the <strong>Z-up</strong> orientation in the 3D Viewport. Notice how <code>wheel</code> contains the child visual meshes <code>wheel_tire</code> and <code>wheel_rim</code> under the Scene Outliner, while the physical spring-damper lines connect <code>ground → wheel</code> (<code>tire</code>) and <code>wheel → body</code> (<code>suspension</code>).</li>
+<li><strong>Inspect the Diagram &amp; Properties:</strong></li>
+<li>Open the <strong>Diagram</strong> view to verify the serial chain <code>ground —[jnt1]— body —[jnt2]— wheel</code> paired with the parallel compliance paths <code>tire</code> and <code>suspension</code>.</li>
+<li>Select <code>suspension</code> in the Outliner and inspect its <strong>Properties</strong> panel ($k = 16000\text{ N/m}$, $c = 1000\text{ N·s/m}$, $l_0 = 0.5\text{ m}$), then compare with <code>tire</code> ($k = 160000\text{ N/m}$, $c = 0$, $l_0 = 0.3\text{ m}$).</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> to verify <code>DOF = 2</code> and zero initial constraint error, then press <strong>Run</strong> (<code>4.0 s</code>, $\Delta t = 0.01\text{ s}$).</li>
+<li><strong>Plot Key Signals:</strong> Open the <strong>Plots</strong> panel (see <a href="../../../simulation-and-analysis/">Simulation and Analysis</a>) and compare:</li>
+<li><code>body.position.z</code> and <code>wheel.position.z</code> to observe the slow damped body bounce versus the fast low-amplitude wheel-hop transient.</li>
+<li><code>suspension.spring_damper.force</code> and <code>tire.spring_damper.force</code> to verify convergence toward the static corner loads ($2450\text{ N}$ and $2793\text{ N}$).</li>
+<li><strong>Energy</strong> breakdown to confirm mechanical energy decays smoothly as <code>Dissipated</code> climbs to $20.0\text{ J}$.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code> execution (<code>state = finished</code>, <code>400/400</code> steps, <code>401</code> samples, <code>0</code> invalid samples, <code>189</code> recorded signals, <code>0</code> failures/warnings).</p>
+<h3 id="constraint-energy-verification">Constraint &amp; Energy Verification<a class="headerlink" href="#constraint-energy-verification" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Initial constraint residual:</strong> position $= 0$, velocity $= 0$.</li>
+<li><strong>Final-step max constraint residual:</strong> position $= 0$, velocity $= 0$.</li>
+<li><strong>Energy balance:</strong></li>
+<li>Kinetic energy: $0 \to 2.8681 \times 10^{-5}\text{ J}$ (effectively at rest by $t = 4\text{ s}$).</li>
+<li>Gravitational PE: $1761.4884 \to 1638.9812\text{ J}$ ($\Delta\text{PE} = -122.5072\text{ J}$).</li>
+<li>Elastic PE: $109.4558 \to 211.9631\text{ J}$ ($\Delta\text{Elastic} = +102.5073\text{ J}$).</li>
+<li>Total Mechanical Energy: $1870.9442 \to 1850.9443\text{ J}$ ($\Delta E_{\text{mech}} = -19.9999\text{ J}$).</li>
+<li>Viscous Dissipated Energy: $0 \to 19.998\text{ J}$ (matching the analytical $20.00\text{ J}$ prediction).</li>
+<li>External Work: $0\text{ J}$ · Balance drift: $0.048772\text{ J}$.</li>
+</ul>
+<h3 id="verified-signal-summary">Verified Signal Summary<a class="headerlink" href="#verified-signal-summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>body.position.z</code></td>
+<td>m</td>
+<td>$0.6794$</td>
+<td>$0.6294$</td>
+<td>$0.6047$</td>
+<td>$0.6794$</td>
+<td>$0.6303$</td>
+<td>$0.6304$</td>
+</tr>
+<tr>
+<td><code>body.velocity.z</code></td>
+<td>m/s</td>
+<td>$0$</td>
+<td>$0.0005$</td>
+<td>$-0.2853$</td>
+<td>$0.1409$</td>
+<td>$-0.0125$</td>
+<td>$0.0741$</td>
+</tr>
+<tr>
+<td><code>wheel.position.z</code></td>
+<td>m</td>
+<td>$0.2825$</td>
+<td>$0.2825$</td>
+<td>$0.2800$</td>
+<td>$0.2888$</td>
+<td>$0.2825$</td>
+<td>$0.2825$</td>
+</tr>
+<tr>
+<td><code>wheel.velocity.z</code></td>
+<td>m/s</td>
+<td>$0$</td>
+<td>$3.72 \times 10^{-5}$</td>
+<td>$-0.1474$</td>
+<td>$0.2316$</td>
+<td>$-4.72 \times 10^{-5}$</td>
+<td>$0.0223$</td>
+</tr>
+<tr>
+<td><code>suspension.spring_damper.length</code></td>
+<td>m</td>
+<td>$0.3969$</td>
+<td>$0.3469$</td>
+<td>$0.3244$</td>
+<td>$0.3969$</td>
+<td>$0.3477$</td>
+<td>$0.3479$</td>
+</tr>
+<tr>
+<td><code>suspension.spring_damper.force</code></td>
+<td>N</td>
+<td>$1650.0$</td>
+<td>$2449.65$</td>
+<td>$1650.0$</td>
+<td>$2854.71$</td>
+<td>$2448.98$</td>
+<td>$2453.23$</td>
+</tr>
+<tr>
+<td><code>tire.spring_damper.length</code></td>
+<td>m</td>
+<td>$0.2825$</td>
+<td>$0.2825$</td>
+<td>$0.2800$</td>
+<td>$0.2888$</td>
+<td>$0.2825$</td>
+<td>$0.2825$</td>
+</tr>
+<tr>
+<td><code>tire.spring_damper.force</code></td>
+<td>N</td>
+<td>$2793.0$</td>
+<td>$2792.64$</td>
+<td>$1785.19$</td>
+<td>$3206.14$</td>
+<td>$2793.03$</td>
+<td>$2797.10$</td>
+</tr>
+</tbody>
+</table>
+<p>All lateral positions (<code>x</code>, <code>y</code>), lateral velocities, and angular velocities (<code>wx</code>, <code>wy</code>, <code>wz</code>) remain identically $0$ throughout the simulation.</p>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Critical vs. Overdamped Shock Tuning:</strong> Increase <code>suspension</code> damping $c$ from $1000\text{ N·s/m}$ ($\zeta_s = 0.25$) to $4000\text{ N·s/m}$ ($\zeta_s = 1.0$, critical damping) and re-run. Observe how <code>body.position.z</code> settles monotonically to $0.6294\text{ m}$ without undershooting below equilibrium (<code>min</code> increases from $0.6047\text{ m}$ to $\approx 0.6294\text{ m}$), while peak initial damper force spikes.</li>
+<li><strong>Exciting Pure Wheel Hop:</strong> Set <code>body</code> initial height to equilibrium ($z = 0.6294\text{ m}$) and apply an initial upward velocity to <code>wheel</code> (e.g., $v_z = 0.5\text{ m/s}$, simulating hitting a sharp road bump). Reduce $\Delta t$ to $0.002\text{ s}$ to resolve the $11.3\text{ Hz}$ wheel-hop cycle cleanly and measure whether <code>tire.spring_damper.force</code> approaches zero (wheel lift-off).</li>
+<li><strong>Sport vs. Comfort Spring Rate:</strong> Double <code>suspension</code> stiffness to $k = 32000\text{ N/m}$ (adjusting initial <code>body.position.z</code> to stay $50\text{ mm}$ above the new static equilibrium $z_{s,\text{eq}} \approx 0.7060\text{ m}$). Verify that the bounce frequency rises by roughly $\sqrt{2}$ and peak chassis acceleration increases accordingly.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../cardan_shaft/" class="btn btn-neutral float-left" title="Cardan Shaft"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../spring_pendulum2d/" class="btn btn-neutral float-right" title="2D Spring Pendulum">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../cardan_shaft/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../spring_pendulum2d/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

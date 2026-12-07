@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/joints/distance_joint/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Distance Joint - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Distance Joint";
+        var mkdocs_page_input_path = "user-guide\\examples\\joints\\distance_joint.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/joints/distance_joint/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Joints (7)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Distance Joint</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-joint-purpose">1. Physical Overview &amp; Joint Purpose</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-springs-supporting-elements">3. Forces, Springs &amp; Supporting Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-constraint-equations-mechanics">4. Constraint Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Joints (7)</li>
+      <li class="breadcrumb-item active">Distance Joint</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/joints/distance_joint.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../cylindrical_joint/" class="btn btn-neutral float-left" title="Cylindrical Joint"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../universal_joint/" class="btn btn-neutral float-right" title="Universal Joint">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="distance-joint-distance_jointmsim">Distance Joint (<code>distance_joint.msim</code>)<a class="headerlink" href="#distance-joint-distance_jointmsim" title="Permanent link">&para;</a></h1>
+<p>A five-degree-of-freedom (5-DOF) spatial demonstration of a rigid massless link (<strong>distance / spherical–spherical joint</strong>) constraining a pendulum bob to move on a fixed $0.85\text{ m}$ sphere around an overhead tower anchor while leaving all three body rotations completely unconstrained.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/joints/distance_joint.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Joints (<code>joint</code>, <code>distance</code>, <code>spatial</code>, <code>conical-pendulum</code>)</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Spatial (3D), Y-up</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic (fixed-step RK4 DAE)</td>
+</tr>
+<tr>
+<td><strong>Verified Entities</strong></td>
+<td>2 bodies (1 ground, 1 moving), 1 joint, 1 force element (4 entities total)</td>
+</tr>
+<tr>
+<td><strong>Coordinates / Constraints / DOF</strong></td>
+<td>12 coordinates, 7 constraint equations, <strong>5 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 3.5\text{ s}$, $\Delta t = 0.005\text{ s}$ (700 steps, 701 samples)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td><code>settings.gravity = [0, 0, 0]</code>; <code>gravity</code> force entity $[0, -9.81, 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Baumgarte Stabilization</strong></td>
+<td>Enabled: $\alpha = 1$, $\beta = 1$ (<code>kinematic_tolerance = 0.0001</code>)</td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td><code>mks</code> (<code>m</code>, <code>s</code>, <code>N</code>, angle display: <code>degrees</code>)</td>
+</tr>
+<tr>
+<td><strong>Joint Highlighted</strong></td>
+<td><code>tether</code> — Spatial <strong>Distance</strong> (<code>distance</code>), removes 1 radial translational DOF, leaves 5 DOFs (2 spherical-surface translations + 3 rotations)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-joint-purpose">1. Physical Overview &amp; Joint Purpose<a class="headerlink" href="#1-physical-overview-joint-purpose" title="Permanent link">&para;</a></h2>
+<p>A <strong>distance (spherical–spherical / massless tie-rod) joint</strong> enforces a single scalar algebraic condition: the Euclidean distance between point $\mathbf{P}_i$ on body $i$ and point $\mathbf{P}_j$ on body $j$ must equal a fixed positive constant $L$. Physically, it models a rigid, massless rod with ball-and-socket joints at both ends—without introducing an extra body or its 6 coordinates!</p>
+<ul>
+<li><strong>Motion removed (1 DOF):</strong> Radial separation change along the line connecting $\mathbf{P}_i$ and $\mathbf{P}_j$ (constraining $\mathbf{P}_j$ to the sphere of radius $L$ centered at $\mathbf{P}_i$).</li>
+<li><strong>Motions allowed (5 DOF):</strong> 2 tangential translational DOFs over the surface of the $L$-sphere, plus all 3 rotational DOFs of the connected body.</li>
+</ul>
+<p>Because it removes only <strong>1 DOF</strong>, the <code>distance</code> joint is indispensable in 3D multibody modeling—both for modeling tie rods, pushrods, and suspension control links, and for preventing over-constrained mechanisms (as demonstrated in the <a href="../universal_joint/">Universal Joint</a> example).</p>
+<p>In <code>distance_joint.msim</code>, <code>bob</code> ($m = 1.2\text{ kg}$) is tethered at distance $L = 0.85\text{ m}$ from the origin and launched tangentially at $v_z = 2.2\text{ m/s}$—faster than the steady conical-pendulum speed—causing it to sweep out an elevated 3D orbital band on the lower hemisphere while remaining completely non-rotating because the tether attaches directly at its center of mass.</p>
+<blockquote>
+<p><strong>Underlying Theory:</strong> For the exact squared-distance constraint $\mathbf{d}^T\mathbf{d} - L^2 = 0$, $1\times 6$ quasi-velocity Jacobian blocks, and acceleration RHS implemented in <code>msim-core/include/msim/3D/constraints/distance.h</code>, see <a href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives &amp; Joints (§3.6 Distance Joint)</a>.</p>
+</blockquote>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="rigid-bodies">Rigid Bodies<a class="headerlink" href="#rigid-bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Body Name</th>
+<th>Ground</th>
+<th>Mass $m$ (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Position $[x, y, z]$ (m)</th>
+<th>Initial Orientation Quat $[w, x, y, z]$</th>
+<th>Initial Velocity $\mathbf{v}$ (m/s) / $\boldsymbol{\omega}'$ (rad/s)</th>
+<th>Gravity</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td><code>1</code></td>
+<td><code>[1, 1, 1]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[1, 0, 0, 0]</code> ($0^\circ$, identity)</td>
+<td>$\mathbf{v} = [0, 0, 0]$, $\boldsymbol{\omega}' = [0, 0, 0]$</td>
+<td>Yes</td>
+<td><code>meshes/distance_tower.glb</code></td>
+</tr>
+<tr>
+<td><code>bob</code></td>
+<td>No</td>
+<td><code>1.2</code></td>
+<td><code>[0.01, 0.01, 0.01]</code></td>
+<td><code>[0.45, -0.7211, 0]</code></td>
+<td><code>[1, 0, 0, 0]</code> ($0^\circ$, identity)</td>
+<td>$\mathbf{v} = [0, 0, 2.2]$, $\boldsymbol{\omega}' = [0, 0, 0]$</td>
+<td>Yes</td>
+<td><code>meshes/distance_bob.glb</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="attachment-points">Attachment Points<a class="headerlink" href="#attachment-points" title="Permanent link">&para;</a></h3>
+<p>This model defines <strong>0</strong> separate <code>AttachmentPoint</code> child entities; both tether endpoints are set to <code>[0, 0, 0]</code> directly on <code>tether</code>.</p>
+<h3 id="kinematic-joints">Kinematic Joints<a class="headerlink" href="#kinematic-joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Joint Name</th>
+<th>Type</th>
+<th>Base Body (<code>body_i</code>)</th>
+<th>Follower Body (<code>body_j</code>)</th>
+<th><code>pi</code> (local $i$, m)</th>
+<th><code>qi</code> (local $i$, m)</th>
+<th><code>pj</code> (local $j$, m)</th>
+<th><code>qj</code> (local $j$, m)</th>
+<th>Length $L$ (m)</th>
+<th>Constraints Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tether</code></td>
+<td><code>distance</code></td>
+<td><code>ground</code></td>
+<td><code>bob</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>0.85</code></td>
+<td><strong>1</strong> ($\|\mathbf{d}\| = 0.85\text{ m}$)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Assembly &amp; velocity consistency check at $t = 0$:</em>
+- <strong>Distance:</strong> $\|\mathbf{d}_0\| = \sqrt{0.45^2 + (-0.72111)^2 + 0^2} = \sqrt{0.2025 + 0.5200} = \sqrt{0.7225} = 0.8500\text{ m} = L$ (<code>initial_constraint_error = 0</code>).
+- <strong>Velocity orthogonality:</strong> $\mathbf{d}_0 \cdot \mathbf{v}_0 = [0.45, -0.72111, 0] \cdot [0, 0, 2.2] = 0$ (<code>initial_velocity_error = 0</code>).</p>
+<h3 id="mechanism-topology">Mechanism Topology<a class="headerlink" href="#mechanism-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    G[&quot;ground (Ground)\nFixed 6 eqs\nOverhead boom anchor (0,0,0)&quot;] ---|&quot;tether (Distance)\n1 eq | pi=[0,0,0], pj=[0,0,0], L=0.85 m\nRemoves radial motion only (5 DOF left)&quot;| B[&quot;bob (Moving)\nm=1.2 kg, I=[0.01, 0.01, 0.01]\nStart: [0.45, -0.7211, 0], vz=2.2 m/s&quot;]
+    F[&quot;gravity (Force)\na = [0, -9.81, 0] m/s^2&quot;] -.-&gt;|&quot;Acts on COM&quot;| B
+</code></pre>
+<h3 id="degrees-of-freedom-accounting-simvalidate">Degrees-of-Freedom Accounting (<code>sim.validate</code>)<a class="headerlink" href="#degrees-of-freedom-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Formula</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total generalized coordinates $n_c$</td>
+<td>$6 \times 2\text{ bodies}$ (3 trans + 3 rot each)</td>
+<td><strong>12</strong></td>
+</tr>
+<tr>
+<td>Ground constraint equations</td>
+<td>1 spatial <code>fixed</code> lock on <code>ground</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>Joint constraint equations</td>
+<td>1 spatial <code>distance</code> (<code>tether</code>)</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>Driver constraint equations</td>
+<td>0 drivers</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Total constraint equations $n_m$</td>
+<td>$6 + 1 + 0$</td>
+<td><strong>7</strong></td>
+</tr>
+<tr>
+<td><strong>Net Degrees of Freedom</strong></td>
+<td>$\text{DOF} = n_c - n_m = 12 - 7$</td>
+<td><strong>5</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-forces-springs-supporting-elements">3. Forces, Springs &amp; Supporting Elements<a class="headerlink" href="#3-forces-springs-supporting-elements" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Gravity Force (<code>gravity</code>):</strong> <code>type = gravity</code>, <code>enabled = true</code>, acceleration $[0, -9.81, 0]\text{ m/s}^2$. Applies weight $W = 1.2 \times 9.81 = 11.772\text{ N}$ vertically downward on <code>bob</code>.</li>
+<li><strong>Visual Meshes:</strong> <code>ground</code> uses <code>meshes/distance_tower.glb</code>; <code>bob</code> uses <code>meshes/distance_bob.glb</code>.</li>
+<li><strong>Spring-Dampers / Drivers / Colliders / Sensors / Signal Blocks:</strong> None (0 each).</li>
+</ul>
+<hr />
+<h2 id="4-constraint-equations-mechanics">4. Constraint Equations &amp; Mechanics<a class="headerlink" href="#4-constraint-equations-mechanics" title="Permanent link">&para;</a></h2>
+<h3 id="exact-spatial-distance-constraint-msimspatialdistance">Exact Spatial Distance Constraint (<code>msim::spatial::distance</code>)<a class="headerlink" href="#exact-spatial-distance-constraint-msimspatialdistance" title="Permanent link">&para;</a></h3>
+<p>Let $\mathbf{d} = \mathbf{R}_j + \mathbf{A}_j\mathbf{P}_j - \mathbf{R}_i - \mathbf{A}_i\mathbf{P}_i$ be the world-frame vector from $\mathbf{P}_i$ to $\mathbf{P}_j$. To avoid square roots and division by $\|\mathbf{d}\|$, <code>msim-core</code> enforces the squared-distance equation:</p>
+<p>$$
+\Phi^{\text{dist}} = \mathbf{d}^T\mathbf{d} - L^2 = 0
+$$</p>
+<p>Differentiating once and twice with respect to the 6-quasi-velocity vectors yields the exact $1\times 6$ Jacobian blocks and scalar acceleration RHS:</p>
+<p>$$
+\mathbf{\Phi}_{\mathbf{q}_i}^{\text{dist}} = \begin{bmatrix} -2\mathbf{d}^T &amp; +2\mathbf{d}^T\mathbf{A}_i\tilde{\mathbf{P}}_i \end{bmatrix}, \qquad
+\mathbf{\Phi}_{\mathbf{q}_j}^{\text{dist}} = \begin{bmatrix} +2\mathbf{d}^T &amp; -2\mathbf{d}^T\mathbf{A}_j\tilde{\mathbf{P}}_j \end{bmatrix}
+$$</p>
+<p>$$
+\gamma^{\text{dist}} = -2\dot{\mathbf{d}}^T\dot{\mathbf{d}} - 2\mathbf{d}^T\left(\mathbf{A}_j\tilde{\boldsymbol{\omega}}'_j\tilde{\boldsymbol{\omega}}'_j\mathbf{P}_j - \mathbf{A}_i\tilde{\boldsymbol{\omega}}'_i\tilde{\boldsymbol{\omega}}'_i\mathbf{P}_i\right)
+$$</p>
+<p><em>Note on physical tension:</em> Because $-\mathbf{\Phi}_{\mathbf{q}_j}^T\lambda$ applies $-2\lambda\mathbf{d}$ to body $j$, the axial rod tension magnitude is $T_{\text{rod}} = 2 L |\lambda|$.</p>
+<h3 id="resulting-orbital-non-spinning-mechanics">Resulting Orbital &amp; Non-Spinning Mechanics<a class="headerlink" href="#resulting-orbital-non-spinning-mechanics" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Zero Rotation Throughout Motion:</strong> Because $\mathbf{P}_j = \mathbf{0}$ (the tether terminates directly at <code>bob</code>'s center of mass), the rotational Jacobian column $-2\mathbf{d}^T\mathbf{A}_j\tilde{\mathbf{P}}_j = \mathbf{0}$. Neither the tether nor gravity exerts any torque about the COM, so $\boldsymbol{\omega}'(t) \equiv \mathbf{0}$ identically—the bob translates on the sphere without turning!</li>
+<li><strong>Super-Conical Elevation Oscillations:</strong> At the launch latitude ($r_0 = 0.45\text{ m}$, $y_0 = -0.7211\text{ m}$, $\theta_0 = \arcsin(0.45/0.85) \approx 31.97^\circ$), the steady circular conical-pendulum speed would be:
+   $$
+   v_{\text{conical}} = r_0\sqrt{\frac{g}{|y_0|}} = 0.45\sqrt{\frac{9.81}{0.7211}} \approx 1.6598\text{ m/s}
+   $$
+   Because <code>bob</code> is launched faster at $v_{z,0} = 2.2\text{ m/s} &gt; 1.66\text{ m/s}$, outward centrifugal acceleration initially exceeds the inward component of gravity, lifting the bob upward from $y_{\min} = -0.7211\text{ m}$ to an upper turning parallel $y_{\max} = -0.6249\text{ m}$ ($\theta_{\max} = \arccos(0.6249/0.85) \approx 42.68^\circ$, horizontal radius $r_{\max} \approx 0.576\text{ m}$) and cycling smoothly between these two latitudes while conserving both mechanical energy ($E = 2.904 - 8.4889 = -5.5849\text{ J}$) and vertical angular momentum ($L_y = -m r_0 v_{z,0} = -1.188\text{ kg}\cdot\text{m}^2/\text{s}$).</li>
+</ol>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Model:</strong> Choose <strong>File &gt; Open</strong> and load <code>assets/examples/joints/distance_joint.msim</code>.</li>
+<li><strong>Inspect the Massless Link Glyph &amp; Length Parameter:</strong></li>
+<li>Select <code>tether</code> in <strong>Model &gt; Joints</strong>. Inspect <code>type = distance</code>, <code>pi = [0, 0, 0]</code>, <code>pj = [0, 0, 0]</code>, and <code>length = 0.85</code>.</li>
+<li>Switch Viewport display to <strong>Shapes and wires</strong> to see the <strong>rod-with-two-end-balls</strong> distance-joint glyph connecting the tower apex to the bob center of mass.</li>
+<li><strong>Validate &amp; Run:</strong> Check <strong>Model &gt; Validate</strong> (<code>5 DOF</code>, 7 constraints on 12 coordinates, <code>initial_constraint_error = 0</code>), then press <strong>F5</strong> to integrate 700 steps ($\Delta t = 0.005\text{ s}$, $3.5\text{ s}$).</li>
+<li><strong>Verify Spherical-Surface Orbit &amp; Constant Radius:</strong></li>
+<li>Orbit to a top-down view (press <strong><code>7</code></strong>) to see <code>bob</code> precessing smoothly around the tower while breathing radially between $r = 0.45\text{ m}$ and $r \approx 0.576\text{ m}$.</li>
+<li>Open <strong>Plot 1</strong> and create a derived expression plot <code>sqrt({bob.position.x}^2 + {bob.position.y}^2 + {bob.position.z}^2)</code> to confirm the radial distance remains locked at exactly <code>0.85 m</code>.</li>
+<li>Plot <code>bob.velocity.wx</code>, <code>bob.velocity.wy</code>, and <code>bob.velocity.wz</code> to verify zero rotation throughout the entire 3D orbit.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Results verified by running <code>assets/examples/joints/distance_joint.msim</code> headlessly through <code>msim-editor</code>:</p>
+<ul>
+<li><strong>Validation:</strong> <code>valid = true</code>, 0 errors, 0 warnings, <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 0</code>.</li>
+<li><strong>Run Summary:</strong> <code>state = finished</code>, <code>700 / 700</code> steps (<code>final_time = 3.5 s</code>, <code>701</code> samples, <code>0</code> invalid samples, <code>109</code> recorded signals).</li>
+<li><strong>Final-Step Constraint Compliance:</strong> Max position residual $= 5.3613 \times 10^{-13}$, max velocity residual $= 3.0909 \times 10^{-13}$.</li>
+<li><strong>Energy Balance (<code>analysis.energy</code>):</strong></li>
+<li>Kinetic Energy: $2.904 \to 1.8908\text{ J}$ | Potential Energy: $-8.4889 \to -7.4758\text{ J}$ | Elastic: $0\text{ J}$</li>
+<li>Total Mechanical Energy: $-5.5849 \to -5.5849\text{ J}$ | Dissipated: $0\text{ J}$ | <code>balance_drift = 7.6197e-12 J</code></li>
+</ul>
+<h3 id="key-recorded-signals">Key Recorded Signals<a class="headerlink" href="#key-recorded-signals" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bob.position.x</code></td>
+<td><code>length</code> (m)</td>
+<td><code>0.45</code></td>
+<td><code>0.4557</code></td>
+<td><code>-0.5721</code></td>
+<td><code>0.5678</code></td>
+<td><code>0.0255</code></td>
+<td><code>0.3827</code></td>
+</tr>
+<tr>
+<td><code>bob.position.y</code></td>
+<td><code>length</code> (m)</td>
+<td><code>-0.7211</code></td>
+<td><code>-0.635</code></td>
+<td><code>-0.7211</code></td>
+<td><code>-0.6249</code></td>
+<td><code>-0.6713</code></td>
+<td><code>0.6722</code></td>
+</tr>
+<tr>
+<td><code>bob.position.z</code></td>
+<td><code>length</code> (m)</td>
+<td><code>0</code></td>
+<td><code>0.334</code></td>
+<td><code>-0.5276</code></td>
+<td><code>0.5702</code></td>
+<td><code>0.0244</code></td>
+<td><code>0.3524</code></td>
+</tr>
+<tr>
+<td><code>bob.velocity.x</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td><code>0</code></td>
+<td><code>-1.2073</code></td>
+<td><code>-2.122</code></td>
+<td><code>2.1992</code></td>
+<td><code>0.0008</code></td>
+<td><code>1.3784</code></td>
+</tr>
+<tr>
+<td><code>bob.velocity.y</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td><code>0</code></td>
+<td><code>-0.1893</code></td>
+<td><code>-0.3117</code></td>
+<td><code>0.3117</code></td>
+<td><code>0.0244</code></td>
+<td><code>0.2178</code></td>
+</tr>
+<tr>
+<td><code>bob.velocity.z</code></td>
+<td><code>velocity</code> (m/s)</td>
+<td><code>2.2</code></td>
+<td><code>1.2876</code></td>
+<td><code>-2.1067</code></td>
+<td><code>2.2</code></td>
+<td><code>0.0978</code></td>
+<td><code>1.384</code></td>
+</tr>
+<tr>
+<td><code>bob.velocity.wx</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>bob.velocity.wy</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>bob.velocity.wz</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Achieve an Exact Steady Conical Orbit:</strong> Select <code>bob</code> and change its initial <code>linear_velocity</code> from <code>[0, 0, 2.2]</code> to the exact conical-equilibrium speed <code>[0, 0, 1.6598]</code>. Re-run and verify in <strong>Plot 1</strong> that <code>bob.position.y</code> remains completely flat at <code>-0.7211 m</code> while <code>bob.position.x</code> and <code>bob.position.z</code> trace a pure constant-radius circle!</li>
+<li><strong>Exciting the 3 Rotational DOFs (Off-Center Tether):</strong> Shift <code>tether</code>'s <code>pj</code> from <code>[0, 0, 0]</code> to <code>[0, 0.08, 0]</code> (an eyelet on top of the bob) and adjust <code>bob</code>'s initial position slightly downward by $0.08\text{ m}$ so $\|\mathbf{d}\| = 0.85\text{ m}$ stays satisfied. Now tether tension generates a restoring torque $\mathbf{P}_j \times \mathbf{F}$ that swings the bob like a double-hinged wrecking ball—watch <code>wx</code>, <code>wy</code>, and <code>wz</code> come alive!</li>
+<li><strong>Compare Spherical vs. Distance Joints:</strong> Contrast this 5-DOF model with <a href="../spherical_joint/">Spherical Joint</a> (3 DOF). Add a second <code>distance</code> joint from a second tower point to <code>bob</code> (keeping it consistent with the initial pose) and watch DOF drop from <strong>5</strong> to <strong>4</strong> as the bob is constrained to the intersection circle of two spheres.</li>
+</ol>
+<hr />
+<p><strong>Related Pages:</strong> <a href="../cylindrical_joint/">Previous Joint: Cylindrical Joint</a> | <a href="../../">Example Library Catalog</a> | <a href="../universal_joint/">Next Joint: Universal Joint</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../cylindrical_joint/" class="btn btn-neutral float-left" title="Cylindrical Joint"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../universal_joint/" class="btn btn-neutral float-right" title="Universal Joint">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../cylindrical_joint/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../universal_joint/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

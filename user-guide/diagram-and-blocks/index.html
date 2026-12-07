@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/diagram-and-blocks/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Node Diagram, Signal Blocks & Controls - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Node Diagram, Signal Blocks \u0026 Controls";
+        var mkdocs_page_input_path = "user-guide\\diagram-and-blocks.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/diagram-and-blocks/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Node Diagram, Signal Blocks & Controls</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-working-in-the-diagram">1. Working in the Diagram</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#essential-diagram-interactions">Essential Diagram Interactions</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#folded-vs-expanded-signal-ports-compact-symbols">Folded vs. Expanded Signal Ports &amp; Compact Symbols</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-user-parameters-field-bindings">2. User Parameters &amp; Field Bindings</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-diagram-groups">3. Diagram Groups</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-complete-reference-all-33-signal-block-kinds">4. Complete Reference: All 33 Signal Block Kinds</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#all-10-actuator-target-quantities">All 10 Actuator Target Quantities</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-vector-signals-element-extraction-algebraic-loops">5. Vector Signals, Element Extraction &amp; Algebraic Loops</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#vector-signals-scalar-expansion">Vector Signals &amp; Scalar Expansion</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#algebraic-loop-rules">Algebraic Loop Rules</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#live-scope-tabs">Live Scope Tabs</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+      <li class="breadcrumb-item active">Node Diagram, Signal Blocks & Controls</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/diagram-and-blocks.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../forces-and-contact/" class="btn btn-neutral float-left" title="Forces, Springs & Penalty Contact"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../simulation-and-analysis/" class="btn btn-neutral float-right" title="Simulation, Playback & Analysis">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="node-diagram-signal-blocks-vectors-closed-loop-control">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control<a class="headerlink" href="#node-diagram-signal-blocks-vectors-closed-loop-control" title="Permanent link">&para;</a></h1>
+<p>The <strong>Diagram</strong> tab behind the 3D Viewport transforms your multibody assembly into an interactive schematic and Simulink-style signal-flow canvas. You can wire rigid bodies to joints and forces, expose and bind user parameters, process vector sensor signals through <strong>33 signal block kinds</strong>, close real-time feedback loops via <strong>Actuator</strong> blocks, and fold complex subsystems into collapsible <strong>Groups</strong>.</p>
+<hr />
+<h2 id="1-working-in-the-diagram">1. Working in the Diagram<a class="headerlink" href="#1-working-in-the-diagram" title="Permanent link">&para;</a></h2>
+<p>Switch to the <strong>Diagram</strong> tab (or split it side-by-side with the Viewport). Every mechanism element appears as a color-coded node with typed ports:</p>
+<ul>
+<li><strong>Bodies:</strong> <code>frame</code> port plus one named pin per child <code>AttachmentPoint</code>, plus optional exposed bindable fields and right-edge <strong>signal ports</strong>.</li>
+<li><strong>Joints:</strong> <code>base</code> (<code>body_i</code>/<code>point_i</code>) and <code>follower</code> (<code>body_j</code>/<code>point_j</code>) ports.</li>
+<li><strong>Spring-Dampers &amp; Forces:</strong> <code>end_i</code> / <code>end_j</code> (or action/reaction body) ports.</li>
+<li><strong>Drivers &amp; Sensors:</strong> <code>body</code> port.</li>
+<li><strong>Ground Symbols:</strong> Rather than cluttering the canvas with long wires back to one giant <code>Ground</code> node, every connection to <code>Ground</code> renders as a crisp electrical-style <strong>ground symbol</strong> right beside the port (hover to see every ground connection; drag to reconnect).</li>
+</ul>
+<p><img alt="Diagram of a planar slider-crank showing bodies, joints, links, and compact ground symbols" src="../../assets/images/gui/nodes.png" /></p>
+<h3 id="essential-diagram-interactions">Essential Diagram Interactions<a class="headerlink" href="#essential-diagram-interactions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>How To Do It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Connect ports</strong></td>
+<td>Drag from any port to a compatible target port. Compatible ports highlight with a ring while incompatible ports dim; an invalid drop explains why.</td>
+</tr>
+<tr>
+<td><strong>Quick-Connect Menu</strong></td>
+<td>Drag from a port and drop onto <strong>empty canvas</strong>—a contextual menu offers valid new elements (e.g., a new body through a joint, a spring-damper, driver, or signal block) created and wired in one undoable step.</td>
+</tr>
+<tr>
+<td><strong>Disconnect a link</strong></td>
+<td>Click the small handle on the link (or beside the port).</td>
+</tr>
+<tr>
+<td><strong>Create elements</strong></td>
+<td>Click <strong>Add</strong> on the Diagram toolbar, press <strong><code>Shift+A</code></strong>, or drag any item from the <strong>Library</strong> panel onto the canvas (with a ghost preview).</td>
+</tr>
+<tr>
+<td><strong>Box select / Duplicate / Delete</strong></td>
+<td>Drag on empty canvas to box-select; press <strong><code>Ctrl+D</code></strong> to duplicate or <strong><code>Del</code></strong> to remove.</td>
+</tr>
+<tr>
+<td><strong>Auto-layout &amp; Fit</strong></td>
+<td>Click <strong>Auto layout</strong> (<strong>Model &gt; Arrange diagram</strong>) to arrange mechanism chains left-to-right and signal flows beneath them; press <strong><code>F</code></strong> (or <strong>Fit</strong>) to frame all nodes. Manually positioned nodes remember their coordinates in <code>NodeLayout</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="folded-vs-expanded-signal-ports-compact-symbols">Folded vs. Expanded Signal Ports &amp; Compact Symbols<a class="headerlink" href="#folded-vs-expanded-signal-ports-compact-symbols" title="Permanent link">&para;</a></h3>
+<p>Every body, ground, joint, driver, enabled spring-damper, and sensor offers <strong>signal ports</strong> on its right edge corresponding to every recorded simulation channel (such as <code>position</code>, <code>position.phi</code>, <code>velocity.x</code>, <code>joint_force_j.fx</code>, <code>spring_damper.force</code>).</p>
+<ul>
+<li><strong>Folded Sources (Zero Clutter):</strong> Click a node's trailing <strong><code>signals</code></strong> row (or check signals in <strong>Properties &gt; Signals</strong>) to reveal specific ports, or drag directly from a signal port onto a block's input. <code>msim-gui</code> automatically creates a <code>source</code> block behind the scenes (<code>&lt;entity&gt;_&lt;quantity&gt;</code>) and folds it cleanly into the wire—no extra box cluttering the canvas. Removing the last wire reading that folded source deletes it automatically in the same undo step. Right-click a link and choose <strong>Show as node</strong> if you ever want to expand it into a standalone <code>source</code> node.</li>
+<li><strong>Compact Block Symbols:</strong> Simple arithmetic blocks (<code>constant</code>, <code>gain</code>, <code>bias</code>, <code>sum</code>, <code>product</code>, <code>divide</code>, <code>abs</code>, <code>min</code>, <code>max</code>, <code>combine</code>) draw as compact engineering symbols (triangles for gains, circles with <code>+</code>/<code>-</code> signs for sums, boxes for constants) instead of full titled boxes.</li>
+</ul>
+<p><img alt="Diagram of a PD-controlled pendulum showing folded signal ports leaving the bob, compact math block symbols, attachment point 'eye', exposed field 'mass', and actuated 'torque.z' pin" src="../../assets/images/gui/nodes-blocks.png" /></p>
+<hr />
+<h2 id="2-user-parameters-field-bindings">2. User Parameters &amp; Field Bindings<a class="headerlink" href="#2-user-parameters-field-bindings" title="Permanent link">&para;</a></h2>
+<p>Document-level <strong>Parameters</strong> let one named number drive multiple fields, symbolic expressions, and signal blocks simultaneously—ideal for parametric sweeps, shared spring rates, or live control tuning.</p>
+<ol>
+<li>Open <strong>Parameters</strong> in the <strong>Model</strong> tree (or <strong>Model &gt; Parameters</strong>) to add, rename, edit, or inspect where each parameter is used.</li>
+<li><strong>Bind a Field in the Diagram:</strong> Select a node, click <strong>Fields</strong> on the Diagram toolbar, and expose any bindable field as an input pin on the node. All parameters appear on the left edge; drag a parameter's output onto the field's pin to bind it (it now displays <code>= &lt;parameter&gt;</code>). You can also inspect or <strong>Unbind</strong> fields in <strong>Properties &gt; Bound fields</strong>.</li>
+<li><strong>Safe Refactoring:</strong> Renaming a parameter (<code>settings.rename_parameter</code>) automatically updates every binding, <code>parameter</code> block, <code>actuator</code> target, driver expression, and <code>expression</code> block in one atomic undo step. (Lua script files keep literal string names and must be updated manually.)</li>
+<li><strong><code>start</code> vs. <code>run</code> Bindings:</strong></li>
+<li><strong><code>run</code>-bindable fields</strong> (<code>SpringDamper</code> <code>free_length</code>/<code>stiffness</code>/<code>damping</code>/<code>actuator_force</code>, <code>Body.force</code>, <code>Body.torque</code>, plus <code>Driver</code> expressions and <code>parameter</code> blocks) respond immediately whenever <code>sim.set_parameter</code> or a <code>parameter</code> actuator updates the parameter mid-run.</li>
+<li><strong><code>start</code>-bindable fields</strong> (body <code>mass</code>, <code>inertia</code>, initial velocities, start <code>angle</code>, <code>Joint.length</code>, and <code>Force</code> component parameters) read the parameter when the run starts and hold that value until <strong>Reset</strong>.</li>
+</ol>
+<hr />
+<h2 id="3-diagram-groups">3. Diagram Groups<a class="headerlink" href="#3-diagram-groups" title="Permanent link">&para;</a></h2>
+<p>As control systems and multi-link assemblies grow, <strong>Diagram Groups</strong> let you organize related nodes into clean hierarchical subsystems without affecting simulation physics or exported runtimes.</p>
+<ul>
+<li><strong>Create a Group:</strong> Box-select two or more nodes and press <strong><code>Ctrl+G</code></strong> (or right-click <strong>Group</strong>), then enter a group name.</li>
+<li><strong>Collapse &amp; Expand:</strong> An expanded group renders as a labeled frame around its member nodes. Click the <strong>chevron</strong> in the group header (or double-click a collapsed group) to fold it into a single compact node.</li>
+<li><strong>Synthesized Boundary Ports:</strong> When collapsed, the group automatically exposes every wire crossing its boundary—ground symbols, mechanical attachment ports, and incoming/outgoing signals. Dropping a wire onto a collapsed group's physical port connects directly to the underlying member port.</li>
+<li><strong>Editing Membership:</strong> Drag a group header to move all members together; <strong><code>Shift</code>-drag</strong> any node into or out of an expanded group frame to add or remove it; press <strong><code>Ctrl+Shift+G</code></strong> (or right-click <strong>Ungroup</strong>) to dissolve the group.</li>
+<li><strong>Model Tree Navigation:</strong> Whenever groups exist, a <strong>Diagram groups</strong> section appears in the <strong>Model</strong> tree (and member entities display a <code>GROUP</code> badge). Clicking a group row selects all its members and frames them in the Diagram.</li>
+</ul>
+<p><img alt="Diagram with the 'pendulum' group collapsed into a single node with synthesized ground and signal boundary ports, beside the expanded 'signals' group" src="../../assets/images/gui/diagram-groups.png" /></p>
+<p><img alt="The same diagram with both 'pendulum' and 'signals' groups expanded as labeled frames around their member nodes" src="../../assets/images/gui/diagram-group-expanded.png" /></p>
+<p><img alt="Model tree showing the Diagram groups folder and GROUP badges on member entities" src="../../assets/images/gui/tree-groups.png" /></p>
+<hr />
+<h2 id="4-complete-reference-all-33-signal-block-kinds">4. Complete Reference: All 33 Signal Block Kinds<a class="headerlink" href="#4-complete-reference-all-33-signal-block-kinds" title="Permanent link">&para;</a></h2>
+<p>During a simulation, <code>msim-gui</code> evaluates the signal block graph in topological order <strong>once at $t = 0$ and once after every simulation step</strong> (immediately after Lua <code>on_fixed_update</code> scripts). Every block output is automatically recorded as <code>block.&lt;name&gt;.value</code> (or <code>block.&lt;name&gt;.value1</code> .. <code>value&lt;n&gt;</code> for vectors) so you can plot, export, or FFT any internal signal.</p>
+<p>Blocks marked <strong>[Delay]</strong> output their stored state $x_n$ before updating $x_{n+1}$, so they legitimately <strong>break algebraic feedback loops</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th><code>BlockKind</code></th>
+<th>Inputs</th>
+<th>Output Width</th>
+<th>Parameters &amp; Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sources</strong></td>
+<td><code>source</code></td>
+<td><code>0</code></td>
+<td><code>1</code> or property width</td>
+<td>Reads <code>source</code> entity's <code>quantity</code> (<code>&lt;prop&gt;.&lt;var&gt;</code> scalar or whole <code>&lt;prop&gt;</code> vector). Usually created automatically as a folded signal port.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>constant</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td>Outputs constant scalar <code>value</code> <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>parameter</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td>Outputs live value of <code>SimSettings.parameters[parameter]</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>step</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td><code>initial</code> for $t &lt; \text{delay\_time}$, then <code>amplitude</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>ramp</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td><code>initial</code> for $t &lt; \text{delay\_time}$, then $\text{initial} + \text{gain}\cdot(t - \text{delay\_time})$.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sine</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td>$\text{bias} + \text{amplitude}\cdot\sin(2\pi\,\text{frequency}\,t + \text{phase})$.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>pulse</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td>Periodic square wave controlled by <code>frequency</code>, <code>duty_cycle</code> $\in [0, 1]$, <code>delay_time</code>, <code>amplitude</code>, and <code>bias</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>clock</code></td>
+<td><code>0</code></td>
+<td><code>1</code></td>
+<td>Current simulation time $t$.</td>
+</tr>
+<tr>
+<td><strong>Math</strong></td>
+<td><code>gain</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>$\text{gain}\cdot u_1$ <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>bias</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>$u_1 + \text{bias}$ <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sum</code></td>
+<td><code>1..8</code></td>
+<td>$\max w(u_k)$</td>
+<td>Signed sum left-to-right using <code>signs</code> (<code>+</code>/<code>-</code> per input; empty = all <code>+</code>) <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>product</code></td>
+<td><code>1..8</code></td>
+<td>$\max w(u_k)$</td>
+<td>Element-wise product of inputs <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>divide</code></td>
+<td><code>2</code></td>
+<td>$\max w(u_1, u_2)$</td>
+<td>$u_1 / u_2$ (warns once per run on zero divisor) <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>abs</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>$|u_1|$ <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>min</code></td>
+<td><code>1..8</code></td>
+<td>$\max w(u_k)$</td>
+<td>Element-wise minimum across inputs <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>max</code></td>
+<td><code>1..8</code></td>
+<td>$\max w(u_k)$</td>
+<td>Element-wise maximum across inputs <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>expression</code></td>
+<td><code>1..8</code></td>
+<td>$\max w(u_k)$</td>
+<td>Symbolic formula (<code>expression</code>) of <code>u1..u8</code>, <code>t</code>, and model parameters.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>combine</code></td>
+<td><code>1..8</code></td>
+<td>$\sum w(u_k) \le 16$</td>
+<td>Concatenates inputs side-by-side into one vector signal <em>(compact symbol)</em>.</td>
+</tr>
+<tr>
+<td><strong>Nonlinear &amp; Routing</strong></td>
+<td><code>saturation</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Clamps $u_1$ to <code>[lower, upper]</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>dead_zone</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>$u_1 - \text{clamp}(u_1, \text{lower}, \text{upper})$.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>relay</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Hysteresis relay switching between <code>output_low</code> and <code>output_high</code> across thresholds <code>[lower, upper]</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>switch</code></td>
+<td><code>3</code></td>
+<td>$\max w(u_k)$</td>
+<td>Outputs $u_1$ if $u_2 \ge \text{threshold}$, otherwise $u_3$.</td>
+</tr>
+<tr>
+<td><strong>Control &amp; Dynamics</strong></td>
+<td><code>derivative</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Backward difference $(u_n - u_{n-1})/h$ (<code>0</code> at step 0; does <strong>not</strong> break loops).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>integrator</code> <strong>[Delay]</strong></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Outputs $x_n$ ($x_0 = \text{initial}$), updates $x_{n+1} = x_n + h\,u_n$; optionally clamped to <code>[lower, upper]</code> when <code>limited = true</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>low_pass</code> <strong>[Delay]</strong></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>First-order filter: outputs $x_n$ ($x_0 = \text{initial}$), updates $x_{n+1} = x_n + \frac{h}{T + h}(u_n - x_n)$ with <code>time_constant</code> $T &gt; 0$.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>pid</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>PID controller with <code>kp</code>, <code>ki</code>, <code>kd</code>, derivative filter <code>time_constant</code> ($0$ = unfiltered), initial integral <code>initial</code>, output clamp <code>[lower, upper]</code>, and anti-windup.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>rate_limiter</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Limits output slew rate to <code>[lower, upper]</code> units/second starting from <code>initial</code>.</td>
+</tr>
+<tr>
+<td><strong>Discrete &amp; Delay</strong></td>
+<td><code>unit_delay</code> <strong>[Delay]</strong></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>One-step delay ($y_n = u_{n-1}$, $y_0 = \text{initial}$).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>time_delay</code> <strong>[Delay]</strong></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Continuous transport delay of <code>delay_time</code> seconds via linear interpolation over a ring buffer (up to 65,536 samples), starting from <code>initial</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>zoh</code></td>
+<td><code>1</code></td>
+<td>$w(u_1)$</td>
+<td>Zero-order hold sampling $u_1$ every <code>sample_time</code> ($&gt; 0$) seconds.</td>
+</tr>
+<tr>
+<td><strong>Scripting</strong></td>
+<td><code>script</code></td>
+<td><code>0..8</code></td>
+<td><code>output_width</code> (<code>1..16</code>)</td>
+<td>Sandboxed Lua signal block (<code>script_code</code> inline up to 16 KiB, or <code>script_asset</code> file) defining <code>step(t, dt, u, state)</code> and optional <code>init(state)</code>.</td>
+</tr>
+<tr>
+<td><strong>Outputs</strong></td>
+<td><code>scope</code></td>
+<td><code>1..8</code> ($\le 16$ total scalars)</td>
+<td><em>(none)</em></td>
+<td>Displays live rolling plots over the last <code>span</code> seconds (<code>0</code> = full run) both as a miniature in-node preview (64 pts/curve) and in an optional bottom-dock <strong>Scope</strong> tab.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>actuator</code></td>
+<td><code>1</code> (width 1)</td>
+<td><em>(none)</em></td>
+<td>Writes scalar $u_1$ (zero-order held until next step) into the physical model's <code>target</code> and <code>target_quantity</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="all-10-actuator-target-quantities">All 10 Actuator Target Quantities<a class="headerlink" href="#all-10-actuator-target-quantities" title="Permanent link">&para;</a></h3>
+<p>An <strong><code>actuator</code></strong> block closes the loop from your signal diagram back into the physics engine. Drag its right-edge target port onto a body, spring-damper, or parameter node, or choose <code>target</code> and <code>target_quantity</code> in Properties:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th><code>target_quantity</code></th>
+<th>Target Entity</th>
+<th>Scope &amp; Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>force_x</code></td>
+<td>Moving <code>Body</code></td>
+<td>Adds world-frame $F_x$ to body force (dynamic only; multiple actuators on one body sum).</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>force_y</code></td>
+<td>Moving <code>Body</code></td>
+<td>Adds world-frame $F_y$ to body force (dynamic only).</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>force_z</code></td>
+<td>Moving <code>Body</code></td>
+<td>Adds world-frame $F_z$ to body force (spatial dynamic only).</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>torque_x</code></td>
+<td>Moving <code>Body</code></td>
+<td>Adds world-frame $T_x$ to body torque (spatial dynamic only).</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>torque_y</code></td>
+<td>Moving <code>Body</code></td>
+<td>Adds world-frame $T_y$ to body torque (spatial dynamic only).</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>torque_z</code></td>
+<td>Moving <code>Body</code></td>
+<td>Adds world-frame $T_z$ to body torque (planar &amp; spatial dynamic).</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>spring_actuator_force</code></td>
+<td><code>SpringDamper</code></td>
+<td>Sets <code>SpringDamper.actuator_force</code> (positive pushes points apart).</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>spring_stiffness</code></td>
+<td><code>SpringDamper</code></td>
+<td>Sets <code>SpringDamper.stiffness</code> (must remain $\ge 0$; negative or non-finite values stop the run cleanly with an error).</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>spring_damping</code></td>
+<td><code>SpringDamper</code></td>
+<td>Sets <code>SpringDamper.damping</code> (must remain $\ge 0$).</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>parameter</code></td>
+<td><em>(uses <code>parameter</code> name)</em></td>
+<td>Updates a document parameter via <code>sim.set_parameter</code>, propagating to all <code>run</code>-bound fields and drivers. <em>(Validation warns if drivers reference an actuated parameter because step jumps create instantaneous target discontinuities.)</em></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Validation Rules for Actuators:</strong> Force/torque actuators are refused in kinematic models; targeting <code>Ground</code> is refused; and wiring two actuators to the same spring-damper property or the same parameter (or both a spring-damper property and a parameter bound to it) is rejected to prevent silent overwrite conflicts. Because actuators write after each step, they act as a <strong>zero-order hold</strong> (identical to Lua forces, roughly half a step of phase lag—choose <code>step_size</code> small compared to your closed-loop bandwidth).</p>
+</blockquote>
+<hr />
+<h2 id="5-vector-signals-element-extraction-algebraic-loops">5. Vector Signals, Element Extraction &amp; Algebraic Loops<a class="headerlink" href="#5-vector-signals-element-extraction-algebraic-loops" title="Permanent link">&para;</a></h2>
+<h3 id="vector-signals-scalar-expansion">Vector Signals &amp; Scalar Expansion<a class="headerlink" href="#vector-signals-scalar-expansion" title="Permanent link">&para;</a></h3>
+<p>Any signal link can carry a vector of <strong>1 to 16</strong> numbers—for example, dragging a body's whole <code>position</code> port (<code>[x, y, phi]</code> in 2D, width 3) or concatenating signals with a <code>combine</code> block.</p>
+<ul>
+<li><strong>Visual Cue:</strong> Vector links render as <strong>doubled parallel lines</strong> stamped with a width pill (e.g., <code>3</code>).</li>
+<li><strong>Automatic Width Inference &amp; Scalar Expansion:</strong> Downstream blocks operate element-by-element automatically without manual width declarations. Combining a width-3 vector with a width-1 scalar broadcasts (expands) the scalar across all 3 elements; mismatched non-unit widths (such as width 2 + width 3) are flagged immediately by validation.</li>
+<li><strong>Element Extraction (<code>Block.elements</code>):</strong> To peel off a single component from a vector signal, open the block's <strong>Outputs</strong> checklist in Properties to reveal per-element pins (<code>out[1]</code>, <code>out[2]</code>, <code>out[3]</code>) and drag from that pin—or pick a single 1-based element on the receiving block's <strong>Inputs</strong> row instead of <em>all values</em>.</li>
+</ul>
+<p><img alt="Diagram demonstrating vector signal ports (doubled outline and pill '3'), element extraction, and a combine block feeding a scope" src="../../assets/images/gui/diagram-vectors.png" /></p>
+<p><img alt="Properties panel of a vector gain block showing its 3-element input and Outputs element-port checkboxes" src="../../assets/images/gui/properties-signals.png" /></p>
+<h3 id="algebraic-loop-rules">Algebraic Loop Rules<a class="headerlink" href="#algebraic-loop-rules" title="Permanent link">&para;</a></h3>
+<p>Signal graphs must be acyclic unless every feedback loop passes through at least one <strong>delaying block</strong>: <code>integrator</code>, <code>low_pass</code>, <code>unit_delay</code>, or <code>time_delay</code>. Note that feedback passing <em>through the physical mechanism</em> (Sensor $\to$ PID/Gain $\to$ Actuator $\to$ Body dynamics $\to$ next-step Sensor) naturally introduces a one-step physical delay and is <strong>not</strong> an algebraic loop. If you wire a pure zero-delay algebraic loop between blocks, <code>sim.validate</code> flags the exact cycle before running.</p>
+<h3 id="live-scope-tabs">Live Scope Tabs<a class="headerlink" href="#live-scope-tabs" title="Permanent link">&para;</a></h3>
+<p>Double-click a <code>scope</code> block (or toggle it from its context menu / Properties) to open a live <strong>Scope</strong> tab in the bottom dock (up to <strong>8</strong> Scope tabs simultaneously). Each tab streams its connected curves—expanding vector inputs into separate traces—over the trailing <code>span</code> seconds while the simulation runs.</p>
+<p><img alt="Live Scope tab displaying pendulum angle and closed-loop control torque u" src="../../assets/images/gui/scope.png" /></p>
+<hr />
+<p><strong>Next:</strong> Configure the solver, scrub recordings, inspect Pose States, plots, FFT spectra, and computational matrices in <a href="../simulation-and-analysis/">Simulation, Playback &amp; Analysis</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../forces-and-contact/" class="btn btn-neutral float-left" title="Forces, Springs & Penalty Contact"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../simulation-and-analysis/" class="btn btn-neutral float-right" title="Simulation, Playback & Analysis">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../forces-and-contact/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../simulation-and-analysis/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

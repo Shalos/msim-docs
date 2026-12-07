@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/models/spring_pendulum2d/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>2D Spring Pendulum - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "2D Spring Pendulum";
+        var mkdocs_page_input_path = "user-guide\\examples\\models\\spring_pendulum2d.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/models/spring_pendulum2d/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Mechanism Models (13)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">2D Spring Pendulum</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Mechanism Models (13)</li>
+      <li class="breadcrumb-item active">2D Spring Pendulum</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/models/spring_pendulum2d.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../quarter_car/" class="btn btn-neutral float-left" title="Quarter Car Suspension"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../four_bar_linkage/" class="btn btn-neutral float-right" title="Four-Bar Linkage">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="2d-spring-pendulum">2D Spring Pendulum<a class="headerlink" href="#2d-spring-pendulum" title="Permanent link">&para;</a></h1>
+<p>A planar elastic pendulum in which a rigid bob hangs from a single linear spring-damper with <strong>no kinematic joints</strong>—leaving all three planar degrees of freedom ($x, y, \phi$) free to couple into swinging, radial stretching, and rocking motion.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/models/spring_pendulum2d.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Mechanism Models</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Planar 2D (<code>Y-up</code>, $XY$ plane, $Z$ out-of-plane)</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>2 bodies (1 ground, 1 moving) · 0 joints · 3 constraints · <strong>3 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Force Elements</strong></td>
+<td>1 linear spring-damper (<code>spring</code>) · 1 gravity (<code>[0, -9.8, 0]</code> m/s²)</td>
+</tr>
+<tr>
+<td><strong>Time Settings</strong></td>
+<td>Duration $t_{\text{end}} = 5.0\text{ s}$ · Step size $\Delta t = 0.01\text{ s}$ (500 steps)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Stabilization</strong></td>
+<td>Baumgarte stabilization enabled ($\alpha = 10$, $\beta = 10$), <code>kinematic_tolerance = 0.0001</code></td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in degrees)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Zero-joint compliant suspension, offset spring attachment torque, nonlinear 3-DOF mode coupling (swing, bounce, and bob pitch), light viscous damping</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives<a class="headerlink" href="#1-physical-overview-learning-objectives" title="Permanent link">&para;</a></h2>
+<p>Unlike a rigid pendulum constrained by a revolute joint, the <strong>2D Spring Pendulum</strong> replaces the rigid rod entirely with an extensible linear spring-damper (<code>spring</code>). Furthermore, the spring attaches $0.1\text{ m}$ <strong>above</strong> the bob's center of mass (<code>pj = [0, 0.1, 0]</code>) rather than at the CM itself.</p>
+<p>When released from rest at an offset position $(x, y) = (0.3, -0.6)\text{ m}$ with upright orientation $\phi = 0$, the line of action of the spring force does not pass through the bob's center of mass. This eccentricity generates a restoring torque that couples all three planar coordinates:</p>
+<ul>
+<li><strong>Pendular swing</strong> (horizontal arc under gravity and spring tension),</li>
+<li><strong>Radial spring oscillation</strong> (stretching and contracting along the spring axis), and</li>
+<li><strong>Rigid-body pitching/rocking</strong> ($\phi$ rotation of the bob about its center of mass).</li>
+</ul>
+<h3 id="learning-objectives">Learning Objectives<a class="headerlink" href="#learning-objectives" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Distinguish between <strong>kinematic constraints</strong> (joints that remove DOF) and <strong>compliant force elements</strong> (spring-dampers that leave DOF intact and generate generalized forces; see <a href="../../../../technical/msim-core/05-dynamics-and-forces/">Dynamics and Applied Forces</a>).</li>
+<li>Understand how an off-center point of force application ($\mathbf{s}'_j = [0, 0.1]^T$) produces generalized rotational torque via $\tau = (\mathbf{A}\mathbf{s}'_j) \times \mathbf{F}$ (see <a href="../../../../technical/msim-core/01-rigid-body-kinematics/">Rigid-Body Kinematics</a>).</li>
+<li>Observe multi-mode energy exchange and slow viscous energy dissipation in a lightly damped nonlinear oscillator.</li>
+</ul>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ (kg·m²)</th>
+<th>Initial Position $[x, y, z]$ (m)</th>
+<th>Initial Angle $\phi$ / Quat</th>
+<th>Initial Velocity $\mathbf{v}$ / $\boldsymbol{\omega}$</th>
+<th>Gravity</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1, 1, 1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spring_pendulum2d/ground.glb</code></td>
+</tr>
+<tr>
+<td><code>bob</code></td>
+<td>No</td>
+<td>$1.0$</td>
+<td>$[1, 1, 0.01]$</td>
+<td>$[0.3, -0.6, 0]$</td>
+<td>$\phi = 0\text{ rad}$ ($0^\circ$), $q = [1, 0, 0, 0]$</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spring_pendulum2d/bob.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> In planar 2D mode, only $I_{zz} = 0.01\text{ kg}\cdot\text{m}^2$ participates in rotational inertia. There are <strong>0 joints</strong> and <strong>0 attachment point entities</strong>; the spring connects directly using local body vectors.</p>
+</blockquote>
+<h3 id="degrees-of-freedom-accounting">Degrees-of-Freedom Accounting<a class="headerlink" href="#degrees-of-freedom-accounting" title="Permanent link">&para;</a></h3>
+<p>Matches <code>sim.validate</code> (<code>valid = True</code>, 0 errors, 0 warnings):</p>
+<table>
+<thead>
+<tr>
+<th>Contribution</th>
+<th>Count</th>
+<th>Calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Planar generalized coordinates</td>
+<td>$+6$</td>
+<td>$2\text{ bodies} \times 3\text{ planar coordinates } (x, y, \phi)$</td>
+</tr>
+<tr>
+<td>Ground lock constraints</td>
+<td>$-3$</td>
+<td>$1\text{ fixed body} \times 3$</td>
+</tr>
+<tr>
+<td>Joint constraints</td>
+<td>$0$</td>
+<td>$0\text{ joints}$</td>
+</tr>
+<tr>
+<td>Motion drivers</td>
+<td>$0$</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Net Degrees of Freedom</strong></td>
+<td><strong>$3$</strong></td>
+<td>$6 - 3 = 3$ ($x_{\text{bob}}$, $y_{\text{bob}}$, $\phi_{\text{bob}}$)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="kinematic-force-topology">Kinematic &amp; Force Topology<a class="headerlink" href="#kinematic-force-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart TD
+    G[&quot;ground (fixed)&lt;br/&gt;anchor p_i = [0, 0] m&quot;]
+    B[&quot;bob (unconstrained 3-DOF body)&lt;br/&gt;m = 1 kg, I_zz = 0.01 kg·m²&lt;br/&gt;r_0 = [0.3, -0.6] m, phi_0 = 0&quot;]
+
+    G -. &quot;spring: k = 100 N/m, c = 0.2 N·s/m, l_0 = 0.5 m&lt;br/&gt;p_j = [0, 0.1] m (offset above CM)&quot; .- B
+</code></pre>
+<hr />
+<h2 id="3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements<a class="headerlink" href="#3-forces-drivers-sensors-plots-analysis-elements" title="Permanent link">&para;</a></h2>
+<h3 id="linear-spring-dampers">Linear Spring-Dampers<a class="headerlink" href="#linear-spring-dampers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>Stiffness $k$ (N/m)</th>
+<th>Damping $c$ (N·s/m)</th>
+<th>Free Length $l_0$ (m)</th>
+<th>Actuator Force (N)</th>
+<th>Enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spring</code></td>
+<td><code>ground</code></td>
+<td><code>bob</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0.1, 0]$</td>
+<td>$100$</td>
+<td>$0.2$</td>
+<td>$0.5$</td>
+<td>$0$</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gravity-other-elements">Gravity &amp; Other Elements<a class="headerlink" href="#gravity-other-elements" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Gravity force (<code>gravity</code>):</strong> Enabled, $\mathbf{g} = [0, -9.8, 0]\text{ m/s}^2$.</li>
+<li><strong>Motion Drivers / POIs / Colliders / Signal Blocks / Scripts:</strong> None (55 body and spring-damper signals recorded automatically).</li>
+</ul>
+<hr />
+<h2 id="4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics<a class="headerlink" href="#4-governing-equations-mechanics" title="Permanent link">&para;</a></h2>
+<p>Let the bob's planar generalized coordinates be $\mathbf{q} = [x, y, \phi]^T$, with offset vector $\mathbf{s}'_j = [0, d]^T$ where $d = 0.1\text{ m}$. The global position of the spring attachment point $P$ on the bob is:</p>
+<p>$$
+\mathbf{r}_P = \begin{bmatrix} x \\ y \end{bmatrix} + \mathbf{A}(\phi) \begin{bmatrix} 0 \\ d \end{bmatrix} = \begin{bmatrix} x - d\sin\phi \\ y + d\cos\phi \end{bmatrix}
+$$</p>
+<p>With the ground anchor at the origin $\mathbf{0}$, the spring vector is $\mathbf{d} = \mathbf{r}_P$, its instantaneous length is $l = \|\mathbf{d}\|$, and its unit vector from ground to the bob attachment is $\hat{\mathbf{u}} = \mathbf{d} / l$. The stretch rate along the spring is:</p>
+<p>$$
+\dot{l} = \hat{\mathbf{u}}^T \dot{\mathbf{r}}_P = \hat{\mathbf{u}}^T \begin{bmatrix} \dot{x} - d\dot{\phi}\cos\phi \\ \dot{y} - d\dot{\phi}\sin\phi \end{bmatrix}
+$$</p>
+<p>Using <code>msim</code>'s sign convention (negative scalar force $F_s$ denotes tension pulling the two anchors together):</p>
+<p>$$
+F_s = -k(l - l_0) - c\dot{l}
+$$</p>
+<p>The world-frame spring force acting on the bob at $P$ is $\mathbf{F}_P = F_s \hat{\mathbf{u}}$. Newton-Euler equations for the unconstrained 3-DOF bob are therefore:</p>
+<p>$$
+m \ddot{x} = F_s \frac{x - d\sin\phi}{l}
+$$</p>
+<p>$$
+m \ddot{y} = F_s \frac{y + d\cos\phi}{l} - m g
+$$</p>
+<p>$$
+I_{zz} \ddot{\phi} = \bigl( \mathbf{A}(\phi)\mathbf{s}'_j \bigr) \times \mathbf{F}_P = (-d\sin\phi) F_{P,y} - (d\cos\phi) F_{P,x}
+$$</p>
+<h3 id="initial-state-static-equilibrium-characteristic-modes">Initial State, Static Equilibrium &amp; Characteristic Modes<a class="headerlink" href="#initial-state-static-equilibrium-characteristic-modes" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Initial spring length ($t = 0$):</strong> $\mathbf{r}_P(0) = [0.3, -0.6 + 0.1]^T = [0.3, -0.5]^T$, giving:</li>
+</ul>
+<p>$$
+l(0) = \sqrt{0.3^2 + (-0.5)^2} = \sqrt{0.34} \approx 0.5831\text{ m}
+$$</p>
+<p>This produces an initial tension of $F_s(0) = -100(0.5831 - 0.5) = -8.3095\text{ N}$ and initial elastic energy $V_e(0) = \frac{1}{2}(100)(0.0831)^2 = 0.3452\text{ J}$, while gravitational PE is $V_g(0) = (1)(9.8)(-0.6) = -5.8800\text{ J}$.
+- <strong>Static equilibrium:</strong> Hanging vertically ($\phi = 0, x = 0$), the spring stretches to $l_{\text{eq}} = l_0 + mg/k = 0.5 + 9.8/100 = 0.598\text{ m}$, placing the bob's CM at $y_{\text{eq}} = -(l_{\text{eq}} + d) = -0.698\text{ m}$.
+- <strong>Coupled modal frequencies:</strong>
+  - Radial spring frequency: $\omega_r = \sqrt{k / m} = \sqrt{100 / 1} = 10.0\text{ rad/s}$ ($f_r \approx 1.59\text{ Hz}$).
+  - Pendular swing frequency: $\omega_p \approx \sqrt{g / (l_{\text{eq}} + d)} = \sqrt{9.8 / 0.698} \approx 3.75\text{ rad/s}$ ($f_p \approx 0.60\text{ Hz}$).
+  - Bob rocking frequency under static tension $T_{\text{eq}} = mg = 9.8\text{ N}$: $\omega_{\text{rock}} \approx \sqrt{T_{\text{eq}} d / I_{zz}} = \sqrt{0.98 / 0.01} \approx 9.90\text{ rad/s}$. Because $\omega_{\text{rock}} \approx \omega_r$, strong internal resonance transfers energy between radial stretch and bob rotation!</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> Load <code>assets/examples/models/spring_pendulum2d.msim</code> via <strong>File → Open Example → Models → 2D Spring Pendulum</strong>.</li>
+<li><strong>Inspect the Geometry:</strong> In the 3D Viewport (planar XY view), observe the bob suspended to the lower-right of the ground anchor. Zoom in on the spring endpoint to see that it meets the top of the bob (<code>pj = [0, 0.1, 0]</code>) rather than its center of mass.</li>
+<li><strong>Inspect the Diagram &amp; Properties:</strong></li>
+<li>Open <strong>Diagram</strong> to confirm there are <strong>no joint edges</strong>—only the compliant <code>spring</code> connector between <code>ground</code> and <code>bob</code>.</li>
+<li>Select <code>bob</code> in <strong>Properties</strong> and verify $m = 1\text{ kg}$, $I_{zz} = 0.01\text{ kg}\cdot\text{m}^2$, and initial position $[0.3, -0.6, 0]$.</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> to confirm <code>DOF = 3</code> (only the 3 ground constraints are present). Click <strong>Run</strong> to simulate $5.0\text{ s}$ ($\Delta t = 0.01\text{ s}$).</li>
+<li><strong>Visualize Trajectory &amp; Plots:</strong></li>
+<li>Enable a body motion trail on <code>bob</code> (see <a href="../../../visuals-and-rendering/">Visuals and Rendering</a>) to trace its looping elastic Lissajous-like trajectory rather than a circular arc.</li>
+<li>Plot <code>bob.position.x</code>, <code>bob.position.y</code>, <code>bob.position.phi</code>, and <code>spring.spring_damper.length</code> together to see the slow $0.60\text{ Hz}$ swing modulated by the fast $\approx 1.6\text{ Hz}$ radial/pitch oscillations.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code> execution (<code>state = finished</code>, <code>500/500</code> steps, <code>501</code> samples, <code>0</code> invalid samples, <code>55</code> recorded signals, <code>0</code> failures/warnings).</p>
+<h3 id="constraint-energy-verification">Constraint &amp; Energy Verification<a class="headerlink" href="#constraint-energy-verification" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Initial constraint residual:</strong> position $= 0$, velocity $= 0$.</li>
+<li><strong>Final-step max constraint residual:</strong> position $= 0$, velocity $= 0$ (no moving-body constraints to drift).</li>
+<li><strong>Energy balance:</strong></li>
+<li>Kinetic energy: $0 \to 0.5653\text{ J}$.</li>
+<li>Gravitational PE: $-5.8800 \to -6.6435\text{ J}$.</li>
+<li>Elastic PE: $0.3452 \to 0.4999\text{ J}$.</li>
+<li>Total Mechanical Energy: $-5.5348 \to -5.5783\text{ J}$ ($\Delta E_{\text{mech}} = -0.0435\text{ J}$).</li>
+<li>Viscous Dissipated Energy: $0 \to 0.0435\text{ J}$ (exact match to mechanical energy loss!).</li>
+<li>External Work: $0\text{ J}$ · Balance drift: $5.6624 \times 10^{-6}\text{ J}$ (machine-tight energy accounting).</li>
+</ul>
+<h3 id="verified-signal-summary">Verified Signal Summary<a class="headerlink" href="#verified-signal-summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bob.position.x</code></td>
+<td>m</td>
+<td>$0.3000$</td>
+<td>$0.1680$</td>
+<td>$-0.3039$</td>
+<td>$0.3000$</td>
+<td>$-0.0115$</td>
+<td>$0.2007$</td>
+</tr>
+<tr>
+<td><code>bob.position.y</code></td>
+<td>m</td>
+<td>$-0.6000$</td>
+<td>$-0.6779$</td>
+<td>$-0.7229$</td>
+<td>$-0.6000$</td>
+<td>$-0.6637$</td>
+<td>$0.6650$</td>
+</tr>
+<tr>
+<td><code>bob.position.phi</code></td>
+<td>rad</td>
+<td>$0$</td>
+<td>$0.0777$</td>
+<td>$-0.9960$</td>
+<td>$0.9583$</td>
+<td>$-0.0100$</td>
+<td>$0.4941$</td>
+</tr>
+<tr>
+<td><code>bob.velocity.x</code></td>
+<td>m/s</td>
+<td>$0$</td>
+<td>$0.8693$</td>
+<td>$-1.0367$</td>
+<td>$1.0530$</td>
+<td>$-0.0255$</td>
+<td>$0.7393$</td>
+</tr>
+<tr>
+<td><code>bob.velocity.y</code></td>
+<td>m/s</td>
+<td>$0$</td>
+<td>$0.3003$</td>
+<td>$-0.4934$</td>
+<td>$0.4449$</td>
+<td>$-0.0152$</td>
+<td>$0.2870$</td>
+</tr>
+<tr>
+<td><code>bob.velocity.phi</code></td>
+<td>rad/s</td>
+<td>$0$</td>
+<td>$-5.3362$</td>
+<td>$-8.0666$</td>
+<td>$8.4259$</td>
+<td>$0.0101$</td>
+<td>$4.2880$</td>
+</tr>
+<tr>
+<td><code>spring.spring_damper.length</code></td>
+<td>m</td>
+<td>$0.5831$</td>
+<td>$0.6000$</td>
+<td>$0.5602$</td>
+<td>$0.6380$</td>
+<td>$0.6026$</td>
+<td>$0.6029$</td>
+</tr>
+<tr>
+<td><code>spring.spring_damper.force</code></td>
+<td>N</td>
+<td>$-8.3095$</td>
+<td>$-10.0080$</td>
+<td>$-13.8042$</td>
+<td>$-6.0151$</td>
+<td>$-10.2639$</td>
+<td>$10.4378$</td>
+</tr>
+</tbody>
+</table>
+<p>Notice that <code>bob.position.phi</code> swings vigorously between $-0.996\text{ rad}$ ($-57.1^\circ$) and $+0.958\text{ rad}$ ($+54.9^\circ$) with angular speeds exceeding $8\text{ rad/s}$, confirming strong excitation of the rocking mode by the offset attachment.</p>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Decouple Bob Rotation (Point-Mass Limit):</strong> Change <code>spring</code> attachment <code>pj</code> from <code>[0, 0.1, 0]</code> to <code>[0, 0, 0]</code> (at the bob's center of mass). Re-run and inspect <code>bob.position.phi</code> and <code>bob.velocity.phi</code>—they remain identically $0$ because the spring line of action always passes through the CM, converting the system into a pure 2-DOF elastic point-mass pendulum.</li>
+<li><strong>2:1 Autoparametric Resonance:</strong> Keep <code>pj = [0, 0, 0]</code>, set damping $c = 0$, and tune spring stiffness $k$ so that $\omega_r = 2 \omega_p$ (around $k \approx 4 m g / l_{\text{eq}} \approx 60\text{–}70\text{ N/m}$ with appropriate $l_0$). Simulate for $15\text{ s}$ and watch periodic beating where energy completely exchanges back and forth between vertical bouncing and horizontal swinging.</li>
+<li><strong>High-Damping Settling Test:</strong> Increase <code>spring</code> damping $c$ from $0.2$ to $5.0\text{ N·s/m}$ and extend <code>end_time</code> to $10\text{ s}$. Observe how rapidly radial stretching damps out (leaving a smooth near-circular pendulum swing, since the damper only acts along the radial spring direction and cannot directly damp tangential swing!).</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../quarter_car/" class="btn btn-neutral float-left" title="Quarter Car Suspension"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../four_bar_linkage/" class="btn btn-neutral float-right" title="Four-Bar Linkage">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../quarter_car/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../four_bar_linkage/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/mathlib/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Overview & Build - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Overview \u0026 Build";
+        var mkdocs_page_input_path = "technical\\mathlib\\index.md";
+        var mkdocs_page_url = "/msim-docs/technical/mathlib/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-mathlib</a>
+    <ul class="current">
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Overview & Build</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#design-philosophy-determinism-contract">Design Philosophy &amp; Determinism Contract</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#library-layout">Library Layout</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#cmake-build-system-packaging">CMake Build System &amp; Packaging</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#requirements-compiler-flags">Requirements &amp; Compiler Flags</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#cmake-options">CMake Options</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#consuming-msim-mathlib-in-cmake">Consuming msim-mathlib in CMake</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#python-bindings-mathlib_py">Python Bindings (mathlib_py)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#bound-symbols">Bound Symbols</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#zero-copy-numpy-interop-safety-guarantees">Zero-Copy NumPy Interop &amp; Safety Guarantees</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-msim-core-consumes-msim-mathlib">How msim-core Consumes msim-mathlib</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#verification-benchmarks-known-notes">Verification, Benchmarks &amp; Known Notes</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#next-pages">Next Pages</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-mathlib</li>
+      <li class="breadcrumb-item active">Overview & Build</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/mathlib/index.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../" class="btn btn-neutral float-left" title="Ecosystem Architecture"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="matrices-and-rotations/" class="btn btn-neutral float-right" title="Matrices & Rotations">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="msim-mathlib-overview-build-python-bindings"><code>msim-mathlib</code> Overview, Build &amp; Python Bindings<a class="headerlink" href="#msim-mathlib-overview-build-python-bindings" title="Permanent link">&para;</a></h1>
+<p><strong><code>msim-mathlib</code></strong> (CMake project <code>mathlib</code>, version <strong><code>0.6.1</code></strong>, C++ namespace <strong><code>ml</code></strong>) is the foundational numerical linear algebra, rotation, ODE integration, and quadrature library at the bottom of the msim stack.</p>
+<p>Originally extracted from the monolithic <code>msim</code> simulator without altering a single floating-point operation, <code>msim-mathlib</code> provides every matrix primitive, rotation conversion, direct linear solver, and Runge–Kutta step used by <code>msim-core</code>, while remaining completely self-contained with <strong>zero external C++ library dependencies</strong>.</p>
+<hr />
+<h2 id="design-philosophy-determinism-contract">Design Philosophy &amp; Determinism Contract<a class="headerlink" href="#design-philosophy-determinism-contract" title="Permanent link">&para;</a></h2>
+<p>Every design decision in <code>msim-mathlib</code> serves real-time and reproducible multibody dynamics:</p>
+<ol>
+<li><strong>Bit-for-Bit IEEE-754 Determinism:</strong> Every optimization introduced across releases <code>0.1.0</code> through <code>0.6.1</code> — including physical row pivoting, column-major elimination, bit-exact zero-skipping, two-column paired Cholesky elimination, and allocation-free matrix arithmetic — is mathematically proven and regression-tested to preserve <strong>bit-for-bit identical IEEE-754 output</strong> with its reference arithmetic order.</li>
+<li><strong>Column-Major Storage Everywhere:</strong> Both <code>StaticMatrix&lt;M, N, T&gt;</code> and <code>DynamicMatrix&lt;T&gt;</code> store entries contiguously down columns (<code>data[i + j * rows]</code>), matching Fortran, LAPACK, and NumPy <code>order='F'</code>. Column-oriented elimination loops and <code>j-k-i</code> matrix multiplication scan contiguous memory so optimizing compilers auto-vectorize cleanly.</li>
+<li><strong>No <code>-ffast-math</code> and No <code>-march=*</code>:</strong> The build system deliberately adds neither <code>-ffast-math</code> nor CPU-specific <code>-march=*</code> flags. Performance comes from cache-friendly contiguous scans and workspace reuse rather than non-associative floating-point reordering.</li>
+<li><strong>Zero-Allocation Hot Paths:</strong> <code>ml::LU</code>, <code>ml::Cholesky</code>, and <code>ml::RK4</code> own their internal scratch matrices and reuse them automatically whenever the system dimension $n$ stays unchanged. <code>DynamicMatrix&lt;T&gt;</code> provides allocation-free <code>Multiply</code>, <code>Add</code>, <code>Subtract</code>, <code>Scale</code>, and <code>Negate</code> methods alongside its convenience operators.</li>
+<li><strong>Exception-Free C++ Contract:</strong> Library routines throw <strong>no C++ exceptions</strong> (with the sole explicit exception of <code>StaticMatrix::at(i, j)</code>, which throws <code>std::out_of_range("Index out of range")</code> in every build):</li>
+<li>Compile-time dimension checks use <code>static_assert</code> (paired with <code>if constexpr</code> where needed for MSVC compatibility).</li>
+<li>Runtime preconditions on indices and dynamic shapes use <code>assert</code> (stripped under <code>-DNDEBUG</code>).</li>
+<li>Runtime numerical or argument failures (singular pivots, non-SPD matrices, non-positive RK4 step sizes, invalid quadrature orders) print <code>"Error in ..."</code> to <code>std::cout</code>, leave output matrices unmodified, and report failure via explicit API sentinels (<code>err = -1</code>, <code>std::numeric_limits&lt;double&gt;::quiet_NaN()</code>, or <code>nullptr</code>).</li>
+<li><strong>Strict Portability &amp; Warning Hygiene:</strong> Public headers require C++20 and fixed-width integer dimensions (<code>uint32_t</code> from <code>&lt;cstdint&gt;</code>). Private warning flags are enforced internally across GCC, Clang, AppleClang, MSVC, and <code>clang-cl</code>, and are never exported to downstream targets.</li>
+</ol>
+<hr />
+<h2 id="library-layout">Library Layout<a class="headerlink" href="#library-layout" title="Permanent link">&para;</a></h2>
+<p><code>msim-mathlib</code> compiles into a single static library (<code>mathlib</code>, alias <code>mathlib::mathlib</code>) exposing <strong>9 public headers</strong> (<code>FILE_SET HEADERS</code>, <code>BASE_DIRS include</code>) and <strong>4 compiled translation units</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Public Header</th>
+<th>Compiled Source</th>
+<th>Contents</th>
+<th>Detailed Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>msim-mathlib/include/mathlib/coremath.h</code></td>
+<td><em>(header-only)</em></td>
+<td>Umbrella include for <code>Rotation.h</code>, <code>StaticMatrix.h</code>, <code>DynamicMatrix.h</code>, <code>DynamicMatrixPS.h</code> (deliberately omits <code>PI</code>)</td>
+<td><a href="matrices-and-rotations/">Matrices &amp; Rotations</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/StaticMatrix.h</code></td>
+<td><em>(header-only)</em></td>
+<td>Trivially-copyable fixed-size <code>ml::StaticMatrix&lt;M, N, T&gt;</code>, 2D/3D skew operators, NaN-aware <code>fabsmax()</code>, C++20 $1\times 1$ scalar conversion</td>
+<td><a href="matrices-and-rotations/">Matrices &amp; Rotations</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/DynamicMatrix.h</code></td>
+<td><em>(header-only)</em></td>
+<td>Move-only heap-backed <code>ml::DynamicMatrix&lt;T&gt;</code>, allocating operators, and allocation-free <code>Multiply</code>/<code>Add</code>/<code>Subtract</code>/<code>Scale</code>/<code>Negate</code></td>
+<td><a href="matrices-and-rotations/">Matrices &amp; Rotations</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/DynamicMatrixPS.h</code></td>
+<td><em>(header-only)</em></td>
+<td>Row-permuted/scaled <code>ml::DynamicMatrixPS&lt;T&gt;</code> subclass retained for legacy API and Python compatibility</td>
+<td><a href="matrices-and-rotations/">Matrices &amp; Rotations</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/Rotation.h</code></td>
+<td><em>(header-only)</em></td>
+<td>2D rotation matrix &amp; derivative, intrinsic ZYX 3D Euler angles, Euler-parameter Rodrigues formula, Shepperd's 4-branch quaternion extraction, gimbal-lock-safe <code>ToEulerAngles</code></td>
+<td><a href="matrices-and-rotations/">Matrices &amp; Rotations</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/LU.h</code></td>
+<td><code>msim-mathlib/src/LU.cpp</code></td>
+<td><code>ml::LU</code> — scaled partial pivoting $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$, physical row swaps, bit-exact zero-skipping, <code>Solve</code>, <code>Inverse</code>, <code>Determinant</code>, <code>GetL</code>/<code>GetU</code></td>
+<td><a href="solvers-and-integrators/">Solvers &amp; Integrators</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/Cholesky.h</code></td>
+<td><code>msim-mathlib/src/Cholesky.cpp</code></td>
+<td><code>ml::Cholesky</code> — lower-triangle SPD $\mathbf{L}\mathbf{L}^T$, paired 2-column elimination with rollback, bit-exact zero-skipping, precomputed diagonal reciprocals</td>
+<td><a href="solvers-and-integrators/">Solvers &amp; Integrators</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/RK4.h</code></td>
+<td><code>msim-mathlib/src/RK4.cpp</code></td>
+<td><code>ml::RK4</code> — allocation-free classical 4th-order Runge–Kutta <code>Step</code> and drift-free <code>Integrate</code></td>
+<td><a href="solvers-and-integrators/">Solvers &amp; Integrators</a></td>
+</tr>
+<tr>
+<td><code>msim-mathlib/include/mathlib/Quadrature.h</code></td>
+<td><code>msim-mathlib/src/Quadrature.cpp</code></td>
+<td>Composite <code>trapezoid</code>, <code>simpson</code>, <code>gaussLegendre</code> ($p = 1 \dots 5$), and <code>getGaussLegendre</code> node/weight tables</td>
+<td><a href="solvers-and-integrators/">Solvers &amp; Integrators</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="cmake-build-system-packaging">CMake Build System &amp; Packaging<a class="headerlink" href="#cmake-build-system-packaging" title="Permanent link">&para;</a></h2>
+<p>Source: <code>msim-mathlib/CMakeLists.txt</code>, <code>msim-mathlib/cmake/mathlibConfig.cmake.in</code>.</p>
+<h3 id="requirements-compiler-flags">Requirements &amp; Compiler Flags<a class="headerlink" href="#requirements-compiler-flags" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>CMake:</strong> $\ge 3.28$</li>
+<li><strong>C++ Standard:</strong> <code>CMAKE_CXX_STANDARD 20</code>, <code>CMAKE_CXX_STANDARD_REQUIRED ON</code>, <code>target_compile_features(mathlib PUBLIC cxx_std_20)</code></li>
+<li><strong>Default Build Type:</strong> When <code>PROJECT_IS_TOP_LEVEL</code> and neither <code>CMAKE_BUILD_TYPE</code> nor <code>CMAKE_CONFIGURATION_TYPES</code> is set, CMake forces <code>Release</code> (<code>-O3 -DNDEBUG</code>).</li>
+<li><strong>Private Warning Flags</strong> (applied only to <code>mathlib</code>'s own targets, never exported):</li>
+<li>MSVC / <code>clang-cl</code>: <code>/W4 /permissive-</code> (plus <code>/WX</code> when <code>MATHLIB_WARNINGS_AS_ERRORS=ON</code>)</li>
+<li>GCC / Clang / AppleClang: <code>-Wall -Wextra -Wpedantic -Wshadow -Wconversion</code> (plus <code>-Werror</code> when <code>MATHLIB_WARNINGS_AS_ERRORS=ON</code>)</li>
+</ul>
+<h3 id="cmake-options">CMake Options<a class="headerlink" href="#cmake-options" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MATHLIB_BUILD_TESTS</code></td>
+<td><code>${PROJECT_IS_TOP_LEVEL}</code></td>
+<td>Builds <code>tests/compile</code> (<code>mathlib_compile_check</code> OBJECT library), compiling each of the 9 public headers standalone and instantiating all templates (<code>instantiate.cpp</code>) under <code>MATHLIB_WARNING_OPTIONS</code>.</td>
+</tr>
+<tr>
+<td><code>MATHLIB_INSTALL</code></td>
+<td><code>${PROJECT_IS_TOP_LEVEL}</code></td>
+<td>Installs headers, static library, and CMake config files (<code>mathlibTargets.cmake</code>, <code>mathlibConfig.cmake</code>, <code>mathlibConfigVersion.cmake</code> with <code>COMPATIBILITY SameMinorVersion</code>).</td>
+</tr>
+<tr>
+<td><code>MATHLIB_WARNINGS_AS_ERRORS</code></td>
+<td><code>OFF</code></td>
+<td>Appends <code>-Werror</code> (GCC/Clang) or <code>/WX</code> (MSVC/<code>clang-cl</code>) to <code>mathlib</code> targets.</td>
+</tr>
+<tr>
+<td><code>MATHLIB_BUILD_PYTHON</code></td>
+<td><code>OFF</code></td>
+<td>Enables <code>POSITION_INDEPENDENT_CODE ON</code> on <code>mathlib</code> and builds the pybind11 extension module <code>mathlib_py</code> in <code>python/</code>.</td>
+</tr>
+<tr>
+<td><code>MATHLIB_BUILD_BENCHMARKS</code></td>
+<td><code>OFF</code></td>
+<td>Builds the Google Benchmark executable <code>mathlib_bench</code> in <code>benchmarks/</code> (and optionally <code>mathlib_bench_original</code> when <code>MATHLIB_BENCH_ORIGINAL_DIR</code> is provided).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="consuming-msim-mathlib-in-cmake">Consuming <code>msim-mathlib</code> in CMake<a class="headerlink" href="#consuming-msim-mathlib-in-cmake" title="Permanent link">&para;</a></h3>
+<p>Downstream projects (including <code>msim-core</code>) consume <code>mathlib::mathlib</code> via either <code>find_package(mathlib 0.6 CONFIG REQUIRED)</code> or <code>FetchContent</code>:</p>
+<pre><code class="language-cmake">include(FetchContent)
+FetchContent_Declare(
+    mathlib
+    GIT_REPOSITORY https://github.com/Shalos/msim-mathlib.git
+    GIT_TAG        v0.6.1
+)
+FetchContent_MakeAvailable(mathlib)
+
+target_link_libraries(my_target PRIVATE mathlib::mathlib)
+</code></pre>
+<p>Because <code>mathlib</code> links zero external libraries, <code>mathlib::mathlib</code> pulls in no transitive third-party dependencies.</p>
+<hr />
+<h2 id="python-bindings-mathlib_py">Python Bindings (<code>mathlib_py</code>)<a class="headerlink" href="#python-bindings-mathlib_py" title="Permanent link">&para;</a></h2>
+<p>Sources: <code>msim-mathlib/python/bindings.cpp</code>, <code>msim-mathlib/python/CMakeLists.txt</code>, <code>msim-mathlib/python/pyproject.toml</code>.</p>
+<p>The optional Python package <strong><code>mathlib-py</code></strong> (importable as <strong><code>mathlib_py</code></strong>, exposing <code>mathlib_py.__version__ == "0.6.1"</code>) wraps the C++20 library using <code>pybind11 &gt;= 3.0</code>, <code>scikit-build-core &gt;= 0.10</code>, Python <code>&gt;= 3.10</code>, and <code>numpy &gt;= 2.0</code>.</p>
+<pre><code class="language-bash">pip install ./msim-mathlib/python
+</code></pre>
+<h3 id="bound-symbols">Bound Symbols<a class="headerlink" href="#bound-symbols" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Exposed Python Symbols</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static Matrices (<code>double</code>)</strong></td>
+<td>11 concrete classes: <code>StaticMatrix1x1</code>, <code>1x2</code>, <code>1x3</code>, <code>1x4</code>, <code>2x1</code>, <code>2x2</code>, <code>3x1</code>, <code>3x3</code>, <code>3x4</code>, <code>4x1</code>, <code>4x3</code></td>
+</tr>
+<tr>
+<td><strong>Dynamic Matrices</strong></td>
+<td><code>DynamicMatrix</code> (<code>double</code>), <code>DynamicMatrixUInt32</code> (<code>uint32_t</code>), <code>DynamicMatrixPS</code> (<code>double</code>)</td>
+</tr>
+<tr>
+<td><strong>Solvers &amp; Integrator</strong></td>
+<td><code>LU</code>, <code>Cholesky</code>, <code>RK4</code></td>
+</tr>
+<tr>
+<td><strong>Rotations</strong></td>
+<td><code>toRotationMatrix</code> (3 overloads: 2D angle, 3D Euler angles, 4D Euler parameters), <code>toRotationMatrixDeriv</code>, <code>toEulerAngles</code>, <code>toEulerParameters</code> (2 overloads), <code>ToEulerAngles</code></td>
+</tr>
+<tr>
+<td><strong>Quadrature</strong></td>
+<td><code>trapezoid</code>, <code>simpson</code>, <code>gaussLegendre</code>, <code>getGaussLegendre</code></td>
+</tr>
+<tr>
+<td><strong>Exceptions &amp; Metadata</strong></td>
+<td><code>SingularMatrixError</code> (subclass of <code>ValueError</code>), <code>__version__</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="zero-copy-numpy-interop-safety-guarantees">Zero-Copy NumPy Interop &amp; Safety Guarantees<a class="headerlink" href="#zero-copy-numpy-interop-safety-guarantees" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Column-Major Buffer Protocol (<code>order='F'</code>):</strong> <code>StaticMatrix*</code>, <code>DynamicMatrix</code>, and <code>DynamicMatrixUInt32</code> implement the Python buffer protocol exposing writable Fortran-order (<code>order='F'</code>) views directly over the C++ backing array with zero copies; constructing a matrix from a NumPy array copies its values into the C++ buffer. <code>DynamicMatrixPS</code> deliberately omits the buffer protocol because its rows live in permuted storage order and <code>useMat</code> may reallocate.</li>
+<li><strong>Exception Translation:</strong> Unlike the C++ API (which relies on <code>assert</code> and <code>err = -1</code> / <code>NaN</code> sentinels), <code>mathlib_py</code> checks all bounds, shapes, <code>uint32_t</code> size overflows, and numerical error sentinels up front and translates them into standard Python exceptions (<code>SingularMatrixError</code>, <code>ValueError</code>, <code>IndexError</code>, <code>TypeError</code>, <code>RuntimeError</code>, <code>BufferError</code>).</li>
+<li><strong>Dual Overloads on Solvers:</strong> <code>LU.Solve</code>, <code>LU.Inverse</code>, <code>LU.GetL</code>, <code>LU.GetU</code>, <code>Cholesky.Solve</code>, and <code>Cholesky.GetL</code> support both C++-style in-place output arguments and Pythonic returning overloads.</li>
+<li><strong>Safe <code>RK4</code> Stage Views (<code>workspaceLease</code> &amp; <code>BusyGuard</code>):</strong> When <code>RK4.Step</code> or <code>RK4.Integrate</code> invokes a Python right-hand side <code>f(t, Y, dYdt)</code>, <code>RK4Binding</code> passes zero-copy 1D NumPy views (<code>Y</code> read-only, <code>dYdt</code> writable) attached to a reference-counted <code>py::capsule</code> (<code>workspaceLease</code>). If user code retains a reference to a stage view and later triggers a workspace reallocation (via <code>Resize</code> or passing a different-sized <code>Y</code>), the binding raises <code>BufferError</code> instead of dangling a pointer. Re-entrant calls back into the same <code>RK4</code> instance from inside <code>f</code> are caught by <code>BusyGuard</code> and raise <code>RuntimeError</code>.</li>
+</ul>
+<hr />
+<h2 id="how-msim-core-consumes-msim-mathlib">How <code>msim-core</code> Consumes <code>msim-mathlib</code><a class="headerlink" href="#how-msim-core-consumes-msim-mathlib" title="Permanent link">&para;</a></h2>
+<p><code>msim-core</code> (<code>v0.7.1</code>) fetches <code>msim-mathlib</code> at <code>GIT_TAG v0.6.1</code> and links it <code>PUBLIC</code> (<code>target_link_libraries(msim-core PUBLIC mathlib::mathlib)</code>) because its own public headers expose <code>mathlib/coremath.h</code>, <code>mathlib/LU.h</code>, <code>mathlib/Cholesky.h</code>, and <code>mathlib/RK4.h</code>. When <code>MSIM_CORE_INSTALL=ON</code>, it also sets <code>MATHLIB_INSTALL=ON</code> so both packages install together.</p>
+<table>
+<thead>
+<tr>
+<th><code>msim-mathlib</code> Component</th>
+<th>Usage inside <code>msim-core</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ml::StaticMatrix&lt;M, N&gt;</code></td>
+<td>Per-body kinematics &amp; dynamics (<code>&lt;2, 1&gt;</code>, <code>&lt;2, 2&gt;</code> in 2D; <code>&lt;3, 1&gt;</code>, <code>&lt;4, 1&gt;</code>, <code>&lt;3, 3&gt;</code>, <code>&lt;3, 4&gt;</code>, <code>&lt;4, 3&gt;</code> in 3D) and per-joint Jacobian sub-blocks</td>
+</tr>
+<tr>
+<td><code>ml::DynamicMatrix&lt;double&gt;</code></td>
+<td>System state vectors (<code>q</code>, <code>qd</code>, <code>qdd</code>, ODE vector <code>Y</code>), constraints (<code>C</code>, <code>Cq</code>, <code>Qd</code>, <code>Qe</code>), augmented KKT matrix <code>AugMat</code>, Schur complement <code>W</code>, and multipliers <code>Lambda</code></td>
+</tr>
+<tr>
+<td><code>ml::DynamicMatrix&lt;uint32_t&gt;</code></td>
+<td>Sparse Jacobian column-run index tables (<code>Start</code>, <code>Ranges</code>) and free-body/free-row elimination maps (<code>FreeCols</code>, <code>FreeRows</code>, <code>FreeStart</code>, <code>FreeRanges</code>)</td>
+</tr>
+<tr>
+<td><code>ml::LU</code></td>
+<td>Schur complement solver for small constrained systems ($J &lt; 12$, <code>tol = 1e-12</code>), full augmented KKT fallback (<code>solveAugmented</code>), 2D kinematic Newton–Raphson (<code>Factor</code>/<code>Solve</code> at <code>1e-12</code>), and legacy 3D <code>ludecomp</code></td>
+</tr>
+<tr>
+<td><code>ml::Cholesky</code></td>
+<td>Primary SPD Schur complement solver for $\mathbf{W} = \mathbf{C_q}\mathbf{M}^{-1}\mathbf{C_q}^T$ when $J \ge 12$ (<code>tol = 1e-12</code>), reused across two solves per RK4 stage (initial + iterative refinement)</td>
+</tr>
+<tr>
+<td><code>ml::RK4</code></td>
+<td>Fixed-step dynamic integrator member <code>mRK4</code> inside both <code>msim::planar::SimEnvironment</code> and <code>msim::spatial::SimEnvironment</code> (<code>mRK4.Step(F, time, h, mISData.Y)</code>)</td>
+</tr>
+<tr>
+<td><code>ml::toRotationMatrix</code></td>
+<td>Called directly by <code>planar::prismatic</code> and <code>spatial::prismatic</code>; body orientations inline the identical rotation formulas (with bit-equality trig caching in 2D)</td>
+</tr>
+<tr>
+<td><code>ml::DynamicMatrixPS</code>, <code>Quadrature.h</code></td>
+<td>Not called by <code>msim-core</code>'s stepping loops; provided as general-purpose <code>mathlib</code> utilities and legacy compatibility</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="verification-benchmarks-known-notes">Verification, Benchmarks &amp; Known Notes<a class="headerlink" href="#verification-benchmarks-known-notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Automated Verification:</strong> Continuous builds across GCC, Clang, MSVC, and <code>clang-cl</code> run standalone header compilation checks (<code>tests/compile</code>), ~2,300 <code>pytest</code> and property-based <code>Hypothesis</code> tests covering mathematical invariants and edge cases (<code>NaN</code>, <code>-0.0</code>, singular matrices, half-turn rotations, gimbal lock), Address/Undefined/Leak Sanitizers, and <code>clang-format</code> checks.</li>
+<li><strong>Benchmarks (<code>benchmarks/</code>):</strong> Google Benchmark harnesses (<code>matrix.cpp</code>, <code>lu.cpp</code>, <code>integration.cpp</code>) paired with statistical comparison (<code>compare.py</code>: alternating rounds, bootstrap confidence intervals, Mann–Whitney U test) benchmark representative multibody Schur-complement sizes ($J = 2, 5, 8, 11, 13, 17, 23, 43, 66, 103$, dense and banded chains).</li>
+<li><strong>Logged Performance Note (B41):</strong> One non-numerical performance note remains logged in <code>docs/bugs.md</code>: <code>quadSimpson&lt;gaussian&gt;/1024</code> measured $1.13\times$ slower in <code>0.5.0</code> vs <code>0.4.0</code> despite unchanged quadrature code (attributed to binary code alignment; unused in <code>msim-core</code> stepping).</li>
+</ul>
+<hr />
+<h2 id="next-pages">Next Pages<a class="headerlink" href="#next-pages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="matrices-and-rotations/">Matrices &amp; Rotations</a></strong> — Deep code-level walkthrough of <code>coremath.h</code>, <code>StaticMatrix</code>, <code>DynamicMatrix</code>, <code>DynamicMatrixPS</code>, and <code>Rotation.h</code>.</li>
+<li><strong><a href="solvers-and-integrators/">Linear Solvers, RK4 &amp; Quadrature</a></strong> — Algorithmic and IEEE-754 analysis of <code>ml::LU</code>, <code>ml::Cholesky</code>, <code>ml::RK4</code>, and composite quadrature rules.</li>
+<li><strong><a href="../">Ecosystem Architecture</a></strong> — Return to the cross-repository map.</li>
+<li><strong><a href="../msim-core/"><code>msim-core</code> Theory &amp; Engine Course</a></strong> — See how <code>msim-core</code> builds multibody DAE solvers atop <code>msim-mathlib</code>.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../" class="btn btn-neutral float-left" title="Ecosystem Architecture"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="matrices-and-rotations/" class="btn btn-neutral float-right" title="Matrices & Rotations">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="matrices-and-rotations/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

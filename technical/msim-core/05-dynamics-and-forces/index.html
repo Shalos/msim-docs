@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/05-dynamics-and-forces/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lecture 5: Multibody Dynamics, Quasi-Velocities \u0026 Forces";
+        var mkdocs_page_input_path = "technical\\msim-core\\05-dynamics-and-forces.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/05-dynamics-and-forces/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-learning-objectives-context">1. Learning Objectives &amp; Context</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-first-principles-derivation-virtual-work-constrained-equations-of-motion">2. First-Principles Derivation: Virtual Work &amp; Constrained Equations of Motion</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-unconstrained-planar-newtoneuler-equations">2.1 Unconstrained Planar Newton–Euler Equations</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-dalemberts-principle-of-virtual-work-lagrange-multipliers">2.2 D'Alembert's Principle of Virtual Work &amp; Lagrange Multipliers</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#23-the-augmented-system-of-equations">2.3 The Augmented System of Equations</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-spatial-newtoneuler-equations-in-body-local-coordinates">3. Spatial Newton–Euler Equations in Body-Local Coordinates</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-translational-equation-global-frame">3.1 Translational Equation (Global Frame)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-rotational-equation-body-fixed-principal-axes">3.2 Rotational Equation (Body-Fixed Principal Axes)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-pedagogical-masterclass-7-coordinate-euler-parameter-formulation-vs-modern-msim-core-6-quasi-velocity-formulation">4. Pedagogical Masterclass: 7-Coordinate Euler-Parameter Formulation vs. Modern msim-core 6-Quasi-Velocity Formulation</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#41-derivation-of-the-7-coordinate-euler-parameter-formulation">4.1 Derivation of the 7-Coordinate Euler-Parameter Formulation</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#42-the-modern-msim-core-6-quasi-velocity-formulation">4.2 The Modern msim-core 6-Quasi-Velocity Formulation</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#43-side-by-side-comparison">4.3 Side-by-Side Comparison</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-physical-meaning-of-lagrange-multipliers-joint-reaction-forces">5. Physical Meaning of Lagrange Multipliers &amp; Joint Reaction Forces</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#worked-verification-3d-spherical-joint-reactions">Worked Verification: 3D Spherical Joint Reactions</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-force-elements-extensibility-theory-to-code-mapping">6. Force Elements &amp; Extensibility (Theory-to-Code Mapping)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#61-gravity-and-constant-applied-body-loads">6.1 Gravity and Constant Applied Body Loads</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#62-2d-3d-springdamperactuator-sda-elements">6.2 2D &amp; 3D Spring–Damper–Actuator (SDA) Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#63-external-force-injection-from-msim-gui-closed-loop-controllers">6.3 External Force Injection from msim-gui &amp; Closed-Loop Controllers</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#64-multiphysics-extensibility-2d-fem-flexible-beam-and-pendulum-coupling">6.4 Multiphysics Extensibility: 2D FEM Flexible Beam and Pendulum Coupling</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#7-theory-to-code-cross-reference">7. Theory-to-Code Cross-Reference</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#8-review-exercises">8. Review Exercises</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/05-dynamics-and-forces.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../04-kinematic-analysis/" class="btn btn-neutral float-left" title="Lecture 4: Kinematic Analysis & Inverse Dynamics"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../06-dae-solvers-and-stabilization/" class="btn btn-neutral float-right" title="Lecture 6: DAE Solvers, Stabilization & Schur Reduction">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lecture-5-multibody-dynamics-quasi-velocities-force-elements">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Force Elements<a class="headerlink" href="#lecture-5-multibody-dynamics-quasi-velocities-force-elements" title="Permanent link">&para;</a></h1>
+<p><em>Part of the <a href="../"><code>msim-core</code> Theory &amp; Engine Course</a> · Previous: <a href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis &amp; Inverse Dynamics</a> · Next: <a href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization &amp; Schur Reduction</a></em></p>
+<hr />
+<h2 id="1-learning-objectives-context">1. Learning Objectives &amp; Context<a class="headerlink" href="#1-learning-objectives-context" title="Permanent link">&para;</a></h2>
+<p>In <a href="../04-kinematic-analysis/">Lecture 4</a>, every degree of freedom was prescribed by kinematic drivers, leaving zero net degrees of freedom ($\mathrm{DOF} = 0$) and turning motion analysis into a sequence of algebraic position, velocity, and acceleration solves. Real mechanical systems—pendulums, linkages under gravity, vehicle suspensions, robotic manipulators, and spinning gyroscopes—have <strong>positive degrees of freedom</strong> ($\mathrm{DOF} &gt; 0$). Their motion is not prescribed; it emerges from Newton–Euler dynamics driven by applied forces, compliant elements, and kinematic joint constraints.</p>
+<p>By the end of this lecture, you will be able to:</p>
+<ol>
+<li>Derive the constrained equations of motion from <strong>D'Alembert's principle of virtual work</strong> and <strong>Lagrange multipliers</strong> in both planar (2D) and spatial (3D) settings.</li>
+<li>Derive the <strong>spatial Newton–Euler rotational equations</strong> in body-fixed principal coordinates, including the quadratic gyroscopic torque $\tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i$.</li>
+<li>Explain—both mathematically and architecturally—why the textbook 7-coordinate Euler-parameter inertia matrix $\mathbf{J}^*_i = 4\mathbf{L}_i^T \mathbf{J}'_i \mathbf{L}_i$ is structurally singular, and why <code>msim-core</code> adopts the <strong>6-quasi-velocity formulation</strong> ($\mathbf{v}_i = [\dot{\mathbf{R}}_i^T, {\boldsymbol{\omega}'_i}^T]^T$) with direct quaternion integration $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T \boldsymbol{\omega}'_i$.</li>
+<li>Interpret the Lagrange multipliers $\boldsymbol{\lambda}$ physically and map $-\mathbf{C}_q^T \boldsymbol{\lambda}$ to per-joint reaction forces and moments.</li>
+<li>Derive the exact generalized forces and moments of 2D and 3D <strong>Spring–Damper–Actuator (SDA)</strong> elements, verify their energy conservation, and trace how external forces (gravity, <code>msim-gui</code> force models, and flexible FEM couplings) enter the dynamic solver.</li>
+</ol>
+<blockquote>
+<p><strong>Theoretical Lineage:</strong> This lecture follows Chapter 4 of John Dye's 2011 Wichita State University M.S. thesis (<em>Development and Application of Computational Dynamic and Kinematic Constrained Multi-Body System Simulations in Matlab</em>, advised by Dr. Hamid M. Lankarani), which builds on Nikravesh (1988, 2008), Lankarani's lecture notes (2010), Haug (1989), and Shabana (2010). Every equation is cross-referenced to its exact C++20 implementation in <code>msim-core</code> (<code>v0.7.1</code>).</p>
+</blockquote>
+<hr />
+<h2 id="2-first-principles-derivation-virtual-work-constrained-equations-of-motion">2. First-Principles Derivation: Virtual Work &amp; Constrained Equations of Motion<a class="headerlink" href="#2-first-principles-derivation-virtual-work-constrained-equations-of-motion" title="Permanent link">&para;</a></h2>
+<h3 id="21-unconstrained-planar-newtoneuler-equations">2.1 Unconstrained Planar Newton–Euler Equations<a class="headerlink" href="#21-unconstrained-planar-newtoneuler-equations" title="Permanent link">&para;</a></h3>
+<p>Consider a system of $n_b$ rigid bodies moving in the $xy$-plane. As established in <a href="../01-rigid-body-kinematics/">Lecture 1</a>, each body $i \in \{0, \dots, n_b - 1\}$ has its local origin placed at its <strong>center of gravity (CG)</strong> and is described by three Cartesian generalized coordinates:</p>
+<p>$$
+\mathbf{q}_i = \begin{bmatrix} x_i \\ y_i \\ \phi_i \end{bmatrix} \in \mathbb{R}^3, \qquad \dot{\mathbf{q}}_i = \begin{bmatrix} \dot{x}_i \\ \dot{y}_i \\ \dot{\phi}_i \end{bmatrix}, \qquad \ddot{\mathbf{q}}_i = \begin{bmatrix} \ddot{x}_i \\ \ddot{y}_i \\ \ddot{\phi}_i \end{bmatrix}
+$$</p>
+<p>Because the body frame origin coincides with the CG, translational and rotational inertia decouple completely. Newton's second law for translation and Euler's law for planar rotation about the $+z$-axis yield:</p>
+<p>$$
+m_i \ddot{x}_i = F_{x,i}, \qquad m_i \ddot{y}_i = F_{y,i}, \qquad J_i \ddot{\phi}_i = \tau_{z,i}
+$$</p>
+<p>where $m_i$ is the mass, $J_i$ is the centroidal mass moment of inertia about the $z$-axis, $\mathbf{F}_i = [F_{x,i}, F_{y,i}]^T$ is the net externally applied force in the global frame, and $\tau_{z,i}$ is the net externally applied moment about the CG. In matrix form for body $i$:</p>
+<p>$$
+\mathbf{M}_i \ddot{\mathbf{q}}_i = \mathbf{Q}_{e,i}, \qquad \mathbf{M}_i = \begin{bmatrix} m_i &amp; 0 &amp; 0 \\ 0 &amp; m_i &amp; 0 \\ 0 &amp; 0 &amp; J_i \end{bmatrix}, \qquad \mathbf{Q}_{e,i} = \begin{bmatrix} F_{x,i} \\ F_{y,i} \\ \tau_{z,i} \end{bmatrix}
+$$</p>
+<p>Assembling all $n_b$ bodies into global vectors of dimension $B = 3 n_b$ gives the unconstrained equations of motion:</p>
+<p>$$
+\mathbf{M}\ddot{\mathbf{q}} = \mathbf{Q}_e, \qquad \mathbf{M} = \operatorname{diag}(\mathbf{M}_0, \mathbf{M}_1, \dots, \mathbf{M}_{n_b - 1}) \in \mathbb{R}^{B \times B}
+$$</p>
+<h3 id="22-dalemberts-principle-of-virtual-work-lagrange-multipliers">2.2 D'Alembert's Principle of Virtual Work &amp; Lagrange Multipliers<a class="headerlink" href="#22-dalemberts-principle-of-virtual-work-lagrange-multipliers" title="Permanent link">&para;</a></h3>
+<p>Now couple the bodies with $J$ scalar holonomic kinematic constraints:</p>
+<p>$$
+\mathbf{C}(\mathbf{q}, t) = \mathbf{0} \in \mathbb{R}^J
+$$</p>
+<p>Let $\delta\mathbf{q} \in \mathbb{R}^B$ be an infinitesimal <strong>virtual displacement</strong>—a hypothetical perturbation of the configuration at a <em>frozen</em> instant of time ($\delta t = 0$). For $\delta\mathbf{q}$ to be <strong>kinematically admissible</strong> (consistent with all joints), the first-order variation of $\mathbf{C}(\mathbf{q}, t)$ must vanish:</p>
+<p>$$
+\delta\mathbf{C} = \frac{\partial \mathbf{C}}{\partial \mathbf{q}}\,\delta\mathbf{q} = \mathbf{C}_q\,\delta\mathbf{q} = \mathbf{0}
+$$</p>
+<p>Assuming ideal (workless) kinematic joints, the constraint reaction forces $\mathbf{Q}_c$ perform <strong>zero net virtual work</strong> along every kinematically admissible virtual displacement:</p>
+<p>$$
+\delta W_c = \delta\mathbf{q}^T \mathbf{Q}_c = 0 \qquad \forall\,\delta\mathbf{q} \in \ker(\mathbf{C}_q)
+$$</p>
+<p>By <strong>D'Alembert's principle</strong>, the total virtual work of the inertial forces ($-\mathbf{M}\ddot{\mathbf{q}}$), externally applied forces ($\mathbf{Q}_e$), and constraint forces ($\mathbf{Q}_c$) vanishes for every virtual displacement. Restricting to admissible $\delta\mathbf{q} \in \ker(\mathbf{C}_q)$ eliminates $\mathbf{Q}_c$:</p>
+<p>$$
+\delta\mathbf{q}^T \left(\mathbf{M}\ddot{\mathbf{q}} - \mathbf{Q}_e\right) = 0 \qquad \forall\,\delta\mathbf{q} \text{ such that } \mathbf{C}_q\,\delta\mathbf{q} = \mathbf{0}
+$$</p>
+<p>Now invoke the Fundamental Theorem of Linear Algebra: the orthogonal complement of the null space $\ker(\mathbf{C}_q)$ is the row space $\operatorname{range}(\mathbf{C}_q^T)$. Because $(\mathbf{M}\ddot{\mathbf{q}} - \mathbf{Q}_e)$ is orthogonal to every vector in $\ker(\mathbf{C}_q)$, it must lie in $\operatorname{range}(\mathbf{C}_q^T)$. Therefore, there exists a vector of <strong>Lagrange multipliers</strong> $\boldsymbol{\lambda} \in \mathbb{R}^J$ such that:</p>
+<p>$$
+\mathbf{M}\ddot{\mathbf{q}} - \mathbf{Q}_e = -\mathbf{C}_q^T \boldsymbol{\lambda}
+$$</p>
+<p>Rearranging yields the fundamental <strong>constrained equations of motion</strong> (Thesis Eq. 4.7):</p>
+<p>$$
+\mathbf{M}\ddot{\mathbf{q}} + \mathbf{C}_q^T \boldsymbol{\lambda} = \mathbf{Q}_e
+$$</p>
+<p>Comparing with Newton's law $\mathbf{M}\ddot{\mathbf{q}} = \mathbf{Q}_e + \mathbf{Q}_c$ immediately identifies the <strong>generalized constraint force vector</strong>:</p>
+<p>$$
+\mathbf{Q}_c = -\mathbf{C}_q^T \boldsymbol{\lambda}
+$$</p>
+<blockquote>
+<p><strong>Sign Convention Check:</strong> The minus sign in $\mathbf{Q}_c = -\mathbf{C}_q^T \boldsymbol{\lambda}$ is a deliberate convention shared by Nikravesh (1988), John Dye's 2011 thesis (Ch. 4.1.2), and <code>msim-core</code> (<code>include/msim/results.h</code>). Moving $+\mathbf{C}_q^T \boldsymbol{\lambda}$ to the left-hand side makes the augmented matrix <strong>symmetric</strong>, which is essential for the Schur complement factorization in <a href="../06-dae-solvers-and-stabilization/">Lecture 6</a>.</p>
+</blockquote>
+<h3 id="23-the-augmented-system-of-equations">2.3 The Augmented System of Equations<a class="headerlink" href="#23-the-augmented-system-of-equations" title="Permanent link">&para;</a></h3>
+<p>We now have $B$ differential equations in $B + J$ unknowns ($\ddot{\mathbf{q}} \in \mathbb{R}^B$ and $\boldsymbol{\lambda} \in \mathbb{R}^J$). To close the system at the acceleration level, we append the $J$ twice-differentiated kinematic constraint equations derived in <a href="../02-planar-constraints/">Lecture 2</a> and <a href="../03-spatial-constraints/">Lecture 3</a>:</p>
+<p>$$
+\mathbf{C}_q \ddot{\mathbf{q}} = \boldsymbol{\gamma} \equiv -(\mathbf{C}_q \dot{\mathbf{q}})_q \dot{\mathbf{q}} - 2\mathbf{C}_{qt}\dot{\mathbf{q}} - \mathbf{C}_{tt}
+$$</p>
+<p>Stacking both blocks produces the $(B + J) \times (B + J)$ <strong>augmented KKT (Karush–Kuhn–Tucker) system</strong> (Thesis Eq. 4.8):</p>
+<p>$$
+\begin{bmatrix}
+\mathbf{M} &amp; \mathbf{C}_q^T \\
+\mathbf{C}_q &amp; \mathbf{0}
+\end{bmatrix}
+\begin{bmatrix}
+\ddot{\mathbf{q}} \\
+\boldsymbol{\lambda}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf{Q}_e \\
+\boldsymbol{\gamma}
+\end{bmatrix}
+$$</p>
+<p>In <a href="../06-dae-solvers-and-stabilization/">Lecture 6</a>, we will replace $\boldsymbol{\gamma}$ with the Baumgarte-stabilized right-hand side $\boldsymbol{\gamma}^*$ to prevent numerical constraint drift, and solve this saddle-point system efficiently via its Schur complement.</p>
+<hr />
+<h2 id="3-spatial-newtoneuler-equations-in-body-local-coordinates">3. Spatial Newton–Euler Equations in Body-Local Coordinates<a class="headerlink" href="#3-spatial-newtoneuler-equations-in-body-local-coordinates" title="Permanent link">&para;</a></h2>
+<p>In three dimensions, translational dynamics remain identical in form to the planar case, while rotational dynamics acquire a nonlinear <strong>gyroscopic coupling</strong> term because the body-fixed inertia tensor rotates with the body.</p>
+<h3 id="31-translational-equation-global-frame">3.1 Translational Equation (Global Frame)<a class="headerlink" href="#31-translational-equation-global-frame" title="Permanent link">&para;</a></h3>
+<p>For rigid body $i$ with mass $m_i$ and CG position $\mathbf{R}_i = [x_i, y_i, z_i]^T$ expressed in the global inertial frame:</p>
+<p>$$
+m_i \ddot{\mathbf{R}}_i = \mathbf{F}_i
+$$</p>
+<p>where $\mathbf{F}_i \in \mathbb{R}^3$ is the sum of all externally applied forces (gravity weight, spring–damper forces, actuator forces) expressed in global coordinates.</p>
+<h3 id="32-rotational-equation-body-fixed-principal-axes">3.2 Rotational Equation (Body-Fixed Principal Axes)<a class="headerlink" href="#32-rotational-equation-body-fixed-principal-axes" title="Permanent link">&para;</a></h3>
+<p>In the global inertial frame, Euler's law of rotational motion states that the rate of change of angular momentum $\mathbf{H}_i = \mathbf{J}_i \boldsymbol{\omega}_i$ equals the net applied moment $\mathbf{n}_i$ about the CG:</p>
+<p>$$
+\frac{d}{dt}\left(\mathbf{J}_i \boldsymbol{\omega}_i\right) = \mathbf{n}_i
+$$</p>
+<p>Here $\mathbf{J}_i = \mathbf{A}_i \mathbf{J}'_i \mathbf{A}_i^T$ is <strong>time-varying</strong> in the global frame because the rotation matrix $\mathbf{A}_i(t)$ evolves continuously. Expressing the equation in the body-fixed frame avoids differentiating $\mathbf{J}_i$ directly. Substituting $\boldsymbol{\omega}_i = \mathbf{A}_i \boldsymbol{\omega}'_i$, $\mathbf{H}_i = \mathbf{A}_i \mathbf{J}'_i \boldsymbol{\omega}'_i$, and $\dot{\mathbf{A}}_i = \mathbf{A}_i \tilde{\boldsymbol{\omega}}'_i$:</p>
+<p>$$
+\frac{d}{dt}\left(\mathbf{A}_i \mathbf{J}'_i \boldsymbol{\omega}'_i\right) = \dot{\mathbf{A}}_i \mathbf{J}'_i \boldsymbol{\omega}'_i + \mathbf{A}_i \mathbf{J}'_i \dot{\boldsymbol{\omega}}'_i = \mathbf{A}_i \left(\mathbf{J}'_i \dot{\boldsymbol{\omega}}'_i + \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i\right) = \mathbf{n}_i
+$$</p>
+<p>Left-multiplying by $\mathbf{A}_i^T$ (orthogonal: $\mathbf{A}_i^T \mathbf{A}_i = \mathbf{I}_3$) gives <strong>Euler's rotational equations in body-fixed coordinates</strong> (Thesis Eq. 4.5):</p>
+<p>$$
+\mathbf{J}'_i \dot{\boldsymbol{\omega}}'_i + \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i = \mathbf{n}'_i
+$$</p>
+<p>where:</p>
+<ul>
+<li>$\boldsymbol{\omega}'_i = [\omega'_{x,i}, \omega'_{y,i}, \omega'_{z,i}]^T$ is the angular velocity expressed in body $i$'s local frame,</li>
+<li>$\mathbf{n}'_i = \mathbf{A}_i^T \mathbf{n}_i$ is the net externally applied torque expressed in body $i$'s local frame,</li>
+<li>$\mathbf{J}'_i = \operatorname{diag}(I_{xx,i}, I_{yy,i}, I_{zz,i})$ is the <strong>constant diagonal</strong> inertia tensor (assuming the body's local axes are aligned with its principal axes of inertia, so all products of inertia vanish), and</li>
+<li>$\tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i = \boldsymbol{\omega}'_i \times (\mathbf{J}'_i \boldsymbol{\omega}'_i)$ is the <strong>gyroscopic (Euler) torque</strong>.</li>
+</ul>
+<p>Moving the gyroscopic term to the right-hand side isolates the linear acceleration term $\mathbf{J}'_i \dot{\boldsymbol{\omega}}'_i$:</p>
+<p>$$
+\mathbf{J}'_i \dot{\boldsymbol{\omega}}'_i = \mathbf{n}'_i - \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i = \mathbf{A}_i^T \boldsymbol{\tau}_i + \mathbf{n}'_{\text{SDA}, i} - \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i
+$$</p>
+<p>Written out component-by-component for a principal-axis body, the gyroscopic RHS $-\tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i$ is:</p>
+<p>$$
+-\tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i =
+\begin{bmatrix}
+(I_{yy,i} - I_{zz,i})\,\omega'_{y,i}\,\omega'_{z,i} \\
+(I_{zz,i} - I_{xx,i})\,\omega'_{z,i}\,\omega'_{x,i} \\
+(I_{xx,i} - I_{yy,i})\,\omega'_{x,i}\,\omega'_{y,i}
+\end{bmatrix}
+$$</p>
+<p>Notice an immediate physical check: for a spherically symmetric body ($I_{xx} = I_{yy} = I_{zz}$), all three components vanish identically. For an asymmetric body (such as a tennis racket or the <code>spatial_pendulum</code> in <code>msim-core</code>), this term drives precession, nutation, and the Dzhanibekov intermediate-axis instability.</p>
+<blockquote>
+<p><strong>Theory-to-Code Note (<code>msim::spatial::body</code> &amp; Open Bug B43):</strong> In <code>msim-core/include/msim/3D/Body.h</code>, each body stores <code>Mass</code> ($m_i$), <code>Inertia</code> ($[I_{xx,i}, I_{yy,i}, I_{zz,i}]^T$), <code>Forces</code> (world-frame $\mathbf{F}_i$), <code>Torques</code> (world-frame $\boldsymbol{\tau}_i$), and <code>AngularVelocity</code> (initial <strong>body-frame</strong> $\boldsymbol{\omega}'_{i,0}$). In <code>msim-core/src/3D/simenvironment.cpp</code> (<code>odefunspat</code>), the loop computing $\mathbf{A}_i^T \boldsymbol{\tau}_i - \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i$ currently starts at <code>idx = 1</code> rather than <code>idx = 0</code> (<strong>Open Bug B43</strong>). When body <code>0</code> is a fixed ground body (the standard convention in all built-in models), B43 has zero effect; if body <code>0</code> is a free spinning body, its <code>Torques</code> are interpreted in body coordinates and its gyroscopic term is omitted. See <a href="../07-software-architecture-and-api/#6-known-implementation-notes-and-edge-cases">Lecture 7</a> for full details.</p>
+</blockquote>
+<hr />
+<h2 id="4-pedagogical-masterclass-7-coordinate-euler-parameter-formulation-vs-modern-msim-core-6-quasi-velocity-formulation">4. Pedagogical Masterclass: 7-Coordinate Euler-Parameter Formulation vs. Modern <code>msim-core</code> 6-Quasi-Velocity Formulation<a class="headerlink" href="#4-pedagogical-masterclass-7-coordinate-euler-parameter-formulation-vs-modern-msim-core-6-quasi-velocity-formulation" title="Permanent link">&para;</a></h2>
+<p>One of the most illuminating architectural decisions in spatial multibody dynamics is how rotational velocities and accelerations are parameterized inside the equations of motion. Most graduate textbooks (Nikravesh 1988, Haug 1989, Shabana 2010) introduce <strong>two</strong> spatial formulations:</p>
+<ol>
+<li>The <strong>7-coordinate Euler-parameter velocity formulation</strong> ($\dot{\mathbf{q}}_i = [\dot{\mathbf{R}}_i^T, \dot{\mathbf{p}}_i^T]^T$), and</li>
+<li>The <strong>6-quasi-velocity Newton–Euler formulation</strong> ($\mathbf{v}_i = [\dot{\mathbf{R}}_i^T, {\boldsymbol{\omega}'_i}^T]^T$).</li>
+</ol>
+<p>Understanding <em>why</em> the first leads to a singular $4\times 4$ inertia block and <em>how</em> the second eliminates that singularity makes the entire architecture of <code>msim-core</code> click into place.</p>
+<h3 id="41-derivation-of-the-7-coordinate-euler-parameter-formulation">4.1 Derivation of the 7-Coordinate Euler-Parameter Formulation<a class="headerlink" href="#41-derivation-of-the-7-coordinate-euler-parameter-formulation" title="Permanent link">&para;</a></h3>
+<p>Suppose we insist on keeping $\mathbf{q}_i = [\mathbf{R}_i^T, \mathbf{p}_i^T]^T \in \mathbb{R}^7$ as both the position <em>and</em> velocity coordinate vector, so that $\dot{\mathbf{q}}_i = [\dot{\mathbf{R}}_i^T, \dot{\mathbf{p}}_i^T]^T$ and $\ddot{\mathbf{q}}_i = [\ddot{\mathbf{R}}_i^T, \ddot{\mathbf{p}}_i^T]^T$. Recall the Euler-parameter kinematic identities from <a href="../01-rigid-body-kinematics/">Lecture 1</a>:</p>
+<p>$$
+\boldsymbol{\omega}'_i = 2\mathbf{L}_i \dot{\mathbf{p}}_i, \qquad \delta\boldsymbol{\pi}'_i = 2\mathbf{L}_i \delta\mathbf{p}_i, \qquad \mathbf{L}_i \mathbf{p}_i = \mathbf{0}, \qquad \dot{\mathbf{L}}_i \dot{\mathbf{p}}_i = \mathbf{0}
+$$</p>
+<p>where $\delta\boldsymbol{\pi}'_i$ is the infinitesimal virtual rotation vector in body $i$'s local frame and $\mathbf{L}_i(\mathbf{p}_i) = [-\mathbf{e}_i,\; -\tilde{\mathbf{e}}_i + e_{0,i}\mathbf{I}_3] \in \mathbb{R}^{3\times 4}$. Differentiating $\boldsymbol{\omega}'_i = 2\mathbf{L}_i \dot{\mathbf{p}}_i$ with respect to time yields:</p>
+<p>$$
+\dot{\boldsymbol{\omega}}'_i = 2\dot{\mathbf{L}}_i \dot{\mathbf{p}}_i + 2\mathbf{L}_i \ddot{\mathbf{p}}_i = 2\mathbf{L}_i \ddot{\mathbf{p}}_i
+$$</p>
+<p>Substituting $\delta\boldsymbol{\pi}'_i = 2\mathbf{L}_i \delta\mathbf{p}_i$, $\boldsymbol{\omega}'_i = 2\mathbf{L}_i \dot{\mathbf{p}}_i$, and $\dot{\boldsymbol{\omega}}'_i = 2\mathbf{L}_i \ddot{\mathbf{p}}_i$ into the rotational virtual work statement $\delta{\boldsymbol{\pi}'_i}^T (\mathbf{J}'_i \dot{\boldsymbol{\omega}}'_i + \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i - \mathbf{n}'_i) = 0$ gives:</p>
+<p>$$
+\delta\mathbf{p}_i^T \left[ 4\mathbf{L}_i^T \mathbf{J}'_i \mathbf{L}_i\,\ddot{\mathbf{p}}_i + 2\mathbf{L}_i^T \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i (2\mathbf{L}_i \dot{\mathbf{p}}_i) - 2\mathbf{L}_i^T \mathbf{n}'_i \right] = 0
+$$</p>
+<p>With $\mathbf{L}_i(\mathbf{p}_i) = [-\mathbf{e}_i,\; -\tilde{\mathbf{e}}_i + e_{0,i}\mathbf{I}_3]$ and $\boldsymbol{\omega}'_i = 2\mathbf{L}_i \dot{\mathbf{p}}_i$, direct multiplication yields $\mathbf{L}_i \dot{\mathbf{L}}_i^T = +\frac{1}{2}\tilde{\boldsymbol{\omega}}'_i$ (equivalently $\dot{\mathbf{L}}_i \mathbf{L}_i^T = -\frac{1}{2}\tilde{\boldsymbol{\omega}}'_i$). Left-multiplying by $\mathbf{L}_i^T$ and using $\mathbf{L}_i^T \mathbf{L}_i = \mathbf{I}_4 - \mathbf{p}_i \mathbf{p}_i^T$ together with $\dot{\mathbf{L}}_i \mathbf{p}_i = -\mathbf{L}_i \dot{\mathbf{p}}_i$ gives:</p>
+<p>$$
+\mathbf{L}_i^T \tilde{\boldsymbol{\omega}}'_i = 2\mathbf{L}_i^T \mathbf{L}_i \dot{\mathbf{L}}_i^T = 2\dot{\mathbf{L}}_i^T - 2\mathbf{p}_i(\dot{\mathbf{L}}_i \mathbf{p}_i)^T = 2\dot{\mathbf{L}}_i^T + \mathbf{p}_i {\boldsymbol{\omega}'_i}^T
+$$</p>
+<p>In virtual work, the $\mathbf{p}_i {\boldsymbol{\omega}'_i}^T$ component vanishes along admissible Euler-parameter variations ($\delta\mathbf{p}_i^T \mathbf{p}_i = 0$) and is absorbed into the normalization multiplier term $2\mathbf{p}_i \lambda_{p,i}$. The remaining left-hand-side gyroscopic term $4\mathbf{L}_i^T \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \mathbf{L}_i \dot{\mathbf{p}}_i$ therefore simplifies to $+8\dot{\mathbf{L}}_i^T \mathbf{J}'_i \mathbf{L}_i \dot{\mathbf{p}}_i = -8\dot{\mathbf{L}}_i^T \mathbf{J}'_i \dot{\mathbf{L}}_i \mathbf{p}_i$. Defining the <strong>Euler-parameter inertia matrix</strong> $\mathbf{J}^*_i \in \mathbb{R}^{4\times 4}$ and generalized torque $\mathbf{n}^*_i \in \mathbb{R}^4$:</p>
+<p>$$
+\mathbf{J}^*_i = 4\mathbf{L}_i^T \mathbf{J}'_i \mathbf{L}_i, \qquad \mathbf{n}^*_i = 2\mathbf{L}_i^T \mathbf{n}'_i
+$$</p>
+<p>and moving the gyroscopic term to the right-hand side, we arrive at the 4-coordinate Euler-parameter rotational equation of motion:</p>
+<p>$$
+\mathbf{J}^*_i \ddot{\mathbf{p}}_i + \mathbf{C}_{p,i}^T \boldsymbol{\lambda} + 2\mathbf{p}_i \lambda_{p,i} = \mathbf{n}^*_i + 8\dot{\mathbf{L}}_i^T \mathbf{J}'_i \dot{\mathbf{L}}_i \mathbf{p}_i = \mathbf{n}^*_i - 8\dot{\mathbf{L}}_i^T \mathbf{J}'_i \mathbf{L}_i \dot{\mathbf{p}}_i
+$$</p>
+<h4 id="why-mathbfj_i-is-structurally-singular-and-computationally-expensive">Why $\mathbf{J}^*_i$ Is Structurally Singular (and Computationally Expensive)<a class="headerlink" href="#why-mathbfj_i-is-structurally-singular-and-computationally-expensive" title="Permanent link">&para;</a></h4>
+<p>Multiply $\mathbf{J}^*_i$ on the right by the Euler-parameter vector $\mathbf{p}_i$:</p>
+<p>$$
+\mathbf{J}^*_i \mathbf{p}_i = 4\mathbf{L}_i^T \mathbf{J}'_i \underbrace{\left(\mathbf{L}_i \mathbf{p}_i\right)}_{\mathbf{0}} = \mathbf{0}
+$$</p>
+<p>Because $\mathbf{p}_i \neq \mathbf{0}$ (in fact $\|\mathbf{p}_i\|_2 = 1$), $\mathbf{p}_i$ always lies in the null space of $\mathbf{J}^*_i$! Consequently:</p>
+<ol>
+<li><strong>$\mathbf{J}^*_i$ is strictly singular</strong> ($\operatorname{rank}(\mathbf{J}^*_i) = 3 &lt; 4$, $\det(\mathbf{J}^*_i) = 0$) at every instant of time.</li>
+<li><strong>$\mathbf{M}^{-1}$ does not exist!</strong> You cannot form the Schur complement $\mathbf{W} = \mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T$ without first regularizing $\mathbf{J}^*_i$ or factoring the full indefinite $(7n_b + J + n_b) \times (7n_b + J + n_b)$ KKT matrix.</li>
+<li><strong>Extra constraints and multipliers are mandatory:</strong> Every single body requires an explicit unit-norm constraint $\Phi_{p,i} = \mathbf{p}_i^T \mathbf{p}_i - 1 = 0$ (contributing Jacobian row $2\mathbf{p}_i^T$, acceleration RHS $-2\dot{\mathbf{p}}_i^T\dot{\mathbf{p}}_i$, and an extra Lagrange multiplier $\lambda_{p,i}$) solely to supply the missing 4th dimension orthogonal to $\operatorname{range}(\mathbf{L}_i^T)$.</li>
+<li><strong>Dense, state-dependent mass matrix:</strong> $\mathbf{J}^*_i(\mathbf{p}_i)$ is a full $4\times 4$ matrix that changes at every RK4 stage and must be recomputed from scratch.</li>
+</ol>
+<h3 id="42-the-modern-msim-core-6-quasi-velocity-formulation">4.2 The Modern <code>msim-core</code> 6-Quasi-Velocity Formulation<a class="headerlink" href="#42-the-modern-msim-core-6-quasi-velocity-formulation" title="Permanent link">&para;</a></h3>
+<p>Both John Dye's 2011 MATLAB dynamic solver (<code>DynamicSim3D.m</code> / <code>RKCalcDyn3D.m</code>) and modern <code>msim-core</code> (<code>msim::spatial</code>) avoid every single drawback of $\mathbf{J}^*_i$ by decoupling the <strong>position parameterization</strong> (7 Euler-parameter coordinates per body) from the <strong>velocity parameterization</strong> (6 quasi-velocities per body):</p>
+<ul>
+<li><strong>Position vector</strong> (<code>coord.q</code>, dimension $7n_b$):
+  $$
+  \mathbf{q}_i = \begin{bmatrix} \mathbf{R}_i \\ \mathbf{p}_i \end{bmatrix} = \begin{bmatrix} x_i &amp; y_i &amp; z_i &amp; e_{0,i} &amp; e_{1,i} &amp; e_{2,i} &amp; e_{3,i} \end{bmatrix}^T \in \mathbb{R}^7
+  $$</li>
+<li><strong>Quasi-velocity vector</strong> (<code>coord.qd</code>, dimension $6n_b$):
+  $$
+  \mathbf{v}_i = \begin{bmatrix} \dot{\mathbf{R}}_i \\ \boldsymbol{\omega}'_i \end{bmatrix} = \begin{bmatrix} \dot{x}_i &amp; \dot{y}_i &amp; \dot{z}_i &amp; \omega'_{x,i} &amp; \omega'_{y,i} &amp; \omega'_{z,i} \end{bmatrix}^T \in \mathbb{R}^6
+  $$</li>
+<li><strong>Quasi-acceleration vector</strong> (<code>ANS(0 .. 6n_b - 1)</code>, dimension $6n_b$):
+  $$
+  \dot{\mathbf{v}}_i = \begin{bmatrix} \ddot{\mathbf{R}}_i \\ \dot{\boldsymbol{\omega}}'_i \end{bmatrix} \in \mathbb{R}^6
+  $$</li>
+</ul>
+<p>Why are the components of $\boldsymbol{\omega}'_i$ called <strong>quasi-velocities</strong> (or non-holonomic generalized speeds)? Because there is <em>no</em> triplet of scalar angle coordinates whose time derivative equals $\boldsymbol{\omega}'_i$; instead, $\boldsymbol{\omega}'_i$ is related to the true coordinate derivative $\dot{\mathbf{p}}_i$ by the non-integrable kinematic differential equation:</p>
+<p>$$
+\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i(\mathbf{p}_i)^T \boldsymbol{\omega}'_i = \frac{1}{2}
+\begin{bmatrix}
+-e_{1,i} &amp; -e_{2,i} &amp; -e_{3,i} \\
+e_{0,i} &amp; -e_{3,i} &amp; e_{2,i} \\
+e_{3,i} &amp; e_{0,i} &amp; -e_{1,i} \\
+-e_{2,i} &amp; e_{1,i} &amp; e_{0,i}
+\end{bmatrix}
+\begin{bmatrix}
+\omega'_{x,i} \\
+\omega'_{y,i} \\
+\omega'_{z,i}
+\end{bmatrix}
+$$</p>
+<p>And because every virtual displacement of body $i$ is parameterized by $\delta\mathbf{z}_i = [\delta\mathbf{R}_i^T, \delta{\boldsymbol{\pi}'_i}^T]^T \in \mathbb{R}^6$, the constraint Jacobian $\mathbf{C}_q \in \mathbb{R}^{J \times 6n_b}$ maps $\mathbf{v} \mapsto \dot{\mathbf{C}}$ directly via $\dot{\mathbf{C}} = \mathbf{C}_q \mathbf{v} + \mathbf{C}_t$ (as derived in <a href="../03-spatial-constraints/">Lecture 3</a>).</p>
+<p>Look at what happens to the constrained equations of motion:</p>
+<p>$$
+\underbrace{
+\begin{bmatrix}
+m_i \mathbf{I}_3 &amp; \mathbf{0} \\
+\mathbf{0} &amp; \mathbf{J}'_i
+\end{bmatrix}
+}_{\mathbf{M}_i}
+\begin{bmatrix}
+\ddot{\mathbf{R}}_i \\
+\dot{\boldsymbol{\omega}}'_i
+\end{bmatrix}
++ \mathbf{C}_{q,i}^T \boldsymbol{\lambda}
+=
+\begin{bmatrix}
+\mathbf{F}_i \\
+\mathbf{A}_i^T \boldsymbol{\tau}_i + \mathbf{n}'_{\text{SDA}, i} - \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i
+\end{bmatrix}
+$$</p>
+<p>Every advantage compounds simultaneously:</p>
+<ol>
+<li><strong>Strictly diagonal, constant, positive-definite mass matrix:</strong> $\mathbf{M} = \operatorname{diag}(m_0, m_0, m_0, I_{xx,0}, I_{yy,0}, I_{zz,0}, \dots) \in \mathbb{R}^{6n_b \times 6n_b}$. Inverting $\mathbf{M}$ takes $6n_b$ scalar reciprocals, directly enabling the SPD Schur complement solver $\mathbf{W} = \mathbf{C}_q \mathbf{M}^{-1} \mathbf{C}_q^T$ in <a href="../06-dae-solvers-and-stabilization/">Lecture 6</a>.</li>
+<li><strong>No Euler-parameter normalization constraints in the KKT matrix:</strong> Because $\mathbf{p}_i^T \dot{\mathbf{p}}_i = \frac{1}{2}(\mathbf{L}_i \mathbf{p}_i)^T \boldsymbol{\omega}'_i = 0$ identically, the continuous ODE preserves $\|\mathbf{p}_i\|_2 = 1$ automatically! Dropping $n_b$ velocity coordinates and $n_b$ normalization rows shrinks the augmented KKT dimension by $2 n_b$.</li>
+<li><strong>Direct ODE state assembly:</strong> Stacking $\mathbf{q} \in \mathbb{R}^{7n_b}$ and $\mathbf{v} \in \mathbb{R}^{6n_b}$ into a single $13 n_b$-dimensional state vector $\mathbf{Y}$ lets <code>ml::RK4::Step</code> integrate both positions and quasi-velocities in one pass:</li>
+</ol>
+<p>$$
+\mathbf{Y} = \begin{bmatrix} \mathbf{q} \\ \mathbf{v} \end{bmatrix} \in \mathbb{R}^{13 n_b}, \qquad
+\dot{\mathbf{Y}} =
+\begin{bmatrix}
+\left\{\dot{\mathbf{R}}_i,\; \frac{1}{2}\mathbf{L}_i^T \boldsymbol{\omega}'_i\right\}_{i=0}^{n_b - 1} \\
+\left\{\ddot{\mathbf{R}}_i,\; \dot{\boldsymbol{\omega}}'_i\right\}_{i=0}^{n_b - 1}
+\end{bmatrix}
+\in \mathbb{R}^{13 n_b}
+$$</p>
+<ol>
+<li><strong>Gyroscopic completeness over the 2011 MATLAB prototype:</strong> While the thesis prose (Eq. 4.5) correctly derived $\mathbf{n}' = \mathbf{J}\dot{\boldsymbol{\omega}}' + \tilde{\boldsymbol{\omega}}'\mathbf{J}\boldsymbol{\omega}'$, the original MATLAB script <code>RKCalcDyn3D.m</code> omitted the $-\tilde{\boldsymbol{\omega}}'\mathbf{J}\boldsymbol{\omega}'$ term from <code>Qe</code>. Modern <code>msim-core</code> restores the exact gyroscopic torque inside <code>odefunspat</code> (<code>src/3D/simenvironment.cpp:151-167</code>, for $i \ge 1$).</li>
+</ol>
+<h3 id="43-side-by-side-comparison">4.3 Side-by-Side Comparison<a class="headerlink" href="#43-side-by-side-comparison" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>7-Coordinate Euler-Parameter Formulation ($\dot{\mathbf{p}}_i$)</th>
+<th><code>msim-core</code> 6-Quasi-Velocity Formulation ($\boldsymbol{\omega}'_i$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Position coordinates / body</td>
+<td>$7$ ($[\mathbf{R}_i; \mathbf{p}_i]$)</td>
+<td>$7$ ($[\mathbf{R}_i; \mathbf{p}_i]$)</td>
+</tr>
+<tr>
+<td>Velocity coordinates / body</td>
+<td>$7$ ($[\dot{\mathbf{R}}_i; \dot{\mathbf{p}}_i]$)</td>
+<td>$6$ ($[\dot{\mathbf{R}}_i; \boldsymbol{\omega}'_i]$)</td>
+</tr>
+<tr>
+<td>ODE state vector $\mathbf{Y}$ size</td>
+<td>$14 n_b$</td>
+<td>$13 n_b$</td>
+</tr>
+<tr>
+<td>Rotational inertia block</td>
+<td>$\mathbf{J}^*_i = 4\mathbf{L}_i^T \mathbf{J}'_i \mathbf{L}_i$ ($4\times 4$, dense, state-dependent, <strong>singular</strong>)</td>
+<td>$\mathbf{J}'_i = \operatorname{diag}(I_{xx}, I_{yy}, I_{zz})$ ($3\times 3$, <strong>constant, diagonal, SPD</strong>)</td>
+</tr>
+<tr>
+<td>$\mathbf{M}^{-1}$ for Schur complement</td>
+<td>Does not exist without regularization</td>
+<td>Trivial ($6n_b$ scalar reciprocals)</td>
+</tr>
+<tr>
+<td>Explicit $\mathbf{p}_i^T \mathbf{p}_i - 1 = 0$ rows</td>
+<td>Required ($n_b$ extra rows + $n_b$ extra multipliers)</td>
+<td>Not needed ($\mathbf{p}_i^T \dot{\mathbf{p}}_i = 0$ identically via $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T \boldsymbol{\omega}'_i$)</td>
+</tr>
+<tr>
+<td>Gyroscopic / quadratic inertia RHS</td>
+<td>$+8\dot{\mathbf{L}}_i^T \mathbf{J}'_i \dot{\mathbf{L}}_i \mathbf{p}_i$ (equivalently $-8\dot{\mathbf{L}}_i^T \mathbf{J}'_i \mathbf{L}_i \dot{\mathbf{p}}_i$)</td>
+<td>$-\tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i$</td>
+</tr>
+<tr>
+<td>Constraint Jacobian $\mathbf{C}_q$ size</td>
+<td>$(J + n_b) \times 7 n_b$</td>
+<td>$J \times 6 n_b$</td>
+</tr>
+<tr>
+<td><code>msim-core</code> implementation</td>
+<td>Not used in dynamics</td>
+<td><code>msim-core/src/3D/simenvironment.cpp</code> (<code>odefunspat</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-physical-meaning-of-lagrange-multipliers-joint-reaction-forces">5. Physical Meaning of Lagrange Multipliers &amp; Joint Reaction Forces<a class="headerlink" href="#5-physical-meaning-of-lagrange-multipliers-joint-reaction-forces" title="Permanent link">&para;</a></h2>
+<p>Once the KKT system is solved for $\boldsymbol{\lambda} \in \mathbb{R}^J$, what do the numerical entries of $\boldsymbol{\lambda}$ physically represent?</p>
+<p>Recall that the total generalized constraint force acting <strong>on</strong> the bodies is:</p>
+<p>$$
+\mathbf{Q}_c = -\mathbf{C}_q^T \boldsymbol{\lambda} \in \mathbb{R}^B
+$$</p>
+<p>Because every joint $k$ contributes a contiguous block of constraint rows $r_k \dots r_{k+1} - 1$ (recorded in <code>Results::JointRows</code>) and writes nonzero Jacobian entries <em>only</em> in the columns of its connected bodies <code>Bodyi</code> and <code>Bodyj</code>, the sum decomposes cleanly per joint:</p>
+<p>$$
+\mathbf{Q}_{c, i}^{(k)} = -\left(\mathbf{C}_{q, [r_k:r_{k+1}),\, i}\right)^T \boldsymbol{\lambda}_{[r_k:r_{k+1})}, \qquad
+\mathbf{Q}_{c, j}^{(k)} = -\left(\mathbf{C}_{q, [r_k:r_{k+1}),\, j}\right)^T \boldsymbol{\lambda}_{[r_k:r_{k+1})}
+$$</p>
+<h3 id="worked-verification-3d-spherical-joint-reactions">Worked Verification: 3D Spherical Joint Reactions<a class="headerlink" href="#worked-verification-3d-spherical-joint-reactions" title="Permanent link">&para;</a></h3>
+<p>Consider a 3D spherical joint (<code>msim::spatial::spherical</code>) connecting point $\mathbf{P}_i$ on body $i$ to point $\mathbf{P}_j$ on body $j$:</p>
+<p>$$
+\mathbf{\Phi}^{\text{sph}} = \mathbf{R}_i + \mathbf{A}_i \mathbf{P}_i - \mathbf{R}_j - \mathbf{A}_j \mathbf{P}_j = \mathbf{0}
+$$</p>
+<p>From <a href="../03-spatial-constraints/">Lecture 3</a>, its Jacobian blocks with respect to $[\dot{\mathbf{R}}_i, \boldsymbol{\omega}'_i]$ and $[\dot{\mathbf{R}}_j, \boldsymbol{\omega}'_j]$ are:</p>
+<p>$$
+\mathbf{\Phi}_{q, i} = \begin{bmatrix} \mathbf{I}_3 &amp; -\mathbf{A}_i \tilde{\mathbf{P}}_i \end{bmatrix}, \qquad
+\mathbf{\Phi}_{q, j} = \begin{bmatrix} -\mathbf{I}_3 &amp; +\mathbf{A}_j \tilde{\mathbf{P}}_j \end{bmatrix}
+$$</p>
+<p>Computing $-\mathbf{\Phi}_{q,i}^T \boldsymbol{\lambda}$ and $-\mathbf{\Phi}_{q,j}^T \boldsymbol{\lambda}$ (using $\tilde{\mathbf{P}}^T = -\tilde{\mathbf{P}}$):</p>
+<p>$$
+\mathbf{Q}_{c, i}^{\text{sph}} =
+-\begin{bmatrix} \mathbf{I}_3 \\ \tilde{\mathbf{P}}_i \mathbf{A}_i^T \end{bmatrix} \boldsymbol{\lambda}
+=
+\begin{bmatrix} -\boldsymbol{\lambda} \\ \mathbf{P}_i \times \left(\mathbf{A}_i^T (-\boldsymbol{\lambda})\right) \end{bmatrix}, \qquad
+\mathbf{Q}_{c, j}^{\text{sph}} =
+-\begin{bmatrix} -\mathbf{I}_3 \\ -\tilde{\mathbf{P}}_j \mathbf{A}_j^T \end{bmatrix} \boldsymbol{\lambda}
+=
+\begin{bmatrix} +\boldsymbol{\lambda} \\ \mathbf{P}_j \times \left(\mathbf{A}_j^T (+\boldsymbol{\lambda})\right) \end{bmatrix}
+$$</p>
+<p>Look at the beauty of this result:</p>
+<ol>
+<li><strong>Newton's Third Law emerges automatically:</strong> Body $j$ experiences global reaction force $+\boldsymbol{\lambda}$, and body $i$ experiences the equal-and-opposite reaction force $-\boldsymbol{\lambda}$. Thus, for a spherical (or 2D revolute) joint, $\boldsymbol{\lambda}$ <em>is</em> literally the world-frame reaction force exerted by body $i$ <strong>on body $j$</strong>!</li>
+<li><strong>Exact moment transfer to each body's CG:</strong> The rotational entries $\mathbf{P}_j \times (\mathbf{A}_j^T \boldsymbol{\lambda})$ and $\mathbf{P}_i \times (\mathbf{A}_i^T (-\boldsymbol{\lambda}))$ are the exact body-frame moments produced by those reaction forces acting at the joint attachment points $\mathbf{P}_j$ and $\mathbf{P}_i$.</li>
+<li><strong>Generalization to all joints:</strong> For a dot-product perpendicular row (e.g., in revolute, cylindrical, prismatic, or universal joints), $\lambda$ has units of torque per unit length (or torque, if unit vectors are used), and $-\mathbf{C}_{q}^T \boldsymbol{\lambda}$ automatically converts it into the physical reaction wrench (global force + local moment in 3D; global force + $z$-moment in 2D) at each body's origin!</li>
+</ol>
+<blockquote>
+<p><strong>Theory-to-Code Note (<code>Results::JointForces</code> &amp; <code>ConstraintForces</code>):</strong> When <code>Simulation::EvaluateResults()</code> is called, <code>msim::constraintForces</code> (<code>msim-core/src/evaluateresults.h</code>) computes each joint's row in <code>Results::JointForces</code> ($n_{\text{joints}} \times 6$ in 2D; $n_{\text{joints}} \times 12$ in 3D: body $i$'s wrench followed by body $j$'s wrench) and sums them into <code>Results::ConstraintForces</code>. For bodies held stationary by a <code>fixed</code> joint and eliminated from the linear solve (C12 optimization, <a href="../06-dae-solvers-and-stabilization/">Lecture 6</a>), <code>msim::heldBodyReactions</code> reconstructs the exact fixed-joint reaction from static equilibrium $\boldsymbol{\lambda}_{\text{fix}} = \mathbf{Q}_e + \mathbf{F}_{\text{other joints}}$ so that $\mathbf{M}\dot{\mathbf{v}} = \text{AppliedForces} + \text{ConstraintForces}$ holds to machine precision in <strong>every</strong> coordinate.</p>
+</blockquote>
+<hr />
+<h2 id="6-force-elements-extensibility-theory-to-code-mapping">6. Force Elements &amp; Extensibility (Theory-to-Code Mapping)<a class="headerlink" href="#6-force-elements-extensibility-theory-to-code-mapping" title="Permanent link">&para;</a></h2>
+<p>In contrast to kinematic constraints (which remove degrees of freedom and add rows to $\mathbf{C}_q$), <strong>force elements</strong> remove <em>zero</em> degrees of freedom: they compute state-dependent forces and moments from $(\mathbf{q}, \mathbf{v}, t)$ and accumulate them directly into the right-hand side vector $\mathbf{Q}_e$.</p>
+<h3 id="61-gravity-and-constant-applied-body-loads">6.1 Gravity and Constant Applied Body Loads<a class="headerlink" href="#61-gravity-and-constant-applied-body-loads" title="Permanent link">&para;</a></h3>
+<p>An important architectural detail of <code>msim-core</code> is that <strong>there is no global gravity field inside <code>msim-core</code></strong>. Instead:</p>
+<ul>
+<li>Every 2D body (<code>msim::planar::body&lt;T&gt;</code>, <code>include/msim/2D/body2d.h</code>) stores constant world-frame <code>Forces</code> ($[F_x, F_y]^T$) and <code>Torque</code> ($\tau_z$).</li>
+<li>Every 3D body (<code>msim::spatial::body&lt;T&gt;</code>, <code>include/msim/3D/Body.h</code>) stores constant world-frame <code>Forces</code> ($[F_x, F_y, F_z]^T$) and <code>Torques</code> ($[\tau_x, \tau_y, \tau_z]^T$).</li>
+<li>Gravity is included explicitly by placing the body's weight vector—such as $(0, -m_i g)$ in 2D or $(0, 0, -m_i g)$ in 3D—into <code>body.Forces</code> (for example, <code>Pendulum.Forces = (0.0, 0.0, -19.6)</code> for $m = 2\text{ kg}$ in <code>ModelSpatialPendulumDynamic</code>).</li>
+</ul>
+<p>At every RHS evaluation (<code>odefun</code> / <code>odefunspat</code>), <code>msim-core</code> copies each body's <code>Forces</code> and <code>Torque</code>/<code>Torques</code> into <code>ISData.Qe</code> before adding gyroscopic terms (3D) and spring–damper forces. Between steps, external callers can replace a body's load via <code>Simulation::SetBodyForce(id, force, torque)</code>:</p>
+<blockquote>
+<p><strong>Important API Rule (<code>include/msim/simulation.h:34-40</code>):</strong> <code>SetBodyForce</code> <strong>replaces</strong> <code>body.Forces</code> and <code>body.Torque</code>/<code>Torques</code>—it does not add to them. Any caller updating external forces between steps (including <code>msim-gui</code>'s external force evaluator) must include the body's gravity weight inside every <code>SetBodyForce</code> call.</p>
+</blockquote>
+<h3 id="62-2d-3d-springdamperactuator-sda-elements">6.2 2D &amp; 3D Spring–Damper–Actuator (SDA) Elements<a class="headerlink" href="#62-2d-3d-springdamperactuator-sda-elements" title="Permanent link">&para;</a></h3>
+<p><code>msim-core</code> provides native, stage-evaluated translational <strong>Spring–Damper–Actuator (SDA)</strong> elements in both 2D (<code>msim::planar::SpringDamper&lt;T&gt;</code>, <code>include/msim/2D/springdamper2d.h</code>) and 3D (<code>msim::spatial::SpringDamper&lt;T&gt;</code>, <code>include/msim/3D/springdamper.h</code>).</p>
+<h4 id="kinematic-geometry">Kinematic Geometry<a class="headerlink" href="#kinematic-geometry" title="Permanent link">&para;</a></h4>
+<p>An SDA connects local attachment point $\mathbf{P}_i$ on body $i$ to local attachment point $\mathbf{P}_j$ on body $j$. Let the world-frame lever arms be:</p>
+<p>$$
+\mathbf{s}_i = \mathbf{A}_i \mathbf{P}_i, \qquad \mathbf{s}_j = \mathbf{A}_j \mathbf{P}_j
+$$</p>
+<p>The separation vector directed <strong>from $P_i$ to $P_j$</strong>, its scalar length $L$, and its unit direction vector $\mathbf{u}$ are:</p>
+<p>$$
+\mathbf{d} = \mathbf{R}_j + \mathbf{A}_j \mathbf{P}_j - \mathbf{R}_i - \mathbf{A}_i \mathbf{P}_i, \qquad L = \|\mathbf{d}\|_2 = \sqrt{\mathbf{d}^T \mathbf{d}}, \qquad \mathbf{u} = \frac{\mathbf{d}}{L}
+$$</p>
+<p><em>(Edge case: if $L = 0$, the line of action $\mathbf{u}$ is undefined; <code>msim-core</code> returns immediately, adding zero force and moment.)</em></p>
+<p>Differentiating $\mathbf{d}$ with respect to time gives the relative velocity of $P_j$ with respect to $P_i$:</p>
+<ul>
+<li><strong>2D (<code>springdamper2d.h:57</code>):</strong>
+  $$
+  \dot{\mathbf{d}} = \dot{\mathbf{R}}_j + \dot{\phi}_j \mathbf{B}_j \mathbf{P}_j - \dot{\mathbf{R}}_i - \dot{\phi}_i \mathbf{B}_i \mathbf{P}_i
+  $$</li>
+<li><strong>3D (<code>springdamper.h:55</code>):</strong>
+  $$
+  \dot{\mathbf{d}} = \dot{\mathbf{R}}_j + \mathbf{A}_j \tilde{\boldsymbol{\omega}}'_j \mathbf{P}_j - \dot{\mathbf{R}}_i - \mathbf{A}_i \tilde{\boldsymbol{\omega}}'_i \mathbf{P}_i
+  $$</li>
+</ul>
+<p>Differentiating $L^2 = \mathbf{d}^T \mathbf{d}$ gives $2L\dot{L} = 2\mathbf{d}^T \dot{\mathbf{d}}$, so the <strong>axial lengthening rate</strong> $\dot{L}$ is the projection of $\dot{\mathbf{d}}$ onto $\mathbf{u}$:</p>
+<p>$$
+\dot{L} = \mathbf{u}^T \dot{\mathbf{d}}
+$$</p>
+<h4 id="constitutive-force-law-sign-conventions">Constitutive Force Law &amp; Sign Conventions<a class="headerlink" href="#constitutive-force-law-sign-conventions" title="Permanent link">&para;</a></h4>
+<p>An SDA is parameterized by free length $L_0$ (<code>FreeLength</code>), linear stiffness $k$ (<code>Stiffness</code>), viscous damping $c$ (<code>Damping</code>), and constant axial actuator force $f$ (<code>ActuatorForce</code>).</p>
+<p>In <code>msim-core</code> (<code>springdamper2d.h:61</code>, <code>springdamper.h:59</code>), the scalar axial force $s$ uses the <strong>compression-positive (push-apart) convention</strong>:</p>
+<p>$$
+s = k(L_0 - L) - c\dot{L} + f, \qquad \mathbf{F} = s\,\mathbf{u}
+$$</p>
+<p>Let us check every sign physically, noting that $\mathbf{u}$ points from $P_i$ toward $P_j$ and $+\mathbf{F}$ is applied to <strong>body $j$</strong> while $-\mathbf{F}$ is applied to <strong>body $i$</strong>:</p>
+<ul>
+<li><strong>Compressed spring ($L &lt; L_0$):</strong> $k(L_0 - L) &gt; 0 \implies +\mathbf{F}$ pushes body $j$ along $+\mathbf{u}$ (away from $i$) and $-\mathbf{F}$ pushes body $i$ along $-\mathbf{u}$ (away from $j$).</li>
+<li><strong>Stretched spring ($L &gt; L_0$):</strong> $k(L_0 - L) &lt; 0 \implies$ pulls $P_i$ and $P_j$ together.</li>
+<li><strong>Separating points ($\dot{L} &gt; 0$):</strong> $-c\dot{L} &lt; 0 \implies$ viscous damper opposes separation by pulling the points together.</li>
+<li><strong>Positive actuator ($f &gt; 0$):</strong> pushes the two attachment points apart (like an extending hydraulic strut).</li>
+</ul>
+<blockquote>
+<p><strong>Equivalence to Tension-Positive Notation:</strong> Many textbooks define scalar tension $f_t = k(L - L_0) + c\dot{L} - f_a = -s$, applying $+f_t\mathbf{u}$ to body $i$ and $-f_t\mathbf{u}$ to body $j$. Because $(-s)\mathbf{u} = -\mathbf{F}$ on body $i$ and $-(-s)\mathbf{u} = +\mathbf{F}$ on body $j$, the two sign conventions produce <strong>identical</strong> physical forces on every body. Always remember when reading <code>Results::SpringDamperForce</code> that <code>msim-core</code> reports $s = k(L_0 - L) - c\dot{L} + f$ (positive in compression).</p>
+</blockquote>
+<h4 id="virtual-work-derivation-of-moment-transfer">Virtual-Work Derivation of Moment Transfer<a class="headerlink" href="#virtual-work-derivation-of-moment-transfer" title="Permanent link">&para;</a></h4>
+<p>How do the world-frame forces $+\mathbf{F}$ at $P_j$ and $-\mathbf{F}$ at $P_i$ map into the generalized force vector $\mathbf{Q}_e$? Compute the virtual work $\delta W = \mathbf{F}^T \delta\mathbf{r}_j^P + (-\mathbf{F})^T \delta\mathbf{r}_i^P$:</p>
+<ul>
+<li>
+<p><strong>In 2D:</strong> Since $\delta\mathbf{r}_j^P = \delta\mathbf{R}_j + (\mathbf{B}_j \mathbf{P}_j)\,\delta\phi_j$ and $\mathbf{B}_j \mathbf{P}_j = [-s_{j,y}, s_{j,x}]^T$:
+  $$
+  \mathbf{F}^T (\mathbf{B}_j \mathbf{P}_j)\,\delta\phi_j = \left(s_{j,x} F_y - s_{j,y} F_x\right)\delta\phi_j = \left(\mathbf{s}_j \times \mathbf{F}\right)_z \delta\phi_j
+  $$
+  Therefore (<code>springdamper2d.h:66-71</code>):
+  $$
+  \begin{aligned}
+  Q_{e, 3j} &amp;\mathrel{+}= F_x, &amp; Q_{e, 3j+1} &amp;\mathrel{+}= F_y, &amp; Q_{e, 3j+2} &amp;\mathrel{+}= s_{j,x} F_y - s_{j,y} F_x \\
+  Q_{e, 3i} &amp;\mathrel{-}= F_x, &amp; Q_{e, 3i+1} &amp;\mathrel{-}= F_y, &amp; Q_{e, 3i+2} &amp;\mathrel{-}= s_{i,x} F_y - s_{i,y} F_x
+  \end{aligned}
+  $$</p>
+</li>
+<li>
+<p><strong>In 3D:</strong> Since $\delta\mathbf{r}_j^P = \delta\mathbf{R}_j - \mathbf{A}_j \tilde{\mathbf{P}}_j\,\delta\boldsymbol{\pi}'_j$:
+  $$
+  \delta W_j = \mathbf{F}^T \delta\mathbf{R}_j + \mathbf{F}^T \left(-\mathbf{A}_j \tilde{\mathbf{P}}_j \delta\boldsymbol{\pi}'_j\right) = \mathbf{F}^T \delta\mathbf{R}_j + \left(\tilde{\mathbf{P}}_j \mathbf{A}_j^T \mathbf{F}\right)^T \delta\boldsymbol{\pi}'_j
+  $$
+  (using $(-\mathbf{A}_j \tilde{\mathbf{P}}_j)^T = -\tilde{\mathbf{P}}_j^T \mathbf{A}_j^T = +\tilde{\mathbf{P}}_j \mathbf{A}_j^T$). Therefore, the generalized moments in <strong>body-local coordinates</strong> are (<code>springdamper.h:63-71</code>):
+  $$
+  \mathbf{M}'_j = \mathbf{P}_j \times \left(\mathbf{A}_j^T \mathbf{F}\right) = \tilde{\mathbf{P}}_j \mathbf{A}_j^T \mathbf{F}, \qquad
+  \mathbf{M}'_i = \mathbf{P}_i \times \left(\mathbf{A}_i^T \mathbf{F}\right) = \tilde{\mathbf{P}}_i \mathbf{A}_i^T \mathbf{F}
+  $$
+  accumulated as <code>Qe(6j + 0..2) += F</code>, <code>Qe(6j + 3..5) += Mj</code>, <code>Qe(6i + 0..2) -= F</code>, <code>Qe(6i + 3..5) -= Mi</code>. Because <code>odefunspat</code> calls <code>SpringDamper::AddForces</code> <em>after</em> the body-torque transform loop, 3D SDA moments are exact for all bodies including body <code>0</code>.</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>Evolution from the 2011 MATLAB Thesis (<code>SpringDamperDyn2D/3D.m</code>):</strong> <code>msim-core</code> corrects four subtle energy-conservation defects present in the original MATLAB appendix scripts:
+1. Includes body angular velocities ($\dot{\phi}_i, \dot{\phi}_j$) in 2D $\dot{\mathbf{d}}$.
+2. Projects damping strictly onto the line of action ($-c(\mathbf{u}^T\dot{\mathbf{d}})\mathbf{u}$) rather than damping transverse velocity ($-c\dot{\mathbf{d}}$).
+3. Applies actuator force $f$ along $\mathbf{u}$ rather than adding $f$ to every Cartesian component.
+4. Uses world-rotated lever arms $\mathbf{A}_k \mathbf{P}_k$ in 2D and body-transformed force $\mathbf{A}_k^T \mathbf{F}$ in 3D, guaranteeing exact mechanical energy conservation ($T + V = \text{const}$ when $c = 0, f = 0$) for offset attachments on rotating bodies.</p>
+</blockquote>
+<h3 id="63-external-force-injection-from-msim-gui-closed-loop-controllers">6.3 External Force Injection from <code>msim-gui</code> &amp; Closed-Loop Controllers<a class="headerlink" href="#63-external-force-injection-from-msim-gui-closed-loop-controllers" title="Permanent link">&para;</a></h3>
+<p><code>msim-core</code> deliberately keeps its built-in force library minimal—body forces/torques plus linear 2D/3D <code>SpringDamper</code> elements—to preserve a compact, deterministic, zero-dependency physics kernel. Richer physical force models in <strong><code>msim-gui</code></strong> are layered cleanly <em>outside</em> <code>msim-core</code> and coupled through <code>Simulation::SetBodyForce(id, force, torque)</code>:</p>
+<ul>
+<li><strong>Global gravity</strong> ($m_i \mathbf{g}$ automatically accumulated per body),</li>
+<li><strong>Torsional spring–dampers</strong> and <strong>6-DOF bushings</strong> (compliant joint elements),</li>
+<li><strong>Aerodynamic drag</strong> (quadratic velocity drag),</li>
+<li><strong>Coulomb and viscous friction</strong>,</li>
+<li><strong>Penalty contact &amp; collision forces</strong> (driven by Jolt Physics narrow-phase penetration depth and normal velocity), and</li>
+<li><strong>Closed-loop actuators</strong> driven by visual signal-block diagrams (PID, filters, discrete controllers) or Lua scripts.</li>
+</ul>
+<p>At each simulation step boundary, <code>msim-gui</code> queries the current body poses and velocities from <code>msim-core</code>, sums all active external wrenches (including gravity), and calls <code>sim-&gt;SetBodyForce(id, netForce, netTorque)</code> before advancing <code>sim-&gt;Step()</code>. See the <a href="../../msim-gui/simulation-physics-signals/"><code>msim-gui</code> Physics, Simulation Bridge &amp; Signal Blocks</a> chapter for the full architecture.</p>
+<blockquote>
+<p><strong>Numerical Coupling Distinction:</strong> Native <code>msim-core</code> <code>SpringDamper</code> elements are evaluated at <strong>all four RK4 stages</strong> ($t$, $t+h/2$, $t+h/2$, $t+h$), giving full 4th-order accuracy for stiff springs such as the $160{,}000\text{ N/m}$ tire in <code>quarter_car</code>. External forces injected via <code>SetBodyForce</code> act as a <strong>zero-order hold</strong> across the step (<code>GetStepSize()</code>), which is accurate whenever the step size is small relative to the external force's natural time scale.</p>
+</blockquote>
+<h3 id="64-multiphysics-extensibility-2d-fem-flexible-beam-and-pendulum-coupling">6.4 Multiphysics Extensibility: 2D FEM Flexible Beam and Pendulum Coupling<a class="headerlink" href="#64-multiphysics-extensibility-2d-fem-flexible-beam-and-pendulum-coupling" title="Permanent link">&para;</a></h3>
+<p>The additive structure of $\mathbf{Q}_e$ makes multibody dynamics remarkably extensible to multiphysics couplings. A notable demonstration from <strong>Chapter 5.1.5</strong> of John Dye's 2011 thesis coupled a rigid-body pendulum directly to a finite-element flexible structure inside the 2D dynamic solver:</p>
+<ul>
+<li><strong>Physical System:</strong> A $3500\text{ kg}$, $2\text{ m}$ rigid pendulum pinned to the midpoint of a doubly-clamped horizontal beam modeled as <strong>20 rigid nodal bodies</strong> (with both end nodes fixed to ground).</li>
+<li><strong>Elastic Force Injection:</strong> Adjacent nodal bodies were coupled by 2D Euler–Bernoulli frame/beam elements (Logan 2007; $E = 210\text{ MPa}$, $A = 0.1\text{ m}^2$, element length $L = 0.2\text{ m}$, $I = 10^{-6}\text{ m}^4$). At every dynamic RHS evaluation, the element nodal force vector $\mathbf{F}_{\text{elem}} = \mathbf{K}(\theta)\,\mathbf{d}_{\text{elem}}$ was evaluated using the $6\times 6$ transformed beam stiffness matrix (Thesis Eq. 5.2) and summed directly into $\mathbf{Q}_e$.</li>
+<li><strong>Physical &amp; Numerical Lesson:</strong> As the $3500\text{ kg}$ pendulum swung through bottom dead center, the flexible beam deflected by $\approx 0.1\text{ m}$ under the combined weight and centripetal load, then vibrated freely as the pendulum unloaded toward top dead center. However, the high axial and bending stiffness of the short beam elements created extreme <strong>numerical stiffness</strong>, forcing MATLAB's adaptive <code>ode45</code> to take tiny steps (hours of compute time and $&gt;1\text{ GB}$ of saved states)—illustrating the fundamental stability limits of explicit Runge–Kutta methods that we analyze in <a href="../06-dae-solvers-and-stabilization/">Lecture 6</a>.</li>
+</ul>
+<hr />
+<h2 id="7-theory-to-code-cross-reference">7. Theory-to-Code Cross-Reference<a class="headerlink" href="#7-theory-to-code-cross-reference" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Theoretical Concept</th>
+<th>Formula</th>
+<th><code>msim-core</code> Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Planar mass matrix $\mathbf{M}_i$</td>
+<td>$\operatorname{diag}(m_i, m_i, J_i)$</td>
+<td><code>msim-core/src/2D/simenvironment2d.cpp</code> (<code>odefun</code>, written into <code>AugMat</code> diagonal)</td>
+</tr>
+<tr>
+<td>Spatial mass/inertia matrix $\mathbf{M}_i$</td>
+<td>$\operatorname{diag}(m_i, m_i, m_i, I_{xx,i}, I_{yy,i}, I_{zz,i})$</td>
+<td><code>msim-core/src/3D/simenvironment.cpp</code> (<code>odefunspat</code>, written into <code>AugMat</code> diagonal)</td>
+</tr>
+<tr>
+<td>Quaternion rate kinematics</td>
+<td>$\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T \boldsymbol{\omega}'_i$</td>
+<td><code>msim-core/src/3D/simenvironment.cpp</code> (<code>odefunspat</code>, inline <code>const double L[12]</code>)</td>
+</tr>
+<tr>
+<td>Spatial torque transform &amp; gyroscopic RHS</td>
+<td>$\mathbf{A}_i^T \boldsymbol{\tau}_i - \tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i$</td>
+<td><code>msim-core/src/3D/simenvironment.cpp</code> (<code>odefunspat</code>, <code>idx = 1..n_b-1</code>; see B43)</td>
+</tr>
+<tr>
+<td>Generalized constraint forces</td>
+<td>$\mathbf{Q}_c = -\mathbf{C}_q^T \boldsymbol{\lambda}$</td>
+<td><code>msim-core/src/evaluateresults.h</code> (<code>msim::constraintForces</code>, <code>msim::heldBodyReactions</code>)</td>
+</tr>
+<tr>
+<td>2D Spring–Damper–Actuator</td>
+<td>$s = k(L_0 - L) - c\dot{L} + f$, $\mathbf{F} = s\mathbf{u}$, $M_z = (\mathbf{A}\mathbf{P} \times \mathbf{F})_z$</td>
+<td><code>msim-core/include/msim/2D/springdamper2d.h</code> (<code>AddForces</code>, <code>Evaluate</code>)</td>
+</tr>
+<tr>
+<td>3D Spring–Damper–Actuator</td>
+<td>$s = k(L_0 - L) - c\dot{L} + f$, $\mathbf{M}' = \tilde{\mathbf{P}}(\mathbf{A}^T\mathbf{F})$</td>
+<td><code>msim-core/include/msim/3D/springdamper.h</code> (<code>AddForces</code>, <code>Evaluate</code>)</td>
+</tr>
+<tr>
+<td>External step-boundary wrench injection</td>
+<td>Replaces <code>body.Forces</code>, <code>body.Torque</code>/<code>Torques</code></td>
+<td><code>msim-core/include/msim/simulation.h</code> (<code>Simulation::SetBodyForce</code>)</td>
+</tr>
+<tr>
+<td>Diagnostic force/reaction readout</td>
+<td><code>AppliedForces</code>, <code>ConstraintForces</code>, <code>JointForces</code>, <code>Lambda</code></td>
+<td><code>msim-core/include/msim/results.h</code>, <code>src/2D/simresults2d.cpp</code>, <code>src/3D/simresults.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-review-exercises">8. Review Exercises<a class="headerlink" href="#8-review-exercises" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Null-Space Proof:</strong> Explicitly verify using the $3\times 4$ matrix $\mathbf{L}(\mathbf{p}) = [-\mathbf{e},\; -\tilde{\mathbf{e}} + e_0\mathbf{I}_3]$ that $\mathbf{L}\mathbf{p} = \mathbf{0}$, and conclude that both $\mathbf{J}^* = 4\mathbf{L}^T \mathbf{J}' \mathbf{L}$ is singular and $\frac{d}{dt}(\mathbf{p}^T\mathbf{p}) = 0$ along $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T \boldsymbol{\omega}'$.</li>
+<li><strong>Gyroscopic Sign Check:</strong> A rigid brick with $I_{xx} = 1$, $I_{yy} = 2$, $I_{zz} = 3$ spins freely ($\boldsymbol{\tau} = \mathbf{0}$) with initial body angular velocity $\boldsymbol{\omega}' = [1, 0.1, 0]^T$. Compute the initial angular acceleration $\dot{\boldsymbol{\omega}}'$ from $\mathbf{J}'\dot{\boldsymbol{\omega}}' = -\tilde{\boldsymbol{\omega}}'\mathbf{J}'\boldsymbol{\omega}'$. Which axis accelerates?</li>
+<li><strong>2D Revolute Reaction Sign:</strong> For a 2D pendulum with ground as body <code>0</code> ($\mathbf{P}_0 = \mathbf{0}$) and link as body <code>1</code> ($\mathbf{P}_1 = [0, -L]^T$ at $\phi_1 = 0$), verify from $-\mathbf{C}_q^T \boldsymbol{\lambda}$ that a positive $\lambda_y &gt; 0$ exerts an upward force $+\lambda_y$ on the pendulum and a downward force $-\lambda_y$ on the ground.</li>
+<li><strong>Energy Conservation of SDA:</strong> Show mathematically that for an undamped ($c = 0$), unactuated ($f = 0$) 3D <code>SpringDamper</code> with potential energy $V = \frac{1}{2}k(L - L_0)^2$, the power delivered to bodies $i$ and $j$ satisfies $\mathbf{F}^T\dot{\mathbf{r}}_j^P - \mathbf{F}^T\dot{\mathbf{r}}_i^P = -\frac{dV}{dt}$. Why did the 2011 MATLAB formula $\mathbf{M}_j = \mathbf{P}_j \times \mathbf{F}$ (without $\mathbf{A}_j^T$) break energy conservation when $\mathbf{A}_j \neq \mathbf{I}_3$?</li>
+</ol>
+<hr />
+<p><em>Previous: <a href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis &amp; Inverse Dynamics</a> · Next: <a href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization &amp; Schur Reduction</a> · <a href="../">Course Index</a></em></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../04-kinematic-analysis/" class="btn btn-neutral float-left" title="Lecture 4: Kinematic Analysis & Inverse Dynamics"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../06-dae-solvers-and-stabilization/" class="btn btn-neutral float-right" title="Lecture 6: DAE Solvers, Stabilization & Schur Reduction">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../04-kinematic-analysis/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../06-dae-solvers-and-stabilization/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

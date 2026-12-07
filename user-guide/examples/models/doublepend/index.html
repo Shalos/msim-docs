@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/models/doublepend/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Double Pendulum - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Double Pendulum";
+        var mkdocs_page_input_path = "user-guide\\examples\\models\\doublepend.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/models/doublepend/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Mechanism Models (13)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Double Pendulum</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-drivers-parameters-controlanalysis-elements">3. Forces, Drivers, Parameters &amp; Control/Analysis Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Mechanism Models (13)</li>
+      <li class="breadcrumb-item active">Double Pendulum</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/models/doublepend.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../crankslider/" class="btn btn-neutral float-left" title="Crank-Slider"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../crankslider_c7/" class="btn btn-neutral float-right" title="Crank-Slider (C7)">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="double-pendulum">Double Pendulum<a class="headerlink" href="#double-pendulum" title="Permanent link">&para;</a></h1>
+<p>Planar kinematic two-link open-chain pendulum driven by two synchronized constant-rate angular motion drivers, serving as a clean analytical verification case for open-chain kinematics, exact kinetic energy conservation, and zero-effort rigid-body sweep.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/models/doublepend.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Mechanism Models (<code>models</code>)</td>
+</tr>
+<tr>
+<td><strong>Mode / Up-Axis</strong></td>
+<td>Planar 2D / Y-up (motion in XY plane, rotation about Z)</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Kinematic (<code>kinematic</code>)</td>
+</tr>
+<tr>
+<td><strong>Bodies / Joints / Drivers</strong></td>
+<td>3 bodies (1 ground + 2 moving), 2 joints, 2 motion drivers</td>
+</tr>
+<tr>
+<td><strong>Verified Constraints / DOF</strong></td>
+<td>9 coordinates, 9 constraint equations, <strong>0 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration / Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\text{ s}$, $\Delta t = 0.01\text{ s}$ (400 steps)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td>$[0, 0, 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Stabilization</strong></td>
+<td>Baumgarte enabled ($\alpha = 10$, $\beta = 10$), <code>kinematic_tolerance = 1e-4</code></td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>MKS ($\text{m}$, $\text{s}$, $\text{N}$; angle display: degrees)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td><code>planar</code>, <code>kinematic</code>, <code>revolute</code>, <code>driver</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives<a class="headerlink" href="#1-physical-overview-learning-objectives" title="Permanent link">&para;</a></h2>
+<p>An unconstrained planar double pendulum has <strong>2 degrees of freedom</strong>—one orientation angle for each serial link. In this kinematic benchmark, <strong>two absolute coordinate drivers</strong> (<code>drv1</code> on <code>link1.phi</code> and <code>drv2</code> on <code>link2.phi</code>) are applied with identical profiles $\phi_1(t) = \phi_2(t) = 3.14\,t$.</p>
+<p>Because both links are commanded to turn at the exact same constant angular speed $\omega = 3.14\text{ rad/s}$ in zero gravity, the serial chain sweeps around the ground pivot like a single rigid straight rod. That symmetry yields closed-form analytical trajectories, constant kinetic energy, and identically zero driving torques—making it an ideal sanity check before introducing independent or counter-rotating driver expressions.</p>
+<p><strong>What you will learn:</strong></p>
+<ul>
+<li>How an open kinematic serial chain (<code>ground → link1 → link2</code>) accumulates degrees of freedom and how multiple motion drivers bring $\text{DOF}$ to $0$.</li>
+<li>The crucial difference in <code>msim</code> between <strong>absolute world-angle drivers</strong> ($\phi_k(t)$ measured in the ground frame) and relative joint angles ($\phi_2 - \phi_1$).</li>
+<li>Why uniform zero-gravity rigid rotation requires zero driver torque (<code>driver_effort ≈ 0</code>) while still generating non-zero radial centripetal forces in the revolute joints.</li>
+</ul>
+<blockquote>
+<p><strong>Theory cross-reference:</strong> See <a href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints</a> and <a href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis &amp; Inverse Dynamics</a>.</p>
+</blockquote>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="mechanism-topology">Mechanism Topology<a class="headerlink" href="#mechanism-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    G[&quot;ground (fixed)&quot;]
+    L1[&quot;link1 (COM at r = 0.5 m)&quot;]
+    L2[&quot;link2 (COM at r = 1.5 m)&quot;]
+    D1[&quot;drv1: phi = 3.14*t&quot;]
+    D2[&quot;drv2: phi = 3.14*t&quot;]
+
+    G -- &quot;jnt1 (Revolute, 2 eq)&quot; --&gt; L1
+    L1 -- &quot;jnt2 (Revolute, 2 eq)&quot; --&gt; L2
+    D1 -. &quot;1 driver eq&quot; .-&gt; L1
+    D2 -. &quot;1 driver eq&quot; .-&gt; L2
+</code></pre>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Ground</th>
+<th>Mass $m$ (kg)</th>
+<th>Planar Inertia $I_{zz}$ (kg·m²)</th>
+<th>Initial Position $[x, y, z]$ (m)</th>
+<th>Initial Angle $\phi$</th>
+<th>Initial Velocity $\mathbf{v}$ / $\omega$</th>
+<th>Gravity</th>
+<th>Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>$[0, 0, 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $0$</td>
+<td>Yes</td>
+<td><code>meshes/doublepend/ground.glb</code></td>
+</tr>
+<tr>
+<td><code>link1</code></td>
+<td>No</td>
+<td>1.0</td>
+<td>0.001</td>
+<td>$[0.5, 0, 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $0$</td>
+<td>No</td>
+<td><code>meshes/doublepend/link1.glb</code></td>
+</tr>
+<tr>
+<td><code>link2</code></td>
+<td>No</td>
+<td>1.0</td>
+<td>0.001</td>
+<td>$[1.5, 0, 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $0$</td>
+<td>No</td>
+<td><code>meshes/doublepend/link2.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Geometry note:</strong> <code>jnt2</code> attaches at <code>pi = [0, 0, 0]</code> on <code>link1</code> (at <code>link1</code>'s center of mass, $r_1 = 0.5\text{ m}$ from the origin) and at <code>pj = [-1, 0, 0]</code> on <code>link2</code>. Consequently, the distance from <code>jnt1</code> to <code>jnt2</code> is $L_{12} = 0.5\text{ m}$, and the distance from <code>jnt2</code> to <code>link2</code>'s COM is $d_2 = 1.0\text{ m}$, placing <code>link2</code>'s COM at $r_2 = 0.5 + 1.0 = 1.5\text{ m}$ along $+x$ at $t = 0$.</p>
+</blockquote>
+<h3 id="attachment-points">Attachment Points<a class="headerlink" href="#attachment-points" title="Permanent link">&para;</a></h3>
+<p>None (<code>0</code> attachment points, <code>0</code> POIs).</p>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Joint</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Constraints Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jnt1</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>link1</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[-0.5, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>jnt2</code></td>
+<td><code>revolute</code></td>
+<td><code>link1</code></td>
+<td><code>link2</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[-1, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="grublerkutzbach-dof-accounting-simvalidate">Grübler–Kutzbach DOF Accounting (<code>sim.validate</code>)<a class="headerlink" href="#grublerkutzbach-dof-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<p>$$
+\begin{aligned}
+n_{\text{coord}} &amp;= 3 \times 3 = 9, \\
+n_{\text{constr}} &amp;= \underbrace{3}_{\text{ground}} + \underbrace{2 \times 2}_{\text{2 revolutes}} + \underbrace{2}_{\text{drv1, drv2}} = 9, \\
+\text{DOF} &amp;= 9 - 9 = 0.
+\end{aligned}
+$$</p>
+<p>Verified initial errors: <code>initial_constraint_error = 0</code>, <code>initial_velocity_error = 4.4409e-16</code>.</p>
+<hr />
+<h2 id="3-forces-drivers-parameters-controlanalysis-elements">3. Forces, Drivers, Parameters &amp; Control/Analysis Elements<a class="headerlink" href="#3-forces-drivers-parameters-controlanalysis-elements" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Motion Drivers (2):</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Target Body</th>
+<th>Coordinate</th>
+<th>Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drv1</code></td>
+<td><code>link1</code></td>
+<td><code>phi</code></td>
+<td><code>3.14*t</code></td>
+</tr>
+<tr>
+<td><code>drv2</code></td>
+<td><code>link2</code></td>
+<td><code>phi</code></td>
+<td><code>3.14*t</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Force Elements / Spring-Dampers / Colliders:</strong> None (<code>0</code>).</li>
+<li><strong>User Parameters / Bindings / Signal Blocks / Plots / States:</strong> None (<code>0</code>).</li>
+</ul>
+<hr />
+<h2 id="4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics<a class="headerlink" href="#4-governing-equations-mechanics" title="Permanent link">&para;</a></h2>
+<p>For general absolute link angles $\phi_1(t)$ and $\phi_2(t)$, the two revolute joints enforce the forward kinematics:</p>
+<p>$$
+\mathbf{r}_1(t) = \begin{bmatrix} r_1 \cos\phi_1(t) \\ r_1 \sin\phi_1(t) \end{bmatrix}, \qquad
+\mathbf{r}_2(t) = \mathbf{r}_1(t) + \begin{bmatrix} d_2 \cos\phi_2(t) \\ d_2 \sin\phi_2(t) \end{bmatrix},
+$$</p>
+<p>with $r_1 = 0.5\text{ m}$ and $d_2 = 1.0\text{ m}$. Differentiating with respect to time gives the exact velocities:</p>
+<p>$$
+\dot{\mathbf{r}}_1 = \begin{bmatrix} -r_1\dot{\phi}_1\sin\phi_1 \\ r_1\dot{\phi}_1\cos\phi_1 \end{bmatrix}, \qquad
+\dot{\mathbf{r}}_2 = \dot{\mathbf{r}}_1 + \begin{bmatrix} -d_2\dot{\phi}_2\sin\phi_2 \\ d_2\dot{\phi}_2\cos\phi_2 \end{bmatrix}.
+$$</p>
+<p>With the synchronized drivers $\phi_1(t) = \phi_2(t) = \omega t$ where $\omega = 3.14\text{ rad/s}$:</p>
+<ol>
+<li><strong>Circular orbits:</strong> <code>link1</code> orbits at radius $0.5\text{ m}$ with constant speed $v_1 = 0.5(3.14) = 1.57\text{ m/s}$, and <code>link2</code> orbits collinearly at radius $1.5\text{ m}$ with constant speed $v_2 = 1.5(3.14) = 4.71\text{ m/s}$.</li>
+<li><strong>Exact constant kinetic energy:</strong>
+   $$
+   T = \frac{1}{2}m_1 v_1^2 + \frac{1}{2}I_{zz,1}\omega^2 + \frac{1}{2}m_2 v_2^2 + \frac{1}{2}I_{zz,2}\omega^2 = \frac{1}{2}(1)(1.57^2 + 4.71^2) + (0.001)(3.14^2) = 12.3344\text{ J}.
+   $$</li>
+<li><strong>Zero driver torque &amp; zero external work:</strong> Because $\ddot{\phi}_1 = \ddot{\phi}_2 = 0$ and the relative angle $\phi_2 - \phi_1 \equiv 0$ never changes, both links experience purely centripetal accelerations directed along the rod toward the origin. All radial inertial loads are carried entirely by tension in <code>jnt1</code> and <code>jnt2</code>, leaving both driver torques $\tau_1 = \tau_2 = 0\text{ N}\cdot\text{m}$.</li>
+<li><strong>End-of-run phase:</strong> At $t = 4\text{ s}$, $\phi(4) = 3.14 \times 4 = 12.56\text{ rad}$, which is $4\pi - 0.00637\text{ rad}$ (just $0.365^\circ$ shy of two complete revolutions), giving $y_1(4) \approx -0.0032\text{ m}$ and $y_2(4) \approx -0.0096\text{ m}$.</li>
+</ol>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the model:</strong> Choose <strong>File → Open example... → Mechanism Models → Double Pendulum</strong>, or run:
+   <code>bash
+   msim-editor --open assets/examples/models/doublepend.msim</code></li>
+<li><strong>Inspect drivers:</strong> Select <code>drv1</code> and <code>drv2</code> in the <strong>Scene</strong> tree and verify both use <code>3.14*t</code> on coordinate <code>phi</code>.</li>
+<li><strong>Run the simulation:</strong> Press <strong>F5</strong> to complete 400 steps ($4.0\text{ s}$). Watch the two links sweep smoothly through nearly two counterclockwise revolutions.</li>
+<li><strong>Verify exact analytics in Plots:</strong></li>
+<li>Plot <code>link1.position.x</code> vs. <code>link1.position.y</code> and <code>link2.position.x</code> vs. <code>link2.position.y</code> as X-Y curves to see concentric circles of radii $0.5\text{ m}$ and $1.5\text{ m}$.</li>
+<li>Plot <code>drv1.driver_effort.value</code> and <code>drv2.driver_effort.value</code> to verify machine-zero torques ($\sim 10^{-15}\text{ N}\cdot\text{m}$).</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Headless verification (<code>msim-editor --headless</code>) completed <strong>400 / 400 steps</strong> ($4.0\text{ s}$, 401 samples, 103 recorded signals, 0 invalid samples) with machine-precision constraint residuals of $\max|\mathbf{\Phi}| = 1.1102 \times 10^{-16}$ and $\max|\dot{\mathbf{\Phi}}| = 4.4409 \times 10^{-16}$.</p>
+<h3 id="energy-summary-analysisenergy">Energy Summary (<code>analysis.energy</code>)<a class="headerlink" href="#energy-summary-analysisenergy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Start ($t = 0\text{ s}$)</th>
+<th>End ($t = 4\text{ s}$)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kinetic Energy (KE)</td>
+<td>$12.3344\text{ J}$</td>
+<td>$12.3344\text{ J}$</td>
+<td>Exact match to analytical $12.3344\text{ J}$</td>
+</tr>
+<tr>
+<td>Potential / Elastic Energy</td>
+<td>$0\text{ J}$</td>
+<td>$0\text{ J}$</td>
+<td>Zero gravity</td>
+</tr>
+<tr>
+<td>External Work (Drivers)</td>
+<td>$0\text{ J}$</td>
+<td>$1.5626 \times 10^{-16}\text{ J}$</td>
+<td>Zero tangential work (<code>balance_drift = 5.3291e-15 J</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="key-verified-signals-analysissignal">Key Verified Signals (<code>analysis.signal</code>)<a class="headerlink" href="#key-verified-signals-analysissignal" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>link1.position.x</code></td>
+<td>m</td>
+<td>0.5000</td>
+<td>0.5000</td>
+<td>$-0.5000$</td>
+<td>0.5000</td>
+<td>0.0010</td>
+<td>0.3539</td>
+</tr>
+<tr>
+<td><code>link1.position.y</code></td>
+<td>m</td>
+<td>0.0000</td>
+<td>$-0.0032$</td>
+<td>$-0.5000$</td>
+<td>0.5000</td>
+<td>$-3.17 \times 10^{-6}$</td>
+<td>0.3532</td>
+</tr>
+<tr>
+<td><code>link1.velocity.y</code></td>
+<td>m/s</td>
+<td>1.5700</td>
+<td>1.5700</td>
+<td>$-1.5700$</td>
+<td>1.5700</td>
+<td>0.0031</td>
+<td>1.1113</td>
+</tr>
+<tr>
+<td><code>link1.velocity.phi</code></td>
+<td>rad/s</td>
+<td>3.1400</td>
+<td>3.1400</td>
+<td>3.1400</td>
+<td>3.1400</td>
+<td>3.1400</td>
+<td>3.1400</td>
+</tr>
+<tr>
+<td><code>link2.position.x</code></td>
+<td>m</td>
+<td>1.5000</td>
+<td>1.5000</td>
+<td>$-1.5000$</td>
+<td>1.5000</td>
+<td>0.0030</td>
+<td>1.0617</td>
+</tr>
+<tr>
+<td><code>link2.position.y</code></td>
+<td>m</td>
+<td>0.0000</td>
+<td>$-0.0096$</td>
+<td>$-1.5000$</td>
+<td>1.5000</td>
+<td>$-9.50 \times 10^{-6}$</td>
+<td>1.0596</td>
+</tr>
+<tr>
+<td><code>link2.velocity.y</code></td>
+<td>m/s</td>
+<td>4.7100</td>
+<td>4.7099</td>
+<td>$-4.7100$</td>
+<td>4.7100</td>
+<td>0.0094</td>
+<td>3.3338</td>
+</tr>
+<tr>
+<td><code>drv1.driver_effort.value</code></td>
+<td>N·m</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>$-1.78 \times 10^{-15}$</td>
+<td>$1.33 \times 10^{-15}$</td>
+<td>$-1.45 \times 10^{-17}$</td>
+<td>$4.17 \times 10^{-16}$</td>
+</tr>
+<tr>
+<td><code>drv2.driver_effort.value</code></td>
+<td>N·m</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>$-2.66 \times 10^{-15}$</td>
+<td>$2.66 \times 10^{-15}$</td>
+<td>$-2.54 \times 10^{-17}$</td>
+<td>$7.04 \times 10^{-16}$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Create an epitrochoid path with counter-rotation:</strong> Change <code>drv2</code> to <code>-3.14*t</code> (or <code>6.28*t</code>), attach a <strong>Point of Interest</strong> with a <strong>Trail</strong> at <code>link2</code> local <code>[1, 0, 0]</code>, and run. Notice how non-zero relative angular velocity immediately produces nonzero oscillating driver efforts (<code>drv1.driver_effort.value</code>, <code>drv2.driver_effort.value</code>) due to Coriolis and centripetal coupling between the two links!</li>
+<li><strong>Convert to a chaotic dynamic double pendulum:</strong> Delete <code>drv1</code> and <code>drv2</code>, switch <strong>Simulation Settings → Analysis Type</strong> from <code>kinematic</code> to <code>dynamic</code>, enable a Gravity Force (<code>[0, -9.81, 0]</code>), and check <code>Use Gravity</code> on <code>link1</code> and <code>link2</code>. Validate that $\text{DOF} = 2$ and run to watch classic nonlinear chaotic swinging from the horizontal initial pose.</li>
+<li><strong>Inspect exact $2\pi$ periodicity:</strong> Replace <code>3.14*t</code> with <code>pi*t</code> in both drivers so $t = 4\text{ s}$ completes exactly two full revolutions ($4\pi\text{ rad}$), driving $y_1(4)$ and $y_2(4)$ from $-0.0032/-0.0096\text{ m}$ down to machine zero.</li>
+</ol>
+<hr />
+<p><strong>Related Examples:</strong> <a href="../dynpend/">Dynamic Pendulum</a> · <a href="../crankslider/">Crank-Slider</a> · <a href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a> · <a href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a> · <a href="../../">Back to Catalog</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../crankslider/" class="btn btn-neutral float-left" title="Crank-Slider"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../crankslider_c7/" class="btn btn-neutral float-right" title="Crank-Slider (C7)">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../crankslider/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../crankslider_c7/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

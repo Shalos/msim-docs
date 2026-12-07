@@ -1,0 +1,31 @@
+/* Widen main content column for equations, architecture diagrams, and parameter tables */
+.wy-nav-content {
+  max-width: 1120px;
+}
+
+/* Keep display equations horizontally scrollable on narrow screens */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4em 0;
+}
+
+/* Crisp tables */
+.rst-content table.docutils td,
+.rst-content table.docutils th {
+  white-space: normal;
+  vertical-align: top;
+}
+
+/* Center screenshots with subtle border */
+.rst-content img {
+  border: 1px solid #d9dee3;
+  border-radius: 4px;
+  margin: 0.75em 0;
+}
+
+/* Mermaid diagrams */
+.mermaid {
+  text-align: center;
+  margin: 1.25em 0;
+}

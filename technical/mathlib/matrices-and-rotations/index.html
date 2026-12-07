@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/mathlib/matrices-and-rotations/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Matrices & Rotations - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Matrices \u0026 Rotations";
+        var mkdocs_page_input_path = "technical\\mathlib\\matrices-and-rotations.md";
+        var mkdocs_page_url = "/msim-docs/technical/mathlib/matrices-and-rotations/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-mathlib</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Overview & Build</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Matrices & Rotations</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#umbrella-header-coremathh">Umbrella Header (coremath.h)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#column-major-memory-layout">Column-Major Memory Layout</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fixed-size-matrices-staticmatrixh">Fixed-Size Matrices (StaticMatrix.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#template-signature-storage-type-traits">Template Signature, Storage &amp; Type Traits</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#element-access-c20-scalar-conversion">Element Access &amp; C++20 Scalar Conversion</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#arithmetic-const-qualification-unsigned-safe-negation">Arithmetic, Const-Qualification &amp; Unsigned-Safe Negation</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#nan-preserving-fabsmax">NaN-Preserving fabsmax()</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2d-and-3d-skew-symmetric-operators">2D and 3D Skew-Symmetric Operators</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#heap-backed-matrices-dynamicmatrixh">Heap-Backed Matrices (DynamicMatrix.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#ownership-allocation-bounds">Ownership, Allocation &amp; Bounds</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#allocating-operators-vs-allocation-free-into-api">Allocating Operators vs. Allocation-Free ("Into") API</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#row-permuted-scaled-matrices-dynamicmatrixpsh">Row-Permuted &amp; Scaled Matrices (DynamicMatrixPS.h)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2d-3d-rotation-conversions-rotationh">2D &amp; 3D Rotation Conversions (Rotation.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#summary-table">Summary Table</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2d-planar-rotations">2D Planar Rotations</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3d-euler-angles-intrinsic-zyx-rz-ry-rx">3D Euler Angles: Intrinsic ZYX (Rz * Ry * Rx)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3d-euler-parameters-unit-quaternions">3D Euler Parameters (Unit Quaternions)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#cross-references">Cross-References</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-mathlib</li>
+      <li class="breadcrumb-item active">Matrices & Rotations</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/mathlib/matrices-and-rotations.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../" class="btn btn-neutral float-left" title="Overview & Build"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../solvers-and-integrators/" class="btn btn-neutral float-right" title="Solvers & Integrators">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="matrices-rotations">Matrices &amp; Rotations<a class="headerlink" href="#matrices-rotations" title="Permanent link">&para;</a></h1>
+<p>This page provides a code-level and mathematical walkthrough of the five header-only core math modules in <code>msim-mathlib</code> (<code>namespace ml</code>):</p>
+<ul>
+<li><code>msim-mathlib/include/mathlib/coremath.h</code></li>
+<li><code>msim-mathlib/include/mathlib/StaticMatrix.h</code></li>
+<li><code>msim-mathlib/include/mathlib/DynamicMatrix.h</code></li>
+<li><code>msim-mathlib/include/mathlib/DynamicMatrixPS.h</code></li>
+<li><code>msim-mathlib/include/mathlib/Rotation.h</code></li>
+</ul>
+<hr />
+<h2 id="umbrella-header-coremathh">Umbrella Header (<code>coremath.h</code>)<a class="headerlink" href="#umbrella-header-coremathh" title="Permanent link">&para;</a></h2>
+<p><code>include/mathlib/coremath.h</code> is a pure convenience header that brings all matrix and rotation templates into scope:</p>
+<pre><code class="language-cpp">#pragma once
+#include &quot;mathlib/Rotation.h&quot;
+#include &quot;mathlib/StaticMatrix.h&quot;
+#include &quot;mathlib/DynamicMatrix.h&quot;
+#include &quot;mathlib/DynamicMatrixPS.h&quot;
+</code></pre>
+<p>Since <code>v0.1.0</code>, <code>coremath.h</code> deliberately does <strong>not</strong> define a <code>PI</code> macro. Avoiding global preprocessor macros in public headers prevents collisions with third-party graphics and windowing libraries (such as raylib or platform headers) in downstream applications.</p>
+<hr />
+<h2 id="column-major-memory-layout">Column-Major Memory Layout<a class="headerlink" href="#column-major-memory-layout" title="Permanent link">&para;</a></h2>
+<p>Every matrix container in <code>msim-mathlib</code> stores its $M \times N$ entries in <strong>contiguous column-major order</strong> (Fortran / LAPACK / NumPy <code>order='F'</code> convention). Element $(i, j)$ with $0 \le i &lt; M$ and $0 \le j &lt; N$ resides at linear offset:</p>
+<p>$$
+\text{index}(i, j) = i + j M
+$$</p>
+<p>For a $3 \times 3$ matrix $\mathbf{A}$:</p>
+<p>$$
+\mathbf{A} =
+\begin{bmatrix}
+a_{00} &amp; a_{01} &amp; a_{02} \\
+a_{10} &amp; a_{11} &amp; a_{12} \\
+a_{20} &amp; a_{21} &amp; a_{22}
+\end{bmatrix}
+\quad\Longleftrightarrow\quad
+\texttt{mData} = \big[\,\underbrace{a_{00},\; a_{10},\; a_{20}}_{\text{column } 0},\; \underbrace{a_{01},\; a_{11},\; a_{21}}_{\text{column } 1},\; \underbrace{a_{02},\; a_{12},\; a_{22}}_{\text{column } 2}\,\big]
+$$</p>
+<p>This layout has three direct engineering payoffs across the entire stack:</p>
+<ol>
+<li><strong>Contiguous Column Sweeps:</strong> Walking down any column $j$ (<code>col = data + j * M; col[i]</code>) accesses consecutive doubles in memory, allowing SIMD auto-vectorization without gather/scatter instructions in <code>DynamicMatrix::Multiply</code>, <code>LU::decompose</code>, <code>Cholesky::decompose</code>, and <code>msim-core</code>'s <code>schurSolve</code>.</li>
+<li><strong>Zero-Copy Matrix Columns:</strong> Column $c$ of an $n \times m$ right-hand-side matrix <code>B</code> is simply the contiguous slice <code>B.data() + c * n</code>, exploited directly in <code>LU::Solve</code> and <code>Cholesky::Solve</code>.</li>
+<li><strong>Zero-Copy NumPy Interop:</strong> <code>mathlib_py</code> exposes <code>StaticMatrix*</code> and <code>DynamicMatrix</code> buffers straight to NumPy with Fortran strides (<code>order='F'</code>).</li>
+</ol>
+<hr />
+<h2 id="fixed-size-matrices-staticmatrixh">Fixed-Size Matrices (<code>StaticMatrix.h</code>)<a class="headerlink" href="#fixed-size-matrices-staticmatrixh" title="Permanent link">&para;</a></h2>
+<h3 id="template-signature-storage-type-traits">Template Signature, Storage &amp; Type Traits<a class="headerlink" href="#template-signature-storage-type-traits" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">template &lt;uint32_t M, uint32_t N, typename T = double&gt;
+class StaticMatrix;
+</code></pre>
+<ul>
+<li><strong>Inline Storage:</strong> <code>T mData[N * M]</code> stored directly inside the object with zero heap allocation.</li>
+<li><strong>Dimension Type:</strong> <code>M</code> and <code>N</code> are <code>uint32_t</code> (standardized in <code>v0.4.0</code>).</li>
+<li><strong>Trivially Copyable:</strong> Copy construction and copy assignment are explicitly defaulted (<code>= default</code>), making <code>StaticMatrix&lt;M, N, T&gt;</code> trivially copyable for trivial <code>T</code> (verified by <code>static_assert</code> in <code>tests/compile/instantiate.cpp</code>).</li>
+<li><strong>Zero-Initializing Default Constructor:</strong> <code>StaticMatrix()</code> value-initializes <code>mData{0}</code>.</li>
+<li><strong>Convenience Column-Vector Constructors:</strong> Compile-time checked via <code>static_assert</code>:</li>
+<li><code>StaticMatrix(T v1, T v2)</code> — valid only when <code>M == 2 &amp;&amp; N == 1</code></li>
+<li><code>StaticMatrix(T v1, T v2, T v3)</code> — valid only when <code>M == 3 &amp;&amp; N == 1</code></li>
+<li><code>StaticMatrix(T v1, T v2, T v3, T v4)</code> — valid only when <code>M == 4 &amp;&amp; N == 1</code></li>
+</ul>
+<h3 id="element-access-c20-scalar-conversion">Element Access &amp; C++20 Scalar Conversion<a class="headerlink" href="#element-access-c20-scalar-conversion" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Bounds Checking</th>
+<th>Semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operator()(uint32_t i, uint32_t j)</code> (<code>const</code> &amp; mutable)</td>
+<td>Debug <code>assert(i &lt; M &amp;&amp; j &lt; N)</code></td>
+<td>Returns <code>mData[i + j * M]</code></td>
+</tr>
+<tr>
+<td><code>at(uint32_t i, uint32_t j)</code> (<code>const</code> &amp; mutable)</td>
+<td><strong>Every build</strong></td>
+<td>Throws <code>std::out_of_range("Index out of range")</code> if <code>i &gt;= M \|\| j &gt;= N</code> (the sole throwing API in <code>msim-mathlib</code>)</td>
+</tr>
+<tr>
+<td><code>operator()(uint32_t i)</code>, <code>operator[](uint32_t i)</code> (<code>const</code> &amp; mutable)</td>
+<td>Unchecked</td>
+<td>Linear storage-order access <code>mData[i]</code></td>
+</tr>
+<tr>
+<td><code>GetRows() const</code>, <code>GetCols() const</code></td>
+<td>—</td>
+<td>Compile-time constants <code>M</code>, <code>N</code></td>
+</tr>
+<tr>
+<td><code>data()</code>, <code>data() const</code></td>
+<td>—</td>
+<td>Contiguous column-major buffer pointer</td>
+</tr>
+<tr>
+<td><code>operator T() const requires(M == 1 &amp;&amp; N == 1)</code></td>
+<td>Compile-time C++20 <code>requires</code></td>
+<td>Implicitly extracts <code>mData[0]</code> <strong>exclusively</strong> for $1 \times 1$ matrices (e.g., dot products such as <code>double d = v.Tr() * w;</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="arithmetic-const-qualification-unsigned-safe-negation">Arithmetic, Const-Qualification &amp; Unsigned-Safe Negation<a class="headerlink" href="#arithmetic-const-qualification-unsigned-safe-negation" title="Permanent link">&para;</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Const-Qualification Convention</p>
+<p>To preserve full source compatibility with the original <code>msim</code> codebase, member arithmetic operators (<code>*</code>, <code>+</code>, <code>-</code>, unary <code>-</code>), <code>Transpose()</code>, <code>Tr()</code>, <code>fabsmax()</code>, and <code>print()</code> are <strong>non-<code>const</code></strong> member functions on <code>StaticMatrix</code>. The <code>const</code>-qualified members are <code>operator()</code>, <code>at()</code>, <code>operator[]</code>, <code>GetRows()</code>, <code>GetCols()</code>, <code>data()</code>, <code>skewSymmetric()</code>, <code>skewSymmetric3()</code>, <code>operator T()</code>, and the free scalar-left product <code>operator*(const T&amp;, const StaticMatrix&lt;M, N, T&gt;&amp;)</code>.</p>
+</div>
+<p>Key operations:</p>
+<ul>
+<li><strong>Matrix multiplication (<code>operator*</code>):</strong> Enforces <code>static_assert(M1 == N)</code> and computes <code>StaticMatrix&lt;M, N1, T&gt;</code> via the reference $i$-$j$-$k$ inner loop (<code>res(i, j) += (*this)(i, k) * other(k, j)</code>).</li>
+<li><strong>Addition &amp; Subtraction (<code>operator+</code>, <code>operator-</code>):</strong> Enforces <code>static_assert(M1 == M &amp;&amp; N1 == N)</code>.</li>
+<li><strong>Unary Negation (<code>operator-()</code>):</strong> Uses <code>if constexpr (std::is_unsigned_v&lt;T&gt;)</code> to compute <code>T(0) - x</code> for unsigned integer types (silencing MSVC warning C4146) while keeping <code>-x</code> for floating-point types so IEEE-754 signed zeros (<code>+0.0 &lt;-&gt; -0.0</code>) flip cleanly.</li>
+<li><strong><code>Transpose()</code> vs. <code>Tr()</code>:</strong> <code>Transpose()</code> transposes any $M \times N$ matrix into <code>StaticMatrix&lt;N, M, T&gt;</code>. <code>Tr()</code> is a lightweight shorthand for $M \times 1$ column vectors, copying column <code>0</code> into <code>StaticMatrix&lt;1, M, T&gt;</code>.</li>
+<li><strong><code>Zero()</code> &amp; <code>static eye()</code>:</strong> <code>Zero()</code> clears all <code>M * N</code> entries in linear storage order; <code>eye()</code> sets <code>res(i, i) = 1</code> for $0 \le i &lt; \min(M, N)$.</li>
+</ul>
+<h3 id="nan-preserving-fabsmax">NaN-Preserving <code>fabsmax()</code><a class="headerlink" href="#nan-preserving-fabsmax" title="Permanent link">&para;</a></h3>
+<p><code>double fabsmax()</code> returns $\max_{i,j} |a_{ij}|$ while preserving IEEE-754 <code>NaN</code> propagation without inserting branches into the hot scan:</p>
+<ol>
+<li><strong>First pass (branchless):</strong> Iterates over all elements, tracking <code>max</code> via <code>if (a &gt; max) max = a</code> and accumulating <code>sum += a</code> where <code>a = std::fabs(x)</code>. Because summing non-negative floating-point numbers can overflow to $+\infty$ but can <strong>never</strong> produce <code>NaN</code> unless at least one summand is itself <code>NaN</code>, <code>std::isnan(sum)</code> is an exact, branchless detector for whether any element is <code>NaN</code>.</li>
+<li><strong>Second pass (only if <code>std::isnan(sum)</code>):</strong> Scans in deterministic row-major order $(i, j)$ and returns <code>std::fabs(first NaN)</code>.</li>
+</ol>
+<h3 id="2d-and-3d-skew-symmetric-operators">2D and 3D Skew-Symmetric Operators<a class="headerlink" href="#2d-and-3d-skew-symmetric-operators" title="Permanent link">&para;</a></h3>
+<p>Multibody kinematics relies constantly on cross-product matrix operators:</p>
+<ul>
+<li><strong>2D Perpendicular Operator — <code>skewSymmetric()</code>:</strong> For a $2 \times 1$ vector $\mathbf{v} = [a,\; b]^T$, returns the $+90^\circ$ counterclockwise rotated $2 \times 1$ vector (equivalent to $\hat{\mathbf{z}} \times \mathbf{v}$):</li>
+</ul>
+<p>$$
+\tilde{\mathbf{v}}_{2\text{D}} = \begin{bmatrix} -b \\ a \end{bmatrix}
+$$</p>
+<ul>
+<li><strong>3D Skew-Symmetric Matrix — <code>skewSymmetric3()</code>:</strong> For a $3 \times 1$ vector $\mathbf{v} = [v_0,\; v_1,\; v_2]^T$ (reading <code>mData[0..2]</code>), constructs the $3 \times 3$ matrix $\tilde{\mathbf{v}}$ satisfying $\tilde{\mathbf{v}}\mathbf{w} = \mathbf{v} \times \mathbf{w}$ and $\tilde{\mathbf{v}}^T = -\tilde{\mathbf{v}}$:</li>
+</ul>
+<p>$$
+\tilde{\mathbf{v}} =
+\begin{bmatrix}
+0 &amp; -v_2 &amp; v_1 \\
+v_2 &amp; 0 &amp; -v_0 \\
+-v_1 &amp; v_0 &amp; 0
+\end{bmatrix}
+$$</p>
+<hr />
+<h2 id="heap-backed-matrices-dynamicmatrixh">Heap-Backed Matrices (<code>DynamicMatrix.h</code>)<a class="headerlink" href="#heap-backed-matrices-dynamicmatrixh" title="Permanent link">&para;</a></h2>
+<h3 id="ownership-allocation-bounds">Ownership, Allocation &amp; Bounds<a class="headerlink" href="#ownership-allocation-bounds" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">template &lt;typename T = double&gt;
+class DynamicMatrix;
+</code></pre>
+<ul>
+<li><strong>Backing Storage:</strong> <code>std::unique_ptr&lt;T[]&gt; mData</code>, <code>uint32_t mRows = 0</code>, <code>uint32_t mCols = 0</code> (<code>protected</code> so <code>DynamicMatrixPS</code> can derive from it).</li>
+<li><strong>Move-Only Semantics:</strong> Copy construction and copy assignment are intentionally absent so accidental heap copies cannot slip into tight inner loops. Moving transfers ownership and resets the source object to $0 \times 0$.</li>
+<li><strong>Overflow-Safe Zero-Initialized Construction:</strong> <code>DynamicMatrix(uint32_t rows, uint32_t cols)</code> validates <code>static_cast&lt;uint64_t&gt;(rows) * cols &lt;= UINT32_MAX</code> (both via <code>assert</code> and a runtime check that prints an error and leaves the matrix $0 \times 0$ on overflow), then allocates <code>std::make_unique&lt;T[]&gt;(rows * cols)</code>, which value-initializes every element to zero.</li>
+<li><strong>Accessors:</strong> <code>operator()(i, j)</code> (<code>mData[i + j * mRows]</code>), <code>operator()(i)</code> (asserts <code>i &lt; mRows * mCols</code>), <code>operator[](i)</code> (unchecked), <code>size()</code>, <code>getRows()</code>, <code>getCols()</code>, <code>data()</code>.</li>
+</ul>
+<h3 id="allocating-operators-vs-allocation-free-into-api">Allocating Operators vs. Allocation-Free ("Into") API<a class="headerlink" href="#allocating-operators-vs-allocation-free-into-api" title="Permanent link">&para;</a></h3>
+<p><code>DynamicMatrix&lt;T&gt;</code> retains standard allocating operators (<code>*</code>, <code>+</code>, <code>-</code>, <code>+=</code>, unary <code>-</code>, plus <code>DynamicMatrix * StaticMatrix&lt;M, N, T&gt;</code> and free left scalar <code>*</code>) for setup code, and since <code>v0.5.0</code> provides an <strong>allocation-free "into" API</strong> producing <strong>bit-for-bit identical</strong> IEEE-754 results with zero heap allocations:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Preconditions</th>
+<th>Aliasing Allowed?</th>
+<th>Loop Order / Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Multiply(const DynamicMatrix&lt;T&gt;&amp; other, DynamicMatrix&lt;T&gt;&amp; res)</code></td>
+<td><code>mCols == other.mRows</code>, <code>res</code> is <code>mRows x other.mCols</code></td>
+<td><strong>No</strong> (<code>&amp;res != this &amp;&amp; &amp;res != &amp;other</code>)</td>
+<td>Column-major <code>j-k-i</code> SAXPY accumulation</td>
+</tr>
+<tr>
+<td><code>Add(const DynamicMatrix&lt;T&gt;&amp; other, DynamicMatrix&lt;T&gt;&amp; res)</code></td>
+<td>All three have identical <code>(mRows, mCols)</code></td>
+<td><strong>Yes</strong></td>
+<td>Contiguous linear pass <code>0 .. mRows*mCols - 1</code></td>
+</tr>
+<tr>
+<td><code>Subtract(const DynamicMatrix&lt;T&gt;&amp; other, DynamicMatrix&lt;T&gt;&amp; res)</code></td>
+<td>All three have identical <code>(mRows, mCols)</code></td>
+<td><strong>Yes</strong></td>
+<td>Contiguous linear pass <code>0 .. mRows*mCols - 1</code></td>
+</tr>
+<tr>
+<td><code>Scale(T scalar, DynamicMatrix&lt;T&gt;&amp; res)</code></td>
+<td>Same shape (<code>res[k] = scalar * mData[k]</code>)</td>
+<td><strong>Yes</strong></td>
+<td>Contiguous linear pass</td>
+</tr>
+<tr>
+<td><code>Negate(DynamicMatrix&lt;T&gt;&amp; res)</code></td>
+<td>Same shape (unsigned-safe via <code>if constexpr</code>)</td>
+<td><strong>Yes</strong></td>
+<td>Contiguous linear pass</td>
+</tr>
+</tbody>
+</table>
+<p>On any dimension mismatch or disallowed aliasing, these methods print <code>"Error in DynamicMatrix &lt;name&gt;: ..."</code> to <code>std::cout</code> and leave <code>res</code> untouched.</p>
+<h4 id="why-the-j-k-i-loop-in-multiply-is-both-fast-and-bit-exact">Why the <code>j-k-i</code> Loop in <code>Multiply</code> Is Both Fast and Bit-Exact<a class="headerlink" href="#why-the-j-k-i-loop-in-multiply-is-both-fast-and-bit-exact" title="Permanent link">&para;</a></h4>
+<p>Naively writing matrix multiplication in <code>i-j-k</code> order strides by <code>mRows</code> across <code>this</code> on every inner iteration. Instead, <code>DynamicMatrix::Multiply</code> uses column-major <code>j-k-i</code> order:</p>
+<pre><code class="language-cpp">for (uint32_t j = 0; j &lt; other.mCols; j++)
+{
+    T* r = res.mData.get() + j * mRows;
+    for (uint32_t i = 0; i &lt; mRows; i++)
+        r[i] = T(0);
+    for (uint32_t k = 0; k &lt; mCols; k++)
+    {
+        const T* a = mData.get() + k * mRows;
+        T b = other(k, j);
+        for (uint32_t i = 0; i &lt; mRows; i++)
+            r[i] += a[i] * b;
+    }
+}
+</code></pre>
+<p>For each fixed output entry $(i, j)$, the sequence of additions runs for $k = 0, 1, \dots, \text{mCols} - 1$ starting from <code>0</code> — the <strong>exact same order of floating-point operations</strong> as the reference <code>i-j-k</code> operator — while the innermost <code>i</code> loop streams contiguously through both column <code>a</code> and output column <code>r</code>, enabling compiler SIMD vectorization.</p>
+<p>Similarly, <code>DynamicMatrix::Zero()</code> clears <code>mData[0 .. mRows * mCols - 1]</code> linearly (replacing row-by-row clearing in <code>v0.5.0</code> for a measured ~7.7× speedup at $n = 11 \dots 23$), and <code>fabsmax()</code> uses the identical two-pass NaN-preserving algorithm as <code>StaticMatrix</code>.</p>
+<hr />
+<h2 id="row-permuted-scaled-matrices-dynamicmatrixpsh">Row-Permuted &amp; Scaled Matrices (<code>DynamicMatrixPS.h</code>)<a class="headerlink" href="#row-permuted-scaled-matrices-dynamicmatrixpsh" title="Permanent link">&para;</a></h2>
+<pre><code class="language-cpp">template &lt;typename T&gt;
+class DynamicMatrixPS : public DynamicMatrix&lt;T&gt;;
+</code></pre>
+<p><code>DynamicMatrixPS&lt;T&gt;</code> augments <code>DynamicMatrix&lt;T&gt;</code> with two $n \times 1$ side vectors:</p>
+<ul>
+<li><code>DynamicMatrix&lt;uint32_t&gt; mP</code> — logical row permutation (<code>mP(i)</code> maps logical row $i$ to physical storage row <code>mP(i)</code>).</li>
+<li><code>DynamicMatrix&lt;T&gt; mS</code> — per-row scaling factors initialized to <code>1.0f</code>.</li>
+</ul>
+<p>Key operations:</p>
+<ul>
+<li><code>operator()(i, j)</code> indexes <code>mData[mP(i) + j * mRows]</code> transparently through <code>mP</code>.</li>
+<li><code>SwapRow(i, j)</code> swaps only the integer indices <code>mP(i)</code> and <code>mP(j)</code> without touching <code>mData</code>.</li>
+<li><code>useMat(const DynamicMatrix&lt;T&gt;&amp; A)</code> copies <code>A</code> into <code>*this</code> and resets <code>mP(i) = i</code>, <code>mS(i) = 1.0f</code>, reusing existing storage without reallocating whenever dimensions match (<code>A</code> must not alias <code>*this</code>).</li>
+<li><code>SetScale(i, scale)</code>, <code>GetScale(i)</code>, and <code>GetPivot(i)</code>.</li>
+</ul>
+<p><code>DynamicMatrixPS</code> was originally created to back <code>ml::LU</code>. In <code>v0.5.0</code>, <code>ml::LU</code> switched to physically swapping rows inside a plain <code>DynamicMatrix&lt;double&gt;</code> so elimination walks contiguous columns without per-element <code>mP</code> indirection. <code>DynamicMatrixPS</code> remains in <code>msim-mathlib</code> (and in <code>mathlib_py</code>) for public API compatibility.</p>
+<hr />
+<h2 id="2d-3d-rotation-conversions-rotationh">2D &amp; 3D Rotation Conversions (<code>Rotation.h</code>)<a class="headerlink" href="#2d-3d-rotation-conversions-rotationh" title="Permanent link">&para;</a></h2>
+<p><code>include/mathlib/Rotation.h</code> provides eight templated rotation conversion functions in <code>namespace ml</code>. All trigonometric and root functions are <code>std::</code>-qualified.</p>
+<h3 id="summary-table">Summary Table<a class="headerlink" href="#summary-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signature</th>
+<th>Mapping</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toRotationMatrix(const T&amp; angle)</code></td>
+<td>$\theta \mapsto \mathbf{A}(\theta) \in \mathrm{SO}(2)$</td>
+<td>Always returns <code>StaticMatrix&lt;2, 2&gt;</code> (<code>double</code>)</td>
+</tr>
+<tr>
+<td><code>toRotationMatrixDeriv(const T&amp; angle)</code></td>
+<td>$\theta \mapsto \frac{d\mathbf{A}}{d\theta} \in \mathbb{R}^{2\times 2}$</td>
+<td>Analytic tangent derivative for 2D constraint Jacobians</td>
+</tr>
+<tr>
+<td><code>toEulerAngles(const StaticMatrix&lt;2, 2, T&gt;&amp; R)</code></td>
+<td>$\mathbf{R} \mapsto \theta \in [-\pi, \pi]$</td>
+<td>Uses <code>std::atan2(R(1, 0), R(0, 0))</code></td>
+</tr>
+<tr>
+<td><code>toRotationMatrix(const StaticMatrix&lt;3, 1, T&gt;&amp; angle)</code></td>
+<td>$[\alpha_x, \alpha_y, \alpha_z]^T \mapsto \mathbf{R} \in \mathrm{SO}(3)$</td>
+<td><strong>Intrinsic ZYX / Extrinsic XYZ:</strong> $\mathbf{R}_z(\alpha_z)\mathbf{R}_y(\alpha_y)\mathbf{R}_x(\alpha_x)$</td>
+</tr>
+<tr>
+<td><code>toRotationMatrix(const StaticMatrix&lt;4, 1, T&gt;&amp; p)</code></td>
+<td>$[e_0, e_1, e_2, e_3]^T \mapsto \mathbf{A}(\mathbf{p}) \in \mathrm{SO}(3)$</td>
+<td>Scalar-first Euler-parameter Rodrigues formula</td>
+</tr>
+<tr>
+<td><code>toEulerParameters(const StaticMatrix&lt;3, 3, T&gt;&amp; R)</code></td>
+<td>$\mathbf{R} \mapsto [e_0, e_1, e_2, e_3]^T$ ($e_0 \ge 0$)</td>
+<td>Shepperd's 4-branch singularity-free extraction</td>
+</tr>
+<tr>
+<td><code>toEulerParameters(const StaticMatrix&lt;3, 1, T&gt;&amp; angle)</code></td>
+<td>$[\alpha_x, \alpha_y, \alpha_z]^T \mapsto [e_0, e_1, e_2, e_3]^T$</td>
+<td>Composes <code>toEulerParameters(toRotationMatrix(angle))</code></td>
+</tr>
+<tr>
+<td><code>ToEulerAngles(const StaticMatrix&lt;3, 3, T&gt;&amp; R)</code></td>
+<td>$\mathbf{R} \mapsto [\alpha_x, \alpha_y, \alpha_z]^T$</td>
+<td>Note capital <code>T</code>; gimbal-lock-safe inverse of ZYX <code>toRotationMatrix</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="2d-planar-rotations">2D Planar Rotations<a class="headerlink" href="#2d-planar-rotations" title="Permanent link">&para;</a></h3>
+<p>For a counterclockwise planar angle $\theta$:</p>
+<p>$$
+\mathbf{A}(\theta) =
+\begin{bmatrix}
+\cos\theta &amp; -\sin\theta \\
+\sin\theta &amp; \cos\theta
+\end{bmatrix},
+\qquad
+\mathbf{A}_\theta(\theta) = \frac{d\mathbf{A}}{d\theta} =
+\begin{bmatrix}
+-\sin\theta &amp; -\cos\theta \\
+\cos\theta &amp; -\sin\theta
+\end{bmatrix}
+$$</p>
+<p>Stored in column-major order, <code>toRotationMatrix(angle)</code> writes <code>[cos, sin, -sin, cos]</code> directly into <code>res[0..3]</code>. The inverse <code>toEulerAngles(R)</code> recovers $\theta = \operatorname{atan2}(R_{1,0}, R_{0,0}) \in [-\pi, \pi]$.</p>
+<hr />
+<h3 id="3d-euler-angles-intrinsic-zyx-rz-ry-rx">3D Euler Angles: Intrinsic ZYX (<code>Rz * Ry * Rx</code>)<a class="headerlink" href="#3d-euler-angles-intrinsic-zyx-rz-ry-rx" title="Permanent link">&para;</a></h3>
+<p>Given an angle vector <code>angle</code> $= [\alpha_0, \alpha_1, \alpha_2]^T = [\alpha_x, \alpha_y, \alpha_z]^T$ (roll about $x$, pitch about $y$, yaw about $z$), <code>toRotationMatrix(const StaticMatrix&lt;3, 1, T&gt;&amp;)</code> evaluates:</p>
+<p>$$
+\mathbf{R} = \mathbf{R}_z(\alpha_2)\,\mathbf{R}_y(\alpha_1)\,\mathbf{R}_x(\alpha_0) =
+\begin{bmatrix}
+c_2 c_1 &amp; c_2 s_1 s_0 - s_2 c_0 &amp; c_2 s_1 c_0 + s_2 s_0 \\
+s_2 c_1 &amp; s_2 s_1 s_0 + c_2 c_0 &amp; s_2 s_1 c_0 - c_2 s_0 \\
+-s_1 &amp; c_1 s_0 &amp; c_1 c_0
+\end{bmatrix}
+$$</p>
+<p>where $c_k = \cos(\alpha_k)$ and $s_k = \sin(\alpha_k)$.</p>
+<div class="admonition warning">
+<p class="admonition-title">Convention Difference vs. 2011 Thesis Appendix</p>
+<p>In John Dye's 2011 M.S. thesis MATLAB appendix (<code>Amat_angles.m</code>), Euler angles were composed in the reverse order $\mathbf{R}_x \mathbf{R}_y \mathbf{R}_z$. Both <code>msim-mathlib</code> and <code>msim-core</code> use <strong>intrinsic ZYX</strong> ($\mathbf{R}_z \mathbf{R}_y \mathbf{R}_x$) consistently across <code>toRotationMatrix</code>, <code>toEulerParameters</code>, and <code>ToEulerAngles</code>.</p>
+</div>
+<h4 id="gimbal-lock-safe-extraction-toeulerangles">Gimbal-Lock-Safe Extraction (<code>ToEulerAngles</code>)<a class="headerlink" href="#gimbal-lock-safe-extraction-toeulerangles" title="Permanent link">&para;</a></h4>
+<p>Notice the capitalization: 3D extraction is named <strong><code>ToEulerAngles</code></strong> (capital <code>T</code>), while 2D extraction is <strong><code>toEulerAngles</code></strong> (lowercase <code>t</code>).</p>
+<p>From column 0 of $\mathbf{R}$, <code>ToEulerAngles</code> computes:</p>
+<p>$$
+\alpha_2 = \operatorname{atan2}(R_{1,0},\; R_{0,0}), \qquad
+\alpha_1 = \operatorname{atan2}\!\left(-R_{2,0},\; \sqrt{R_{0,0}^2 + R_{1,0}^2}\right) \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]
+$$</p>
+<p>Instead of naively reading $\alpha_0 = \operatorname{atan2}(R_{2,1}, R_{2,2})$ (which becomes $\operatorname{atan2}(0, 0)$ at gimbal lock $\cos\alpha_1 = 0$), <code>ToEulerAngles</code> left-multiplies $\mathbf{R}$ by $\mathbf{R}_z(-\alpha_2)$ so that $\mathbf{R}_z(-\alpha_2)\mathbf{R} = \mathbf{R}_y(\alpha_1)\mathbf{R}_x(\alpha_0)$. Reading entries $(1, 1)$ and $(1, 2)$ of that product gives $\cos\alpha_0 = c_2 R_{1,1} - s_2 R_{0,1}$ and $\sin\alpha_0 = s_2 R_{0,2} - c_2 R_{1,2}$ (independent of $\cos\alpha_1$!):</p>
+<p>$$
+\alpha_0 = \operatorname{atan2}\!\big(s_2 R_{0,2} - c_2 R_{1,2},\;\; c_2 R_{1,1} - s_2 R_{0,1}\big)
+$$</p>
+<p>where $c_2 = \cos\alpha_2$ and $s_2 = \sin\alpha_2$. Even at exact gimbal lock ($\alpha_1 = \pm\pi/2$), where only $\alpha_0 \mp \alpha_2$ is uniquely defined, this choice of $\alpha_0$ matches the computed $\alpha_2$ and reproduces $\mathbf{R}$ accurately to machine precision.</p>
+<hr />
+<h3 id="3d-euler-parameters-unit-quaternions">3D Euler Parameters (Unit Quaternions)<a class="headerlink" href="#3d-euler-parameters-unit-quaternions" title="Permanent link">&para;</a></h3>
+<p><code>msim-mathlib</code> and <code>msim-core</code> parameterize 3D rigid-body orientations with <strong>scalar-first Euler parameters</strong> (unit quaternions):</p>
+<p>$$
+\mathbf{p} = \begin{bmatrix} e_0 \\ \mathbf{e} \end{bmatrix} = \begin{bmatrix} e_0 \\ e_1 \\ e_2 \\ e_3 \end{bmatrix}, \qquad e_0^2 + e_1^2 + e_2^2 + e_3^2 = 1
+$$</p>
+<h4 id="euler-parameters-to-rotation-matrix-rodrigues-formula">Euler Parameters to Rotation Matrix (Rodrigues Formula)<a class="headerlink" href="#euler-parameters-to-rotation-matrix-rodrigues-formula" title="Permanent link">&para;</a></h4>
+<p><code>toRotationMatrix(const StaticMatrix&lt;4, 1, T&gt;&amp; EulerParams)</code> computes the orthogonal direction-cosine matrix (matching Nikravesh 1988 and Thesis Eq. 3.10):</p>
+<p>$$
+\mathbf{A}(\mathbf{p}) = (2 e_0^2 - 1)\mathbf{I}_3 + 2\mathbf{e}\mathbf{e}^T + 2 e_0 \tilde{\mathbf{e}}
+$$</p>
+<p>In <code>Rotation.h</code>, this is written directly in matrix algebra using <code>StaticMatrix&lt;3, 3, T&gt;::eye()</code>, <code>EPIndep.Tr()</code>, and <code>EPIndep.skewSymmetric3()</code>. (The literals <code>2.0f</code> and <code>1.0f</code> in the first term are exact binary powers of two and promote without loss when <code>T = double</code>.)</p>
+<h4 id="rotation-matrix-to-euler-parameters-shepperds-4-branch-method">Rotation Matrix to Euler Parameters (Shepperd's 4-Branch Method)<a class="headerlink" href="#rotation-matrix-to-euler-parameters-shepperds-4-branch-method" title="Permanent link">&para;</a></h4>
+<p>A naive inversion using $e_0 = \frac{1}{2}\sqrt{1 + \operatorname{tr}(\mathbf{R})}$ and dividing off-diagonal differences by $4 e_0$ fails catastrophically near $180^\circ$ half-turns, where $\operatorname{tr}(\mathbf{R}) \to -1$ and $e_0 \to 0$.</p>
+<p>Since <code>v0.2.0</code>, <code>toEulerParameters(const StaticMatrix&lt;3, 3, T&gt;&amp; R)</code> implements <strong>Shepperd's four-branch algorithm</strong>. From $\mathbf{A}(\mathbf{p})$, the four squared components satisfy:</p>
+<p>$$
+\begin{aligned}
+4 e_0^2 &amp;= 1 + \operatorname{tr}(\mathbf{R}) \\
+4 e_1^2 &amp;= 1 + 2 R_{0,0} - \operatorname{tr}(\mathbf{R}) \\
+4 e_2^2 &amp;= 1 + 2 R_{1,1} - \operatorname{tr}(\mathbf{R}) \\
+4 e_3^2 &amp;= 1 + 2 R_{2,2} - \operatorname{tr}(\mathbf{R})
+\end{aligned}
+$$</p>
+<p>Because $e_0^2 + e_1^2 + e_2^2 + e_3^2 = 1$, at least one component has $e_k^2 \ge \frac{1}{4}$, meaning $\max_k |4 e_k| \ge 2$ for every valid rotation matrix $\mathbf{R} \in \mathrm{SO}(3)$. Comparing $\{\operatorname{tr}(\mathbf{R}),\; R_{0,0},\; R_{1,1},\; R_{2,2}\}$ identifies the largest component cleanly without evaluating all four square roots:</p>
+<table>
+<thead>
+<tr>
+<th>Branch Condition</th>
+<th>Root Component</th>
+<th>Remaining Components</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\operatorname{tr}(\mathbf{R}) \ge R_{0,0}, R_{1,1}, R_{2,2}$</td>
+<td>$q_0 = \frac{1}{2}\sqrt{1 + \operatorname{tr}(\mathbf{R})}$</td>
+<td>$q_1 = \frac{R_{2,1}-R_{1,2}}{4q_0},\;\; q_2 = \frac{R_{0,2}-R_{2,0}}{4q_0},\;\; q_3 = \frac{R_{1,0}-R_{0,1}}{4q_0}$</td>
+</tr>
+<tr>
+<td>$R_{0,0} \ge R_{1,1}, R_{2,2}$</td>
+<td>$q_1 = \frac{1}{2}\sqrt{1 + 2 R_{0,0} - \operatorname{tr}(\mathbf{R})}$</td>
+<td>$q_0 = \frac{R_{2,1}-R_{1,2}}{4q_1},\;\; q_2 = \frac{R_{0,1}+R_{1,0}}{4q_1},\;\; q_3 = \frac{R_{0,2}+R_{2,0}}{4q_1}$</td>
+</tr>
+<tr>
+<td>$R_{1,1} \ge R_{2,2}$</td>
+<td>$q_2 = \frac{1}{2}\sqrt{1 + 2 R_{1,1} - \operatorname{tr}(\mathbf{R})}$</td>
+<td>$q_0 = \frac{R_{0,2}-R_{2,0}}{4q_2},\;\; q_1 = \frac{R_{0,1}+R_{1,0}}{4q_2},\;\; q_3 = \frac{R_{1,2}+R_{2,1}}{4q_2}$</td>
+</tr>
+<tr>
+<td>Otherwise ($R_{2,2}$ largest)</td>
+<td>$q_3 = \frac{1}{2}\sqrt{1 + 2 R_{2,2} - \operatorname{tr}(\mathbf{R})}$</td>
+<td>$q_0 = \frac{R_{1,0}-R_{0,1}}{4q_3},\;\; q_1 = \frac{R_{0,2}+R_{2,0}}{4q_3},\;\; q_2 = \frac{R_{1,2}+R_{2,1}}{4q_3}$</td>
+</tr>
+</tbody>
+</table>
+<p>Finally, because $\mathbf{p}$ and $-\mathbf{p}$ encode the identical physical rotation in $\mathrm{SO}(3)$, <code>toEulerParameters</code> canonicalizes the sign hemisphere to $e_0 \ge 0$: if $q_0 &lt; 0$, it returns <code>{-q0, -q1, -q2, -q3}</code>.</p>
+<hr />
+<h2 id="cross-references">Cross-References<a class="headerlink" href="#cross-references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="../"><code>msim-mathlib</code> Overview &amp; Build</a></strong> — CMake setup, Python bindings, and <code>msim-core</code> usage map.</li>
+<li><strong><a href="../solvers-and-integrators/">Linear Solvers, RK4 &amp; Quadrature</a></strong> — Next page: <code>ml::LU</code>, <code>ml::Cholesky</code>, <code>ml::RK4</code>, and quadrature.</li>
+<li><strong><a href="../../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics &amp; Euler Parameters</a></strong> — Derivation of the $\mathbf{E}$, $\mathbf{G}$, and $\mathbf{L}$ Euler-parameter kinematic identity matrices in <code>msim-core</code>.</li>
+<li><strong><a href="../../msim-core/02-planar-constraints/">Lecture 2: Planar Constraints</a></strong> &amp; <strong><a href="../../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraints</a></strong> — How <code>toRotationMatrix</code>, <code>skewSymmetric</code>, and <code>skewSymmetric3</code> enter every joint Jacobian.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../" class="btn btn-neutral float-left" title="Overview & Build"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../solvers-and-integrators/" class="btn btn-neutral float-right" title="Solvers & Integrators">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../solvers-and-integrators/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

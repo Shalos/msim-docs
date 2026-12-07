@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/07-software-architecture-and-api/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lecture 7: Software Architecture, C++ & Python API - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lecture 7: Software Architecture, C++ \u0026 Python API";
+        var mkdocs_page_input_path = "technical\\msim-core\\07-software-architecture-and-api.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/07-software-architecture-and-api/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lecture 7: Software Architecture, C++ & Python API</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-architecture-overview-source-map">1. Architecture Overview &amp; Source Map</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#11-complete-header-source-map">1.1 Complete Header &amp; Source Map</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#12-architecture-data-flow-diagram">1.2 Architecture &amp; Data-Flow Diagram</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-simulation-lifecycle-execution-flow">2. Simulation Lifecycle &amp; Execution Flow</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-step-by-step-interactive-api-no-built-in-batch-run">2.1 Step-by-Step Interactive API (No Built-in Batch Run())</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-msimresults-field-reference-includemsimresultsh">2.2 msim::Results Field Reference (include/msim/results.h)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#23-minimal-c20-usage-example">2.3 Minimal C++20 Usage Example</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-built-in-benchmark-models-cli-runner">3. Built-in Benchmark Models &amp; CLI Runner</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-headless-cli-runner-msim-coreexamplesrunmodelcpp">3.1 Headless CLI Runner (msim-core/examples/runmodel.cpp)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-cmake-build-dependency-pinning-verification-gates">4. CMake Build, Dependency Pinning &amp; Verification Gates</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-python-bindings-msim_core_py">5. Python Bindings (msim_core_py)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#51-design-highlights-safety-guarantees">5.1 Design Highlights &amp; Safety Guarantees</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#52-exposed-python-api-summary">5.2 Exposed Python API Summary</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#53-runnable-python-examples">5.3 Runnable Python Examples</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-known-implementation-notes-and-edge-cases">6. Known Implementation Notes and Edge Cases</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#7-course-wrap-up-where-to-go-next">7. Course Wrap-Up &amp; Where to Go Next</a>
+    </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Lecture 7: Software Architecture, C++ & Python API</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/07-software-architecture-and-api.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../06-dae-solvers-and-stabilization/" class="btn btn-neutral float-left" title="Lecture 6: DAE Solvers, Stabilization & Schur Reduction"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../msim-gui/" class="btn btn-neutral float-right" title="Targets, Layering & Boundaries">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lecture-7-msim-core-software-architecture-public-c-python-apis-built-in-models-implementation-notes">Lecture 7: <code>msim-core</code> Software Architecture, Public C++ &amp; Python APIs, Built-in Models &amp; Implementation Notes<a class="headerlink" href="#lecture-7-msim-core-software-architecture-public-c-python-apis-built-in-models-implementation-notes" title="Permanent link">&para;</a></h1>
+<p><em>Part of the <a href="../"><code>msim-core</code> Theory &amp; Engine Course</a> · Previous: <a href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization &amp; Schur Reduction</a> · Next Part: <a href="../../msim-gui/"><code>msim-gui</code> Architecture</a></em></p>
+<hr />
+<h2 id="1-architecture-overview-source-map">1. Architecture Overview &amp; Source Map<a class="headerlink" href="#1-architecture-overview-source-map" title="Permanent link">&para;</a></h2>
+<p>Having derived the complete mathematical foundation of <code>msim-core</code> across Lectures 1–6, this final lecture serves as the <strong>software engineering reference</strong> for <code>msim-core</code> (<code>v0.7.1</code>, built on <code>msim-mathlib</code> <code>v0.6.1</code>).</p>
+<p><code>msim-core</code> is designed as a <strong>strictly headless, deterministic C++20 static library</strong> (<code>msim-core::msim-core</code>):</p>
+<ul>
+<li><strong>Zero UI, graphics, or wall-clock dependencies:</strong> Automated boundary checks (<code>tests/boundary/</code>, <code>tools/check_boundary.{sh,py}</code>, <code>tools/check_symbols.{sh,py}</code>, <code>tests/cpp/determinism.cpp</code>) enforce that no header or object file touches raylib, Vulkan, OpenGL, X11, Wayland, ImGui, or <code>&lt;chrono&gt;</code> / wall-clock timers.</li>
+<li><strong>No C++ exceptions in the solver core:</strong> Invalid inputs and singular solves report diagnostics to <code>std::cout</code> and leave the solver state safe (Python bindings translate validation checks into standard Python exceptions).</li>
+<li><strong>Zero-allocation warm stepping:</strong> After <code>SimBegin()</code> sizes matrices and records sparsity/elimination patterns, warm calls to <code>Step()</code> perform <strong>0 heap allocations</strong> (enforced by <code>test_allocations</code>).</li>
+<li><strong>Stateless function-pointer joint dispatch:</strong> Joints do not use virtual inheritance per constraint row; each <code>JointData&lt;double&gt;</code> carries a stateless <code>CalcMatrices</code> function pointer (or <code>CalcContextMatrices</code> for context-aware drivers), avoiding vtable indirection and keeping joint arrays flat in <code>std::vector</code>.</li>
+</ul>
+<h3 id="11-complete-header-source-map">1.1 Complete Header &amp; Source Map<a class="headerlink" href="#11-complete-header-source-map" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Repository-Relative Path</th>
+<th>Key Symbols &amp; Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Public Common API</strong></td>
+<td><code>msim-core/include/msim/simulation.h</code></td>
+<td>Abstract <code>msim::Simulation</code> interface (stepping, state views, <code>SetBodyForce</code>, <code>SetStabilization</code>, <code>EvaluateResults</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/results.h</code></td>
+<td><code>msim::Results</code> diagnostic snapshot struct (velocities, accelerations, reactions, constraint errors, SDA states)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/models.h</code></td>
+<td>Built-in model builders, <code>getModelNames()</code>, <code>createModel(name)</code></td>
+</tr>
+<tr>
+<td><strong>Public 2D (<code>msim::planar</code>)</strong></td>
+<td><code>msim-core/include/msim/2D/body2d.h</code></td>
+<td><code>planar::body&lt;T&gt;</code> (pose, velocity, mass, inertia, constant force/torque)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/gencoordinates2d.h</code></td>
+<td><code>planar::Coordinate</code> ($3n_b$ <code>q</code>, <code>qd</code>, <code>qdd</code>, rotation matrix $\mathbf{A}$, derivative $\mathbf{B}$, bit-exact <code>cos</code>/<code>sin</code> cache)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/jointdata2d.h</code></td>
+<td><code>planar::JointData&lt;T&gt;</code> (<code>Bodyi</code>, <code>Bodyj</code>, <code>Pi..Qj</code>, <code>CalcMatrices</code>, driver union &amp; <code>Context</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/systemdata2d.h</code></td>
+<td><code>planar::systemdata</code> (<code>Bodies</code>, <code>Joints</code>, <code>SpringDampers</code>, <code>BodyDOF</code>, <code>JointDOF</code>, <code>Solver</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/IntertialSpaceData2d.h</code></td>
+<td><code>planar::IntertialSpaceData</code> (<code>C</code>, <code>Cq</code>, <code>Qd</code>, <code>Ct</code>, <code>Ctt</code>, <code>AugMat</code>, <code>Qe</code>, <code>ANS</code>, <code>Y</code>, <code>coord</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/springdamper2d.h</code></td>
+<td><code>planar::SpringDamper&lt;T&gt;</code> (<code>AddForces</code>, <code>Evaluate</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/constraints/</code></td>
+<td><code>constraints2d.h</code>, <code>fixed2d.h</code>, <code>revolute2d.h</code>, <code>prismatic2d.h</code>, <code>driver2d.h</code> (<code>X/Y/RzDriverJoint</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/2D/simenvironment2d.h</code></td>
+<td><code>planar::SimEnvironment : public Simulation</code> (model builders, <code>KinSolver</code>, <code>DynSolver</code>, workspaces)</td>
+</tr>
+<tr>
+<td><strong>Public 3D (<code>msim::spatial</code>)</strong></td>
+<td><code>msim-core/include/msim/3D/Body.h</code></td>
+<td><code>spatial::body&lt;T&gt;</code> (<code>Position</code>, <code>ErulerP</code>, <code>Velocity</code>, <code>AngularVelocity</code>, <code>Mass</code>, <code>Inertia</code>, <code>Forces</code>, <code>Torques</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/gencoordinate.h</code></td>
+<td><code>spatial::Coordinate</code> ($7n_b$ <code>q</code>, $6n_b$ <code>qd</code>/<code>qdd</code>, $\mathbf{A}(\mathbf{p})$)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/jointdata.h</code></td>
+<td><code>spatial::JointData&lt;T&gt;</code> (adds <code>double L</code> for <code>distance</code> joint)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/systemdata.h</code></td>
+<td><code>spatial::systemdata</code> (<code>BodyDOF</code> $= 7n_b$, <code>BodyDOFd</code> $= 6n_b$, <code>JointDOF</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/IntertialSpaceData.h</code></td>
+<td><code>spatial::IntertialSpaceData</code> ($13n_b$ <code>Y</code>, $J \times 6n_b$ <code>Cq</code>, $(6n_b + J)$ KKT matrices)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/springdamper.h</code></td>
+<td><code>spatial::SpringDamper&lt;T&gt;</code> (<code>AddForces</code>, <code>Evaluate</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/constraints/</code></td>
+<td><code>constraints.h</code>, <code>primitives.h</code>, <code>fixed.h</code>, <code>spherical.h</code>, <code>revolute.h</code>, <code>cylindrical.h</code>, <code>prismatic.h</code>, <code>distance.h</code>, <code>universal.h</code>, <code>driver.h</code> (<code>X/Y/Z</code>, <code>E1/E2/E3</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/include/msim/3D/simenvironment.h</code></td>
+<td><code>spatial::SimEnvironment : public Simulation</code></td>
+</tr>
+<tr>
+<td><strong>Private Engine Internals</strong></td>
+<td><code>msim-core/src/constants.h</code></td>
+<td>Private <code>PI</code> macro (kept out of public headers to avoid conflicts with consumer libraries)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/src/schursolve.h</code>, <code>schursolve.cpp</code></td>
+<td><code>recordCqPattern</code>, <code>schurSolve</code>, <code>schurSolveWith</code>, <code>recordFreeSystem</code>, <code>solveFreeSystem</code>, <code>solveFreeNewton</code>, <code>solveAugmented</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/src/evaluateresults.h</code></td>
+<td><code>constraintForces</code>, <code>heldBodyReactions</code> (shared by 2D and 3D <code>EvaluateResults()</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/src/models.cpp</code></td>
+<td>All 9 built-in benchmark models + registry</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/src/2D/*.cpp</code>, <code>src/3D/*.cpp</code></td>
+<td><code>systemdata*.cpp</code>, <code>simenvironment*.cpp</code>, <code>simresults*.cpp</code></td>
+</tr>
+<tr>
+<td><strong>CLI &amp; Python Bindings</strong></td>
+<td><code>msim-core/examples/runmodel.cpp</code></td>
+<td>Headless CLI runner (<code>runmodel [model] [steps]</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>msim-core/python/</code></td>
+<td><code>bindings.cpp</code>, <code>CMakeLists.txt</code>, <code>pyproject.toml</code> (<code>msim_core_py</code> via <code>pybind11</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-architecture-data-flow-diagram">1.2 Architecture &amp; Data-Flow Diagram<a class="headerlink" href="#12-architecture-data-flow-diagram" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Consumers[&quot;Callers &amp; Wrappers&quot;]
+        CPP[&quot;C++ Application /&lt;br/&gt;msim-gui Bridge&quot;]
+        CLI[&quot;examples/runmodel.cpp&quot;]
+        PY[&quot;msim_core_py&lt;br/&gt;(pybind11 + NumPy)&quot;]
+    end
+
+    subgraph Interface[&quot;Public Interface (include/msim/)&quot;]
+        SIM[&quot;msim::Simulation&lt;br/&gt;(SimBegin, Step, SetBodyForce,&lt;br/&gt;SetStabilization, EvaluateResults)&quot;]
+        MOD[&quot;msim::createModel /&lt;br/&gt;getModelNames&quot;]
+        RES[&quot;msim::Results&lt;br/&gt;(Qd, Qdd, Lambda,&lt;br/&gt;JointForces, Errors)&quot;]
+    end
+
+    subgraph Engines[&quot;Concrete Environments&quot;]
+        P2D[&quot;msim::planar::SimEnvironment&lt;br/&gt;(3 DOF/body; Kin &amp; Dyn)&quot;]
+        S3D[&quot;msim::spatial::SimEnvironment&lt;br/&gt;(7 pos / 6 vel; Dyn)&quot;]
+    end
+
+    subgraph State[&quot;Owned Model &amp; Solver State&quot;]
+        SD[&quot;systemdata&lt;br/&gt;(Bodies, Joints, SDAs)&quot;]
+        ISD[&quot;IntertialSpaceData&lt;br/&gt;(q, qd, Y, C, Cq, Qd, AugMat)&quot;]
+        RSTATE[&quot;Lazy ResultsState&lt;br/&gt;(Private ISData &amp; Workspaces)&quot;]
+    end
+
+    subgraph Numerics[&quot;Private Solver Core &amp; mathlib&quot;]
+        SCHUR[&quot;src/schursolve.cpp&lt;br/&gt;(Pattern + C12 + Schur + Refinement)&quot;]
+        EVAL[&quot;src/evaluateresults.h&lt;br/&gt;(constraintForces + heldBodyReactions)&quot;]
+        ML[&quot;msim-mathlib v0.6.1&lt;br/&gt;(ml::RK4, ml::LU, ml::Cholesky,&lt;br/&gt;StaticMatrix, DynamicMatrix)&quot;]
+    end
+
+    CPP &amp; CLI &amp; PY --&gt; SIM
+    CPP &amp; CLI &amp; PY --&gt; MOD
+    MOD --&gt; P2D &amp; S3D
+    SIM --&gt; P2D &amp; S3D
+    P2D &amp; S3D --&gt; SD &amp; ISD &amp; RSTATE
+    P2D &amp; S3D --&gt; SCHUR --&gt; ML
+    RSTATE --&gt; EVAL --&gt; RES
+    SIM -.-&gt; RES
+</code></pre>
+<hr />
+<h2 id="2-simulation-lifecycle-execution-flow">2. <code>Simulation</code> Lifecycle &amp; Execution Flow<a class="headerlink" href="#2-simulation-lifecycle-execution-flow" title="Permanent link">&para;</a></h2>
+<h3 id="21-step-by-step-interactive-api-no-built-in-batch-run">2.1 Step-by-Step Interactive API (No Built-in Batch <code>Run()</code>)<a class="headerlink" href="#21-step-by-step-interactive-api-no-built-in-batch-run" title="Permanent link">&para;</a></h3>
+<p>A deliberate architectural choice of <code>msim::Simulation</code> (<code>include/msim/simulation.h</code>) is that it provides a <strong>step-by-step interactive API</strong> (<code>SimBegin()</code> followed by repeated <code>Step()</code> calls) and intentionally omits any batch <code>Run(duration)</code> method. Both headless batch tools (such as <code>examples/runmodel.cpp</code>) and real-time interactive hosts (such as <code>msim-gui</code> or closed-loop Python controllers) share the exact same stepping loop:</p>
+<ol>
+<li><strong>Construct &amp; Reserve:</strong> Instantiate <code>msim::planar::SimEnvironment</code> or <code>msim::spatial::SimEnvironment</code> (or obtain a <code>std::unique_ptr&lt;msim::Simulation&gt;</code> from <code>msim::createModel(name)</code>). When building programmatically, call <code>ReserveSystemData(numBodies, numJoints, numSpringDampers)</code> <em>before</em> creating elements so <code>std::vector</code> never reallocates and invalidates returned references.</li>
+<li><strong>Select Solver Mode:</strong> Call <code>SetSolver(true)</code> for RK4 forward dynamics, or <code>SetSolver(false)</code> for 2D Newton–Raphson kinematics. <em>(Note: 3D supports dynamic mode only; see Open Bug B24 in Section 6.)</em></li>
+<li><strong>Populate Entities:</strong></li>
+<li>Bodies: <code>CreateBody&lt;body_t&gt;()</code> or <code>addBody(body)</code>. Each body is assigned sequential <code>ID = 0, 1, ...</code> automatically.</li>
+<li>Joints: <code>CreateJoint&lt;JointData, JointType&gt;(bodyi, bodyj)</code> (2-body) or <code>CreateJoint&lt;JointData, fixed&gt;(bodyi)</code> (1-body), or <code>addJointData(...)</code>.</li>
+<li>Drivers: <code>CreateDriver&lt;JointData, DriverType&gt;(bodyi, Ft, Fdt, Fddt)</code> (plain function pointers) or the context-aware overload <code>CreateDriver&lt;JointData, DriverType&gt;(bodyi, Ft, Fdt, Fddt, void* context)</code> (<code>v0.7.0</code>, non-owning <code>context</code> pointer that must outlive the simulation).</li>
+<li>Force elements: <code>CreateSpringDamper&lt;body_t&gt;(bodyi, bodyj)</code> or <code>addSpringDamper(...)</code>.</li>
+<li><strong>Configure Runtime Controls (Optional):</strong></li>
+<li><code>SetStepSize(dt)</code> — default <code>0.010</code> s, valid on $(0, 4294967.0]$ s. Changing <code>dt</code> mid-run rebases <code>mStartTime = mISData.CurrentTime</code> and resets <code>mSubstepCount = 0</code>.</li>
+<li><code>SetStabilization(alpha, beta)</code> — defaults <code>(10.0, 10.0)</code> in 2D and <code>(1.0, 1.0)</code> in 3D; <code>(0.0, 0.0)</code> disables Baumgarte terms.</li>
+<li><code>SetKinematicTolerance(tol)</code> <em>(2D concrete class only)</em> — default <code>0.0001</code> on $\|\Delta\mathbf{q}\|_\infty$, valid on $(0, 5)$.</li>
+<li><strong>Initialize (<code>SimBegin()</code>):</strong></li>
+<li>Allocates <code>mISData</code> matrices (20 heap allocations in 2D, 19 in 3D) and copies initial body poses/velocities into <code>coord.q</code>, <code>coord.qd</code>, and <code>Y</code>.</li>
+<li>Precomputes <code>Cq</code> sparsity runs via <code>msim::recordCqPattern</code> and identifies resting <code>fixed</code> bodies via <code>msim::recordFreeSystem</code> (C12).</li>
+<li>Resets <code>mStartTime = 0.0</code>, <code>mSubstepCount = 0</code>, and invalidates any previous <code>ResultsState</code>.</li>
+<li><strong>Advance (<code>Step()</code> loop):</strong></li>
+<li><strong>Dynamic mode (2D &amp; 3D):</strong> Runs $n = \max(1, \operatorname{round}(\Delta t / 0.001))$ fixed-step RK4 substeps of size $h = \Delta t / n$, updates <code>CurrentTime</code>, and unpacks <code>Y</code> back into <code>coord.q</code>/<code>coord.qd</code>.</li>
+<li><strong>2D Kinematic mode:</strong> Checks <code>JointDOF == BodyDOF</code>, then solves $\mathbf{C}_q \Delta\mathbf{q} = -\mathbf{C}$ via Newton–Raphson at each substep end time (up to 102 iterations, stopping when $\|\Delta\mathbf{q}\|_\infty \le \text{mKinematicTolerance}$). Remember: <code>KinSolver</code> solves <strong>positions only</strong>; velocities, accelerations, and reactions are evaluated on demand by <code>EvaluateResults()</code>.</li>
+<li>Between steps, external forces/controllers may call <code>SetBodyForce(id, force, torque)</code> to replace a body's constant wrench from the next evaluation onward.</li>
+<li><strong>Inspect State &amp; Diagnostics (<code>EvaluateResults()</code>):</strong></li>
+<li>Lightweight state getters (<code>getTime()</code>, <code>GetBodyWorldPosition(id)</code>, <code>GetBodyWorldRotation(id)</code>, <code>GetJointWorldPosition(jnum)</code>, <code>GetQ()</code>, <code>GetQd()</code>, <code>GetY()</code>) read directly from <code>mISData</code> with zero overhead.</li>
+<li>Calling <code>EvaluateResults()</code> returns <code>const msim::Results&amp;</code>, lazily allocating a <strong>completely separate</strong> <code>ResultsState</code> (its own <code>IntertialSpaceData</code> and linear-solver workspaces). Consequently, whether or not you call <code>EvaluateResults()</code>, future calls to <code>Step()</code> remain <strong>bit-for-bit identical</strong>.</li>
+</ol>
+<h3 id="22-msimresults-field-reference-includemsimresultsh">2.2 <code>msim::Results</code> Field Reference (<code>include/msim/results.h</code>)<a class="headerlink" href="#22-msimresults-field-reference-includemsimresultsh" title="Permanent link">&para;</a></h3>
+<p>Let $k$ be the velocity coordinates per body ($k = 3$ in 2D, $k = 6$ in 3D), $B = k \cdot n_b$, $J = \text{JointDOF}$, $n_J = \text{getNumJoints()}$, and $n_{\text{SDA}}$ the number of spring–dampers.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Dimensions</th>
+<th>Dynamic Mode (<code>DynResults</code>)</th>
+<th>2D Kinematic Mode (<code>KinResults</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Valid</code></td>
+<td><code>bool</code></td>
+<td><code>true</code> after <code>SimBegin()</code> <em>(see B44)</em></td>
+<td><code>true</code> if $J = B$ and <code>Cq</code> nonsingular</td>
+</tr>
+<tr>
+<td><code>Time</code></td>
+<td><code>double</code></td>
+<td>Current simulation time $t$</td>
+<td>Current simulation time $t$</td>
+</tr>
+<tr>
+<td><code>Qd</code></td>
+<td>$B \times 1$</td>
+<td>Current state velocity $\mathbf{v}$</td>
+<td>Solved from $\mathbf{C}_q \dot{\mathbf{q}} = -\mathbf{C}_t$</td>
+</tr>
+<tr>
+<td><code>Qdd</code></td>
+<td>$B \times 1$</td>
+<td>RHS acceleration $\dot{\mathbf{v}}$ at $(t, \mathbf{Y})$</td>
+<td>Solved from $\mathbf{C}_q \ddot{\mathbf{q}} = \boldsymbol{\gamma}$</td>
+</tr>
+<tr>
+<td><code>AppliedForces</code></td>
+<td>$B \times 1$</td>
+<td>$\mathbf{Q}_e$ (bodies + SDAs; 3D includes $-\tilde{\boldsymbol{\omega}}'\mathbf{J}'\boldsymbol{\omega}'$ for $i \ge 1$)</td>
+<td>$\mathbf{Q}_e$ (bodies + SDAs)</td>
+</tr>
+<tr>
+<td><code>ConstraintForces</code></td>
+<td>$B \times 1$</td>
+<td>$-\mathbf{C}_q^T \boldsymbol{\lambda}$ (with C12 held-body recovery); satisfies $\mathbf{M}\dot{\mathbf{v}} = \mathbf{Q}_e + \mathbf{Q}_c$</td>
+<td>$-\mathbf{C}_q^T \boldsymbol{\lambda}$</td>
+</tr>
+<tr>
+<td><code>Lambda</code></td>
+<td>$J \times 1$</td>
+<td>KKT multipliers $\boldsymbol{\lambda}$ + held-body reactions</td>
+<td>Inverse dynamics $\mathbf{C}_q^T \boldsymbol{\lambda} = \mathbf{Q}_e - \mathbf{M}\ddot{\mathbf{q}}$</td>
+</tr>
+<tr>
+<td><code>ConstraintError</code></td>
+<td>$J \times 1$</td>
+<td>Position residual $\mathbf{C}(\mathbf{q}, t)$</td>
+<td>Position residual $\mathbf{C}(\mathbf{q}, t)$</td>
+</tr>
+<tr>
+<td><code>ConstraintVelocityError</code></td>
+<td>$J \times 1$</td>
+<td>Velocity residual $\mathbf{C}_q \mathbf{v} + \mathbf{C}_t$</td>
+<td>Velocity residual $\mathbf{C}_q \dot{\mathbf{q}} + \mathbf{C}_t$</td>
+</tr>
+<tr>
+<td><code>JointRows</code></td>
+<td>$(n_J + 1) \times 1$</td>
+<td>Row offsets: joint $j$ owns <code>[JointRows(j), JointRows(j+1))</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>JointForces</code></td>
+<td>$n_J \times 2k$</td>
+<td>Row $j$: reaction wrench on <code>Bodyi</code> (cols $0..k-1$) and <code>Bodyj</code> (cols $k..2k-1$)</td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>SpringDamperLength</code></td>
+<td>$n_{\text{SDA}} \times 1$</td>
+<td>Current length $L = \|\mathbf{d}\|_2$</td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>SpringDamperRate</code></td>
+<td>$n_{\text{SDA}} \times 1$</td>
+<td>Axial rate $\dot{L} = \mathbf{u}^T \dot{\mathbf{d}}$</td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>SpringDamperForce</code></td>
+<td>$n_{\text{SDA}} \times 1$</td>
+<td>$s = k(L_0 - L) - c\dot{L} + f$ (positive pushes apart)</td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-minimal-c20-usage-example">2.3 Minimal C++20 Usage Example<a class="headerlink" href="#23-minimal-c20-usage-example" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &quot;msim/models.h&quot;
+#include &quot;msim/2D/simenvironment2d.h&quot;
+
+int main()
+{
+    // 1. Run a built-in 3D model through the polymorphic msim::Simulation interface
+    auto sim = msim::createModel(&quot;quarter_car&quot;);
+    sim-&gt;SimBegin();
+    for (int i = 0; i &lt; 100; ++i)
+        sim-&gt;Step();
+
+    const msim::Results&amp; res = sim-&gt;EvaluateResults();
+    if (res.Valid)
+    {
+        auto bodyPos = sim-&gt;GetBodyWorldPosition(1);
+        std::cout &lt;&lt; &quot;t = &quot; &lt;&lt; res.Time &lt;&lt; &quot; s, sprung z = &quot; &lt;&lt; bodyPos(2)
+                  &lt;&lt; &quot; m, susp force = &quot; &lt;&lt; res.SpringDamperForce(0) &lt;&lt; &quot; N\n&quot;;
+    }
+
+    // 2. Build a custom 2D spring-pendulum model programmatically
+    msim::planar::SimEnvironment env;
+    env.SetSolver(true);                // RK4 dynamic solver
+    env.ReserveSystemData(2, 1, 1);     // 2 bodies, 1 joint, 1 spring-damper
+
+    auto&amp; ground = env.CreateBody&lt;msim::planar::body&gt;();
+    auto&amp; bob = env.CreateBody&lt;msim::planar::body&gt;();
+    bob.Position = ml::StaticMatrix&lt;2, 1&gt;(0.3, -0.6);
+    bob.Mass = 1.0;
+    bob.Inertia = 0.01;
+    bob.Forces = ml::StaticMatrix&lt;2, 1&gt;(0.0, -9.8); // gravity weight
+
+    env.CreateJoint&lt;msim::planar::JointData, msim::planar::fixed&gt;(ground);
+
+    auto&amp; sda = env.CreateSpringDamper&lt;msim::planar::body&gt;(ground, bob);
+    sda.Pi = ml::StaticMatrix&lt;2, 1&gt;(0.0, 0.0);
+    sda.Pj = ml::StaticMatrix&lt;2, 1&gt;(0.0, 0.1);
+    sda.FreeLength = 0.5;
+    sda.Stiffness = 100.0;
+    sda.Damping = 0.2;
+
+    env.SetStabilization(10.0, 10.0);
+    env.SimBegin();
+    for (int i = 0; i &lt; 50; ++i)
+        env.Step();
+    return 0;
+}
+</code></pre>
+<hr />
+<h2 id="3-built-in-benchmark-models-cli-runner">3. Built-in Benchmark Models &amp; CLI Runner<a class="headerlink" href="#3-built-in-benchmark-models-cli-runner" title="Permanent link">&para;</a></h2>
+<p><code>msim-core</code> ships with <strong>9 built-in benchmark models</strong> defined in <code>msim-core/src/models.cpp</code> (declared in <code>msim-core/include/msim/models.h</code>). <code>msim::getModelNames()</code> returns their names in the exact registry order below, and <code>msim::createModel(name)</code> constructs and populates the corresponding <code>SimEnvironment</code> <strong>without</strong> calling <code>SimBegin()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model Name</th>
+<th>Builder Function</th>
+<th>Dim / Mode</th>
+<th>Bodies ($n_b$)</th>
+<th>Joints / Drivers / SDAs</th>
+<th>Verified Physical Parameters (<code>src/models.cpp</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>dynpend</code></td>
+<td><code>ModelDynPend</code></td>
+<td>2D Dynamic</td>
+<td>2 (<code>ground</code>, <code>link1</code>)</td>
+<td><code>fixed</code>, <code>revolute</code> (<code>Pj = (0, -1)</code>)</td>
+<td><code>link1</code>: pos <code>(1, 0)</code>, $\phi = 0$, $m = 5$, $J = 0.1$, <strong><code>Forces = (0, 0)</code></strong> <em>(see engineering note below)</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>crankslider_c7</code></td>
+<td><code>ModelCrankSliderC7</code></td>
+<td>2D Dynamic</td>
+<td>4 (<code>ground</code>, <code>link1..3</code>)</td>
+<td><code>fixed</code>, 4× <code>revolute</code> (closed 4-bar loop)</td>
+<td><code>link1</code>: <code>(0.5, 0.866)</code>, $60.019^\circ$, $m=1, J=0.3, F_y=-9.8$; <code>link2</code>: <code>(2.825, 2.533)</code>, $24.248^\circ$, $m=2.25, J=2, F_y=-22.05$; <code>link3</code>: <code>(3.574, 1.687)</code>, $57.554^\circ$, $m=2, J=1.35, F_y=-19.6$</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>crankslider</code></td>
+<td><code>ModelCrankSlider</code></td>
+<td>2D Kinematic</td>
+<td>4 (<code>ground</code>, <code>link1..3</code>)</td>
+<td><code>fixed</code>, 3× <code>revolute</code>, <code>prismatic</code>, <code>RzDriverJoint(link1)</code></td>
+<td>Driven crank $\phi_1(t) = 5t$; $J = B = 12$ (zero-DOF kinematic closure)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>doublepend</code></td>
+<td><code>ModelDoublePend</code></td>
+<td>2D Kinematic</td>
+<td>3 (<code>ground</code>, <code>link1..2</code>)</td>
+<td><code>fixed</code>, 2× <code>revolute</code>, 2× <code>RzDriverJoint</code></td>
+<td>Both links driven at $\phi(t) = 3.14\,t$; $J = B = 9$</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>spatial_pendulum</code></td>
+<td><code>ModelSpatialPendulumDynamic</code></td>
+<td>3D Dynamic</td>
+<td>2 (<code>ground</code>, <code>Pendulum</code>)</td>
+<td><code>fixed</code>, <code>spherical</code> (<code>Pj = (0, -0.15, 0)</code>)</td>
+<td><code>Pendulum</code>: pos <code>(0, 0.15, 0)</code>, $m = 2$, $I = (0.015067, 0.000333, 0.015267)$, $F = (0, 0, -19.6)$</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>spatial_slidercrank</code></td>
+<td><code>modelSpatialSliderCrank</code></td>
+<td>3D Dynamic</td>
+<td>4 (<code>ground</code>, <code>crank</code>, <code>rod</code>, <code>slider</code>)</td>
+<td><code>fixed</code>, <code>revolute</code>, <code>spherical</code>, <code>universal</code>, <code>prismatic</code></td>
+<td>1-DOF free mechanism under $g = -9.8\hat{y}$; crank $\omega'_x = 2\pi$, rod $L = 5$, $\omega'_y = 0.8\pi$, slider $m = 5$ along $y = -1, z = 0$</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>cardan_shaft</code></td>
+<td><code>modelCardanShaft</code></td>
+<td>3D Dynamic</td>
+<td>3 (<code>ground</code>, <code>shaft1</code>, <code>shaft2</code>)</td>
+<td><code>fixed</code>, <code>revolute</code>, <code>universal</code>, 2× <code>distance</code> ($L = 1$)</td>
+<td>$30^\circ$ shaft bend ($\beta = \pi/6$), zero gravity; <code>shaft1</code> $\omega'_x = 5$, <code>shaft2</code> $\omega'_x = 5\cos\beta$ (verifies Hooke joint velocity ratio)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>quarter_car</code></td>
+<td><code>modelQuarterCar</code></td>
+<td>3D Dynamic</td>
+<td>3 (<code>ground</code>, <code>body</code>, <code>wheel</code>)</td>
+<td><code>fixed</code>, 2× <code>prismatic</code> ($z$), 2× <code>SpringDamper</code></td>
+<td>$g = -9.8\hat{z}$; sprung $m = 250$, wheel $m = 35$; suspension $L_0 = 0.5, k = 16000, c = 1000$; tire $L_0 = 0.3, k = 160000, c = 0$; released $+0.05\text{ m}$ above static equilibrium</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>spring_pendulum2d</code></td>
+<td><code>modelSpringPendulum2D</code></td>
+<td>2D Dynamic</td>
+<td>2 (<code>ground</code>, <code>bob</code>)</td>
+<td><code>fixed</code>, 1× <code>planar::SpringDamper</code> (<code>Pj = (0, 0.1)</code>)</td>
+<td><code>bob</code>: pos <code>(0.3, -0.6)</code>, $m = 1, J = 0.01, F = (0, -9.8)$; SDA $L_0 = 0.5, k = 100, c = 0.2$</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Verified Fact on <code>ModelDynPend</code> (<code>msim-core/src/models.cpp:169-221</code>):</strong> Although casually referred to as a "dynamic pendulum," <code>ModelDynPend</code> actually sets <code>link1.Position = (1.0, 0.0)</code>, <code>link1.Forces = (0.0, 0.0)</code> (zero gravity!), and <code>jnt1.Pj = (0.0, -1.0)</code>. Consequently, <code>link1</code> starts with an initial position constraint violation $\mathbf{C}_0 = [-1, 1]^T$, and its motion over <code>runmodel dynpend 100</code> (ending near <code>(0.1455, 0.9889, 0)</code>) is driven entirely by Baumgarte pull-back ($\alpha = \beta = 10$) and the residual kinetic energy gained during constraint closure!</p>
+</blockquote>
+<h3 id="31-headless-cli-runner-msim-coreexamplesrunmodelcpp">3.1 Headless CLI Runner (<code>msim-core/examples/runmodel.cpp</code>)<a class="headerlink" href="#31-headless-cli-runner-msim-coreexamplesrunmodelcpp" title="Permanent link">&para;</a></h3>
+<p>The <code>runmodel</code> executable provides a quick smoke-test and regression-inspection tool:</p>
+<pre><code class="language-bash">runmodel [model_name] [steps]
+# Defaults: model_name = &quot;dynpend&quot;, steps = 100
+runmodel quarter_car 200
+</code></pre>
+<p>It invokes <code>msim::createModel(name)</code>, calls <code>sim-&gt;SimBegin()</code>, loops <code>sim-&gt;Step()</code> <code>steps</code> times, and prints the final time and every body's world position with 17 significant digits (<code>std::setprecision(17)</code>).</p>
+<hr />
+<h2 id="4-cmake-build-dependency-pinning-verification-gates">4. CMake Build, Dependency Pinning &amp; Verification Gates<a class="headerlink" href="#4-cmake-build-dependency-pinning-verification-gates" title="Permanent link">&para;</a></h2>
+<p><code>msim-core</code> (<code>CMakeLists.txt</code>, <code>cmake/msim-coreConfig.cmake.in</code>) requires <strong>CMake $\ge 3.28$</strong> and a <strong>C++20</strong> compiler:</p>
+<ul>
+<li><strong>Dependency pinning:</strong> Fetches <code>msim-mathlib</code> at <code>GIT_TAG v0.6.1</code> via <code>FetchContent</code> (overridable for offline/monorepo builds with <code>-DFETCHCONTENT_SOURCE_DIR_MATHLIB=&lt;path&gt;</code>). Links <code>PUBLIC mathlib::mathlib</code>.</li>
+<li><strong>Installation:</strong> Exports <code>msim-core::msim-core</code>, installs all 32 public headers (3 common + 12 in <code>2D/</code> + 17 in <code>3D/</code>) via <code>FILE_SET HEADERS BASE_DIRS include</code> (private <code>src/constants.h</code>, <code>src/schursolve.h</code>, <code>src/evaluateresults.h</code> are never installed), and generates <code>msim-coreConfig.cmake</code> (<code>find_dependency(mathlib 0.6)</code> with <code>SameMinorVersion</code> compatibility).</li>
+<li><strong>Private compiler warnings (never propagated to consumers):</strong> <code>/W4 /permissive-</code> on MSVC/<code>clang-cl</code>; <code>-Wall -Wextra -Wpedantic -Wshadow -Wconversion</code> on GCC/Clang.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>CMake Option</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MSIM_CORE_BUILD_TESTS</code></td>
+<td><code>ON</code> (top-level)</td>
+<td>Unit, invariant, constraint finite-difference, Schur, allocation, and boundary tests</td>
+</tr>
+<tr>
+<td><code>MSIM_CORE_BUILD_EXAMPLES</code></td>
+<td><code>ON</code> (top-level)</td>
+<td>Builds the <code>runmodel</code> CLI executable</td>
+</tr>
+<tr>
+<td><code>MSIM_CORE_INSTALL</code></td>
+<td><code>ON</code> (top-level)</td>
+<td>Enables install rules and sets <code>MATHLIB_INSTALL ON</code></td>
+</tr>
+<tr>
+<td><code>MSIM_CORE_WARNINGS_AS_ERRORS</code></td>
+<td><code>OFF</code></td>
+<td>Adds <code>/WX</code> or <code>-Werror</code></td>
+</tr>
+<tr>
+<td><code>MSIM_CORE_BUILD_PYTHON</code></td>
+<td><code>OFF</code></td>
+<td>Builds <code>msim_core_py</code> (<code>pip install msim-core/python</code> sets this automatically)</td>
+</tr>
+<tr>
+<td><code>MSIM_CORE_REGRESSION</code></td>
+<td><code>OFF</code></td>
+<td>Enables bit-for-bit SHA-256 trajectory regression suite (<code>tests/scenarios</code>)</td>
+</tr>
+<tr>
+<td><code>MSIM_CORE_BUILD_BENCHMARKS</code></td>
+<td><code>OFF</code></td>
+<td>Builds Google Benchmark performance suite (<code>benchmarks/</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-python-bindings-msim_core_py">5. Python Bindings (<code>msim_core_py</code>)<a class="headerlink" href="#5-python-bindings-msim_core_py" title="Permanent link">&para;</a></h2>
+<p>The <code>msim-core/python/</code> directory packages <code>msim-core</code> as the Python extension module <strong><code>msim_core_py</code></strong> (distribution <code>msim-core-py</code>), built with <code>pybind11 &gt;= 3.0</code>, <code>scikit-build-core &gt;= 0.10</code>, Python $\ge 3.10$, and <code>numpy &gt;= 2.0</code>:</p>
+<pre><code class="language-bash">pip install ./msim-core/python
+</code></pre>
+<h3 id="51-design-highlights-safety-guarantees">5.1 Design Highlights &amp; Safety Guarantees<a class="headerlink" href="#51-design-highlights-safety-guarantees" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Exception translation:</strong> Unlike the C++ library (which prints to <code>std::cout</code>), <code>msim_core_py</code> validates indices, dimensions, and solver preconditions up front and raises standard Python exceptions (<code>ValueError</code>, <code>IndexError</code>, <code>TypeError</code>, <code>RuntimeError</code>, <code>BufferError</code>). Any remaining C++ <code>std::cout</code> output during <code>sim_begin</code>, <code>step</code>, or <code>evaluate_results</code> is redirected to Python <code>sys.stdout</code> via <code>py::scoped_ostream_redirect</code>.</li>
+<li><strong>Zero-copy read-only NumPy views (<code>q</code>, <code>qd</code>, <code>Y</code>):</strong> Accessing <code>sim.q</code>, <code>sim.qd</code>, or <code>sim.Y</code> exposes the underlying C++ <code>DynamicMatrix&lt;double&gt;</code> buffer directly as a read-only 1D <code>float64</code> NumPy array with zero copy. A <code>py::capsule</code> tracks active view leases so calling <code>sim.sim_begin()</code> while a NumPy view is still alive safely raises <code>BufferError</code> instead of dangling.</li>
+<li><strong>Two driver modes:</strong></li>
+<li><strong>Built-in C++ profile pools:</strong> <code>linear(rate, offset=0.0)</code>, <code>constant(value)</code>, and <code>sine(amplitude, omega, phase=0.0)</code> lease from 16 static C++ function-pointer slots per pool (inspectable via <code>free_driver_slots(kind)</code> and automatically released on garbage collection).</li>
+<li><strong>Arbitrary Python callables:</strong> Passing a 3-tuple <code>(F, F_dot, F_ddot)</code> of Python callables routes through <code>msim-core</code>'s C++ <code>void* context</code> driver overload (<code>CreateDriver(..., context)</code>), allowing arbitrary analytical or interpolated motion profiles in Python!</li>
+<li><strong>Direct constraint &amp; force inspection:</strong> Both <code>Model2D</code> and <code>Model3D</code> expose <code>constraint_residual(q, t)</code>, <code>constraint_matrices(q, qd, t)</code> (returning <code>dict(C, Cq, gamma, Ct, Ctt)</code>), and <code>spring_damper_forces(q, qd)</code>—invaluable for numerical Jacobian verification, linearization, and teaching.</li>
+</ul>
+<h3 id="52-exposed-python-api-summary">5.2 Exposed Python API Summary<a class="headerlink" href="#52-exposed-python-api-summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Key Methods &amp; Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module functions</td>
+<td><code>model_names()</code>, <code>create_model(name)</code>, <code>linear(rate, offset=0.0)</code>, <code>constant(value)</code>, <code>sine(amplitude, omega, phase=0.0)</code>, <code>free_driver_slots(kind)</code></td>
+</tr>
+<tr>
+<td><code>Simulation</code></td>
+<td><code>sim_begin()</code>, <code>step(n=1)</code>, <code>body_position(id)</code>, <code>body_rotation(id)</code>, <code>joint_position(jnum)</code>, <code>body_angle(id)</code> (2D), <code>body_euler_parameters(id)</code> (3D), <code>evaluate_results() -&gt; dict</code> (snake_case copies of <code>msim::Results</code>; note C++ <code>Results::Lambda</code> maps to key <code>"multipliers"</code>), <code>set_body_force(body, force, torque=(0,0,0))</code>, <code>set_stabilization(alpha, beta)</code>, <code>set_kinematic_tolerance(tol)</code> (2D); properties: <code>step_size</code>, <code>time</code>, <code>num_bodies</code>, <code>num_joints</code>, <code>dimension</code>, <code>begun</code>, <code>name</code>, <code>stabilization</code>, <code>kinematic_tolerance</code> (2D), <code>q</code>, <code>qd</code>, <code>Y</code></td>
+</tr>
+<tr>
+<td><code>Model2D(dynamic=False)</code></td>
+<td><code>set_solver(dynamic)</code>, <code>add_body(...)</code>, <code>add_fixed</code>, <code>add_revolute</code>, <code>add_prismatic</code>, <code>add_driver(kind, body, profile)</code> (<code>'x'</code>, <code>'y'</code>, <code>'rz'</code>), <code>add_spring_damper</code>, <code>constraint_residual</code>, <code>constraint_matrices</code>, <code>spring_damper_forces</code></td>
+</tr>
+<tr>
+<td><code>Model3D()</code> <em>(dynamic-only)</em></td>
+<td><code>add_body(...)</code>, <code>add_fixed</code>, <code>add_spherical</code>, <code>add_revolute</code>, <code>add_cylindrical</code>, <code>add_prismatic</code>, <code>add_distance</code>, <code>add_universal</code>, <code>add_driver(kind, body, profile)</code> (<code>'x'</code>, <code>'y'</code>, <code>'z'</code>, <code>'e1'</code>, <code>'e2'</code>, <code>'e3'</code>), <code>add_spring_damper</code>, <code>constraint_residual</code>, <code>constraint_matrices</code>, <code>spring_damper_forces</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-runnable-python-examples">5.3 Runnable Python Examples<a class="headerlink" href="#53-runnable-python-examples" title="Permanent link">&para;</a></h3>
+<h4 id="example-a-running-a-built-in-model-inspecting-diagnostics">Example A: Running a Built-in Model &amp; Inspecting Diagnostics<a class="headerlink" href="#example-a-running-a-built-in-model-inspecting-diagnostics" title="Permanent link">&para;</a></h4>
+<pre><code class="language-python">import numpy as np
+import msim_core_py as msim
+
+print(&quot;Available models:&quot;, msim.model_names())
+
+sim = msim.create_model(&quot;cardan_shaft&quot;)
+sim.sim_begin()
+sim.step(100)  # advance 100 * 0.010 s = 1.0 s
+
+res = sim.evaluate_results()
+assert res[&quot;valid&quot;]
+print(f&quot;t = {res['time']:.3f} s&quot;)
+print(&quot;Max |C|:&quot;, np.max(np.abs(res[&quot;constraint_error&quot;])))
+print(&quot;Shaft 1 w'_x:&quot;, res[&quot;qd&quot;][9], &quot;  Shaft 2 w'_x:&quot;, res[&quot;qd&quot;][15])
+</code></pre>
+<h4 id="example-b-custom-2d-model-with-a-python-callable-driver-jacobian-inspection">Example B: Custom 2D Model with a Python Callable Driver &amp; Jacobian Inspection<a class="headerlink" href="#example-b-custom-2d-model-with-a-python-callable-driver-jacobian-inspection" title="Permanent link">&para;</a></h4>
+<pre><code class="language-python">import math
+import numpy as np
+import msim_core_py as msim
+
+m = msim.Model2D(dynamic=False)
+ground = m.add_body(position=(0.0, 0.0))
+crank = m.add_body(position=(0.5, 0.0), angle=0.0)
+
+m.add_fixed(ground)
+m.add_revolute(ground, crank, p_i=(0.0, 0.0), p_j=(-0.5, 0.0))
+
+# Smooth cosine-ramped angle driver using Python callables (F, F', F'')
+omega = 2.0 * math.pi
+m.add_driver(
+    &quot;rz&quot;,
+    crank,
+    (
+        lambda t: 0.5 * (1.0 - math.cos(omega * t)),
+        lambda t: 0.5 * omega * math.sin(omega * t),
+        lambda t: 0.5 * omega * omega * math.cos(omega * t),
+    ),
+)
+
+m.sim_begin()
+m.step(25)  # t = 0.25 s
+mats = m.constraint_matrices(np.array(m.q), np.zeros_like(m.qd), m.time)
+print(&quot;Crank angle:&quot;, m.body_angle(crank), &quot;  Jacobian shape:&quot;, mats[&quot;Cq&quot;].shape)
+</code></pre>
+<hr />
+<h2 id="6-known-implementation-notes-and-edge-cases">6. Known Implementation Notes and Edge Cases<a class="headerlink" href="#6-known-implementation-notes-and-edge-cases" title="Permanent link">&para;</a></h2>
+<p>Every serious numerical code benefits from transparent documentation of its verified limitations and open issues. The items below are tracked directly in <code>msim-core/docs/bugs.md</code> and confirmed against the <code>v0.7.1</code> source code—keep them in mind when modeling or contributing patches:</p>
+<ol>
+<li><strong>Unfinished 3D Kinematic Solver (<code>B24</code>):</strong></li>
+<li><code>msim::spatial::SimEnvironment::KinSolver</code> and <code>NRALGSPAT</code> (<code>src/3D/simenvironment.cpp</code>) are incomplete and <strong>cannot be executed</strong>: <code>NRALGSPAT</code> computes a $6 n_b$ update vector, and <code>KinSolver</code> attempts to add it directly to the $7 n_b$ Euler-parameter vector <code>coord.q</code>.</li>
+<li>Accordingly, <code>spatial::SimEnvironment</code> intentionally exposes no <code>SetKinematicTolerance</code>, <code>EvaluateResults()</code> returns <code>Valid = false</code> for 3D kinematic models, and Python <code>Model3D.set_solver(False)</code> raises <code>ValueError</code>.</li>
+<li>
+<p><em>Practical workaround:</em> Run 3D motion-prescribed mechanisms in <strong>dynamic mode</strong> (<code>SetSolver(true)</code>) using 3D translational (<code>X/Y/ZDriverJoint</code>) or Euler-parameter (<code>E1/E2/E3DriverJoint</code>) drivers, keeping $|e_k| &lt; 1$.</p>
+</li>
+<li>
+<p><strong>3D Body-0 Torque Coordinate Frame &amp; Missing Gyroscopic Term (<code>B43</code>):</strong></p>
+</li>
+<li>In <code>odefunspat</code> (<code>src/3D/simenvironment.cpp:151-167</code>), the loop transforming <code>body.Torques</code> from world to body coordinates and subtracting the gyroscopic torque $-\tilde{\boldsymbol{\omega}}'_i \mathbf{J}'_i \boldsymbol{\omega}'_i$ begins at <code>idx = 1</code> instead of <code>idx = 0</code>.</li>
+<li>Consequently, for body <code>0</code>, <code>body.Torques</code> is interpreted directly in <strong>body coordinates</strong> and its gyroscopic term is omitted. (3D <code>SpringDamper</code> moments are added <em>after</em> this loop and are accurate for body <code>0</code>.)</li>
+<li>
+<p><em>Practical workaround:</em> Follow the standard convention of assigning a stationary <code>fixed</code> ground body to ID <code>0</code> (as in all built-in models and <code>msim-gui</code>).</p>
+</li>
+<li>
+<p><strong>2D Prismatic Joint Normal Rotation Uses <code>3.14</code> (<code>C13</code>):</strong></p>
+</li>
+<li><code>msim::planar::prismatic</code> (<code>include/msim/2D/constraints/prismatic2d.h:56-64</code>) constructs the slide-line normal by rotating $\mathbf{Q}_i - \mathbf{P}_i$ through <code>90.0 * 3.14 / 180.0 = 1.57</code> rad instead of $\pi/2 \approx 1.5707963$ rad ($0.0456^\circ$ short of $90^\circ$).</li>
+<li>
+<p>This introduces a lateral drift of $\approx 7.96 \times 10^{-4}$ units per unit slide travel. Note that <code>Cq</code> and <code>Qd</code> are exact derivatives of <code>C</code> even with <code>1.57</code> (verified by <code>test_constraints</code> finite differences).</p>
+</li>
+<li>
+<p><strong>Silent Failure on Singular Dynamic LU Fallback (<code>B44</code>):</strong></p>
+</li>
+<li>If both <code>schurSolve</code> and the full augmented <code>ml::LU::Factor(..., 1e-12, err)</code> fail (<code>err == -1</code>, e.g., mechanism lock-up or redundant constraints with zero mass), the dynamic solver prints <code>"Error in LU decomposition"</code> to <code>std::cout</code>, zeroes <code>ANS</code> (producing zero accelerations for that stage), advances simulation time normally, and <code>EvaluateResults()</code> still reports <code>Valid = true</code>.</li>
+<li>
+<p><em>Contributor/user guidance:</em> Monitor <code>Results::ConstraintError</code> and <code>Results::Qdd</code> (or redirect <code>stdout</code> in tests) when exploring near-singular linkages.</p>
+</li>
+<li>
+<p><strong>Resting Fixed-Body Elimination &amp; Duplicate Fixed Joints (<code>C12</code>):</strong></p>
+</li>
+<li><code>recordFreeSystem</code> eliminates a body from the linear solve if and only if it is attached to at least one <code>fixed</code> joint <strong>and</strong> all its initial velocity components are exact <code>0.0</code>.</li>
+<li>Fixed bodies starting with <em>nonzero</em> velocity remain in the KKT solve so Baumgarte stabilization pulls them back to their reference pose.</li>
+<li>
+<p>If multiple <code>fixed</code> joints are attached to the same resting body, <code>msim::heldBodyReactions</code> assigns the full static equilibrium reaction to the body's <strong>first</strong> <code>fixed</code> joint and leaves subsequent duplicate fixed joints at zero reaction.</p>
+</li>
+<li>
+<p><strong>Minor Historical Naming &amp; Default Precision Details:</strong></p>
+</li>
+<li><strong>Default 2D inertia literal (<code>body2d.h:20</code>):</strong> <code>planar::body&lt;T&gt;::Inertia</code> defaults to <code>.001f</code> (a single-precision <code>float</code> promoted to <code>double</code>, $\approx 0.0010000000474974513$). Always set <code>Inertia</code> explicitly in double precision for analytical models.</li>
+<li><strong>Historical spellings preserved for API stability:</strong> <code>IntertialSpaceData</code> (extra <code>t</code> in <code>Intertial</code>), and <code>spatial::body::ErulerP</code> (extra <code>r</code> in <code>ErulerP</code>).</li>
+<li><strong>Unused legacy symbols:</strong> <code>JointType</code> enum in <code>jointdata2d.h</code>/<code>jointdata.h</code> (dispatch uses <code>CalcMatrices</code>), <code>F0_ISDATA</code> member in <code>SimEnvironment</code> (retained for layout parity), and <code>spatial::Coordinate::GetRotationMatrixDerivative</code> (unimplemented 2D stub with zero callers).</li>
+</ol>
+<hr />
+<h2 id="7-course-wrap-up-where-to-go-next">7. Course Wrap-Up &amp; Where to Go Next<a class="headerlink" href="#7-course-wrap-up-where-to-go-next" title="Permanent link">&para;</a></h2>
+<p>Across these seven lectures, you have traced a complete multibody dynamics engine from first principles to production C++20 code:</p>
+<ul>
+<li><strong>Kinematics &amp; Parameterization</strong> (<a href="../">Lectures 1–4</a>): planar coordinates, 3D Euler parameters, dot-product constraint primitives, Newton–Raphson closure, velocity/acceleration analysis, and inverse dynamics.</li>
+<li><strong>Constrained Dynamics &amp; Numerics</strong> (<a href="../05-dynamics-and-forces/">Lectures 5–6</a>): virtual work, 6-quasi-velocity Newton–Euler equations, energy-conserving Spring–Damper–Actuators, Baumgarte stabilization, sparsity-aware Cholesky Schur complement with iterative refinement, C12 fixed-body elimination, and zero-allocation RK4 integration.</li>
+<li><strong>Software Architecture &amp; APIs</strong> (Lecture 7): headless C++20 kernel, <code>Simulation</code> &amp; <code>Results</code>, 9 benchmark models, and <code>msim_core_py</code>.</li>
+</ul>
+<p>To see how <code>msim-core</code> is embedded inside a full interactive engineering workbench—with EnTT scenes, Jolt collision &amp; penalty contact, signal-block control diagrams, deterministic Lua scripting, Vulkan PBR rendering, AI agent protocols, and standalone export—continue to the <strong><a href="../../msim-gui/"><code>msim-gui</code> Architecture Manual</a></strong>, or dive straight into hands-on modeling in the <strong><a href="../../../user-guide/"><code>msim-gui</code> User Guide &amp; 43-Example Library</a></strong>.</p>
+<hr />
+<p><em>Previous: <a href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization &amp; Schur Reduction</a> · Next Part: <a href="../../msim-gui/"><code>msim-gui</code> Architecture</a> · <a href="../">Course Index</a></em></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../06-dae-solvers-and-stabilization/" class="btn btn-neutral float-left" title="Lecture 6: DAE Solvers, Stabilization & Schur Reduction"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../msim-gui/" class="btn btn-neutral float-right" title="Targets, Layering & Boundaries">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../06-dae-solvers-and-stabilization/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../msim-gui/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

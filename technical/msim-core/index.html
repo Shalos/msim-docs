@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Course Syllabus & Lineage - msim Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Course Syllabus \u0026 Lineage";
+        var mkdocs_page_input_path = "technical\\msim-core\\index.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Course Syllabus & Lineage</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-course-syllabus-roadmap">1. Course Syllabus &amp; Roadmap</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#prerequisites-how-to-read-this-course">Prerequisites &amp; How to Read This Course</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-historical-academic-lineage">2. Historical &amp; Academic Lineage</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#the-2011-ms-thesis-origin-motionsim">The 2011 M.S. Thesis Origin (MotionSim)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#architectural-evolution-2011-matlab-thesis-to-modern-c20-msim-core-v071">Architectural Evolution: 2011 MATLAB Thesis $\to$ Modern C++20 msim-core (v0.7.1)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-master-nomenclature-sign-convention-reference">3. Master Nomenclature &amp; Sign-Convention Reference</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-coordinate-frames-primed-vector-convention">3.1 Coordinate Frames &amp; Primed Vector Convention</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-complete-symbol-code-mapping-table">3.2 Complete Symbol &amp; Code Mapping Table</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#33-fundamental-sign-indexing-conventions-in-msim-core">3.3 Fundamental Sign &amp; Indexing Conventions in msim-core</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Course Syllabus & Lineage</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/index.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../mathlib/solvers-and-integrators/" class="btn btn-neutral float-left" title="Solvers & Integrators"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="01-rigid-body-kinematics/" class="btn btn-neutral float-right" title="Lecture 1: Rigid-Body Kinematics & Euler Parameters">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="computational-multibody-dynamics-msim-core-reference">Computational Multibody Dynamics &amp; <code>msim-core</code> Reference<a class="headerlink" href="#computational-multibody-dynamics-msim-core-reference" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Course Overview:</strong> This seven-lecture monograph serves simultaneously as a graduate-level textbook in <strong>Computational Multibody Dynamics</strong> and the definitive engineering reference for the C++20 <code>msim-core</code> (v0.7.1) simulation engine. Every mathematical equation is derived from first principles and cross-referenced directly to the exact classes, matrix blocks, and sign conventions implemented in <code>msim-core</code> and <code>msim-mathlib</code> (v0.6.1).</p>
+</blockquote>
+<hr />
+<h2 id="1-course-syllabus-roadmap">1. Course Syllabus &amp; Roadmap<a class="headerlink" href="#1-course-syllabus-roadmap" title="Permanent link">&para;</a></h2>
+<p>This course develops the complete mathematical and numerical pipeline required to formulate, assemble, stabilize, and integrate constrained planar (2D) and spatial (3D) rigid-body mechanical systems using <strong>Cartesian maximal coordinates</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    L1[&quot;Lecture 1&lt;br/&gt;Rigid-Body Kinematics&lt;br/&gt;&amp; Euler Parameters&quot;] --&gt; L2[&quot;Lecture 2&lt;br/&gt;Planar Constraints&lt;br/&gt;(2D Joints &amp; Drivers)&quot;]
+    L1 --&gt; L3[&quot;Lecture 3&lt;br/&gt;Spatial Primitives&lt;br/&gt;(3D Joints &amp; Drivers)&quot;]
+    L2 --&gt; L4[&quot;Lecture 4&lt;br/&gt;Kinematic Analysis&lt;br/&gt;&amp; Inverse Dynamics&quot;]
+    L3 --&gt; L4
+    L2 --&gt; L5[&quot;Lecture 5&lt;br/&gt;Multibody Dynamics,&lt;br/&gt;Quasi-Velocities &amp; Forces&quot;]
+    L3 --&gt; L5
+    L5 --&gt; L6[&quot;Lecture 6&lt;br/&gt;DAE Solvers, Stabilization&lt;br/&gt;&amp; Schur Reduction&quot;]
+    L4 --&gt; L7[&quot;Lecture 7&lt;br/&gt;Software Architecture,&lt;br/&gt;C++ &amp; Python API&quot;]
+    L6 --&gt; L7
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Lecture</th>
+<th>Title</th>
+<th>Core Topics</th>
+<th>Primary <code>msim-core</code> Source Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Syllabus</strong></td>
+<td><a href="./">Course Syllabus, Lineage &amp; Notation</a></td>
+<td>Academic lineage, thesis-to-C++ evolution, nomenclature, sign conventions</td>
+<td><code>msim-core/include/msim/simulation.h</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 1</strong></td>
+<td><a href="01-rigid-body-kinematics/">Rigid-Body Kinematics &amp; Euler Parameters</a></td>
+<td>Maximal coordinates, planar $\mathbf{A}(\phi),\mathbf{B}(\phi)$, Euler parameters $\mathbf{p}$, $\mathbf{G},\mathbf{L}$, quasi-velocities $\boldsymbol{\omega}'$, point kinematics</td>
+<td><code>msim/2D/gencoordinates2d.h</code>, <code>msim/3D/gencoordinate.h</code>, <code>mathlib/Rotation.h</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 2</strong></td>
+<td><a href="02-planar-constraints/">Planar Kinematic Constraints (2D)</a></td>
+<td>Holonomic constraints, Jacobian $\mathbf{C}_{\mathbf{q}}$, $\boldsymbol{\gamma}$, Grübler–Kutzbach DOF, 2D fixed, revolute, prismatic, drivers, slider-crank worked example</td>
+<td><code>msim/2D/constraints/{fixed2d,revolute2d,prismatic2d,driver2d}.h</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 3</strong></td>
+<td><a href="03-spatial-constraints/">Spatial Constraint Primitives &amp; Joints (3D)</a></td>
+<td>3D modular primitives (<code>spherical</code>, <code>perpendicular1</code>, <code>perpendicular2</code>), quasi-velocity Jacobians, all 7 spatial joints &amp; 6 drivers</td>
+<td><code>msim/3D/constraints/{primitives,fixed,spherical,revolute,cylindrical,prismatic,distance,universal,driver}.h</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 4</strong></td>
+<td><a href="04-kinematic-analysis/">Kinematic Analysis &amp; Inverse Dynamics</a></td>
+<td>Zero-DOF mechanisms, Newton–Raphson position solver, velocity &amp; acceleration solves, inverse dynamics reaction recovery, 3D status (B24)</td>
+<td><code>src/2D/simenvironment2d.cpp</code>, <code>src/2D/simresults2d.cpp</code>, <code>src/3D/simenvironment.cpp</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 5</strong></td>
+<td><a href="05-dynamics-and-forces/">Multibody Dynamics, Quasi-Velocities &amp; Forces</a></td>
+<td>Virtual work, Newton–Euler equations, Lagrange multipliers, diagonal constant mass matrix, gyroscopic torque, 2D/3D spring-damper-actuators</td>
+<td><code>msim/2D/{body2d,springdamper2d}.h</code>, <code>msim/3D/{Body,springdamper}.h</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 6</strong></td>
+<td><a href="06-dae-solvers-and-stabilization/">DAE Solvers, Stabilization &amp; Schur Reduction</a></td>
+<td>Index-3 to Index-1 DAE reduction, Baumgarte stabilization, pattern-aware Schur complement, iterative refinement, C12 fixed-body elimination, RK4</td>
+<td><code>src/schursolve.{h,cpp}</code>, <code>src/2D/simenvironment2d.cpp</code>, <code>src/3D/simenvironment.cpp</code></td>
+</tr>
+<tr>
+<td><strong>Lecture 7</strong></td>
+<td><a href="07-software-architecture-and-api/">Software Architecture, C++ &amp; Python API</a></td>
+<td>Headless engine invariants, <code>msim::Simulation</code>, <code>msim::Results</code>, built-in benchmark models, CMake build, <code>msim_core_py</code> bindings</td>
+<td><code>include/msim/{simulation,results,models}.h</code>, <code>python/bindings.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="prerequisites-how-to-read-this-course">Prerequisites &amp; How to Read This Course<a class="headerlink" href="#prerequisites-how-to-read-this-course" title="Permanent link">&para;</a></h3>
+<p>To get the most out of these lectures, readers should be comfortable with:</p>
+<ul>
+<li><strong>Linear algebra:</strong> Matrix block multiplication, orthogonality ($\mathbf{A}^T\mathbf{A}=\mathbf{I}$), cross products as skew-symmetric operators, rank, and LU/Cholesky factorization (see the <a href="../mathlib/"><code>msim-mathlib</code> reference</a>).</li>
+<li><strong>Classical mechanics:</strong> Rigid-body kinematics in moving frames, Newton–Euler equations, principle of virtual work, and degrees of freedom.</li>
+<li><strong>Numerical methods:</strong> Newton–Raphson root-finding for nonlinear systems and explicit Runge–Kutta ODE integration.</li>
+</ul>
+<p>Each lecture follows a consistent two-track structure:</p>
+<ol>
+<li><strong>First-Principles Derivation:</strong> Equations are derived step-by-step with geometric intuition, sign checks, and worked examples.</li>
+<li><strong>Theory-to-Code Mapping:</strong> Every matrix block, sign, coordinate slot, and edge case is mapped directly to the C++20 implementation in <code>msim-core</code>, including transparent notes on known numerical subtleties and open issues tracked in <code>msim-core/docs/bugs.md</code>.</li>
+</ol>
+<hr />
+<h2 id="2-historical-academic-lineage">2. Historical &amp; Academic Lineage<a class="headerlink" href="#2-historical-academic-lineage" title="Permanent link">&para;</a></h2>
+<p>The mathematical architecture of <code>msim-core</code> stands firmly in the <strong>Cartesian coordinate computational multibody dynamics tradition</strong> pioneered by Parviz E. Nikravesh (<em>Computer-Aided Analysis of Mechanical Systems</em>, 1988; <em>Planar Multibody Dynamics</em>, 2008), Edward J. Haug (<em>Computer-Aided Kinematics and Dynamics of Mechanical Systems</em>, 1989), Ahmed A. Shabana (<em>Computational Dynamics</em>, 2010), and Hamid M. Lankarani (Wichita State University).</p>
+<h3 id="the-2011-ms-thesis-origin-motionsim">The 2011 M.S. Thesis Origin (<code>MotionSim</code>)<a class="headerlink" href="#the-2011-ms-thesis-origin-motionsim" title="Permanent link">&para;</a></h3>
+<p>The project originated in <strong>John Dye's May 2011 Master of Science thesis</strong> at Wichita State University:</p>
+<blockquote>
+<p>John Dye, <em>Development and Application of Computational Dynamic and Kinematic Constrained Multi-Body System Simulations in Matlab</em>, M.S. Thesis, Department of Mechanical Engineering, Wichita State University, May 2011. Advised by Dr. Hamid M. Lankarani (Committee: Dr. Hamid M. Lankarani, Dr. Brian Driessen, Dr. Gerardo Olivares).</p>
+</blockquote>
+<p>The thesis developed <strong><code>MotionSim</code></strong>, an open, modular MATLAB environment spanning over 40 <code>.m</code> files with four distinct solvers (planar/spatial $\times$ kinematic/dynamic), Excel-driven CAD geometry import, Baumgarte constraint stabilization, Spring–Damper–Actuator (SDA) force elements, and a MATLAB GUIDE 3D post-processor. It validated the formulation against MSC Adams on planar four-bar mechanisms (kinematic and dynamic), analyzed a 5-body Formula SAE Ackermann steering linkage imported from SolidWorks, simulated a spatial 3D crank-slider, and demonstrated multiphysics extensibility by coupling a 20-node Euler–Bernoulli finite-element beam to a swinging pendulum.</p>
+<h3 id="architectural-evolution-2011-matlab-thesis-to-modern-c20-msim-core-v071">Architectural Evolution: 2011 MATLAB Thesis $\to$ Modern C++20 <code>msim-core</code> (v0.7.1)<a class="headerlink" href="#architectural-evolution-2011-matlab-thesis-to-modern-c20-msim-core-v071" title="Permanent link">&para;</a></h3>
+<p>While <code>msim-core</code> preserves the clean Cartesian constraint geometry of the thesis and Nikravesh/Lankarani theory, the modern C++20 engine introduces several foundational mathematical and algorithmic upgrades:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>2011 MATLAB Thesis (<code>MotionSim</code>)</th>
+<th>Modern C++20 <code>msim-core</code> (v0.7.1) &amp; <code>msim-mathlib</code> (v0.6.1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Spatial Velocity Formulation</strong></td>
+<td>Dual representation: 7-coord Euler-parameter velocities $[\dot{\mathbf{R}}, \dot{\mathbf{p}}]$ with explicit $\mathbf{p}^T\mathbf{p}-1=0$ in kinematics; hybrid 7-pos / 6-vel $[\dot{\mathbf{R}}, \boldsymbol{\omega}']$ in dynamics (omitting $-\tilde{\boldsymbol{\omega}}'\mathbf{I}'\boldsymbol{\omega}'$ in MATLAB <code>RKCalcDyn3D.m</code>)</td>
+<td>Unified <strong>7-position / 6-quasi-velocity</strong> Newton–Euler formulation (<code>BodyDOF = 7 n_b</code>, <code>BodyDOFd = 6 n_b</code>): strictly <strong>constant diagonal</strong> mass matrix $\mathbf{M} = \operatorname{diag}(m,m,m,I_{xx},I_{yy},I_{zz})$, explicit gyroscopic torque $-\tilde{\boldsymbol{\omega}}'\mathbf{I}'\boldsymbol{\omega}'$ on the RHS, and $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'$ directly preserving $\|\mathbf{p}\|=1$ without $\mathbf{I}^* = 4\mathbf{L}^T\mathbf{I}'\mathbf{L}$ or normalization Lagrange multipliers</td>
+</tr>
+<tr>
+<td><strong>Linear Algebra &amp; DAE Solve</strong></td>
+<td>Full $(B+J)\times(B+J)$ augmented solve via MATLAB backslash (<code>MATRIX \ RHS</code>)</td>
+<td>Pattern-aware <strong>Schur complement</strong> $\mathbf{W} = \mathbf{C}_{\mathbf{q}}\mathbf{M}^{-1}\mathbf{C}_{\mathbf{q}}^T$ ($J\times J$) with size-dispatched <code>ml::LU</code> ($J &lt; 12$) / lower-triangular <code>ml::Cholesky</code> ($J \ge 12$), one-step iterative refinement, augmented LU fallback, and <strong>C12 static elimination</strong> of resting fixed bodies</td>
+</tr>
+<tr>
+<td><strong>Time Integration</strong></td>
+<td>Adaptive Dormand–Prince RK4(5) (<code>ode45</code>) with post-run re-evaluation</td>
+<td>Deterministic, <strong>zero-allocation</strong> fixed-step classical 4th-order Runge–Kutta (<code>ml::RK4::Step</code>), substepped to $h \approx 0.001\,\text{s}$ via an exact integer counter (<code>mSubstepCount</code>)</td>
+</tr>
+<tr>
+<td><strong>3D Rotation Conversions</strong></td>
+<td><code>Amat_angles.m</code> ($\mathbf{R}_x\mathbf{R}_y\mathbf{R}_z$) and single-branch <code>Amat_Euler.m</code> (singular at $e_0 = 0$)</td>
+<td><strong>Shepperd's 4-branch method</strong> in <code>ml::toEulerParameters</code> (singularity-free at half-turns, $e_0 \ge 0$) and standardized $\mathbf{R}_z(a_2)\mathbf{R}_y(a_1)\mathbf{R}_x(a_0)$ convention in <code>ml::toRotationMatrix</code> / <code>ml::ToEulerAngles</code></td>
+</tr>
+<tr>
+<td><strong>Joint &amp; Driver Library</strong></td>
+<td>2D: fixed, revolute, prismatic, drivers. 3D: fixed, spherical, revolute, cylindrical, prismatic, distance, drivers (inconsistent $e_k$ driver Jacobian)</td>
+<td>Adds full <strong>3D universal (Hooke/Cardan) joint</strong> (<code>universal.h</code>), fixes 3D prismatic roll-locking (<code>prismatic.h</code>), fixes 3D Euler-parameter driver Jacobian $\frac{1}{2}(\mathbf{L}^T)_{k,:}$ and $\gamma$ (<code>driver.h</code>), adds context-pointer drivers, and adds energy-conserving 2D/3D SDA elements</td>
+</tr>
+<tr>
+<td><strong>Inverse Dynamics &amp; Diagnostics</strong></td>
+<td>Kinematic solver computed positions, velocities, accelerations only (no reaction forces)</td>
+<td><code>EvaluateResults()</code> computes full dynamic diagnostics <strong>and</strong> 2D kinematic <strong>inverse dynamics</strong> ($\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda} = \mathbf{Q}_e - \mathbf{M}\ddot{\mathbf{q}}$) on a private workspace without perturbing simulation state</td>
+</tr>
+<tr>
+<td><strong>Memory &amp; Determinism</strong></td>
+<td>High-level MATLAB scripts; dynamic allocations per step</td>
+<td>Strict headless C++20 static library with <strong>0 heap allocations per warm <code>Step()</code></strong>, zero graphics/wall-clock dependencies, and bit-exact SHA-256 regression baselines</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Why the Quasi-Velocity Upgrade Matters:</strong> Many textbooks formulate spatial dynamics strictly in terms of Euler-parameter velocities $\dot{\mathbf{p}}_i$, which produces a state-dependent $4\times 4$ rotational inertia block $\mathbf{I}^*_i = 4\mathbf{L}_i^T \mathbf{I}'_i \mathbf{L}_i$ (also written $\mathbf{J}^*_i$, singular along $\mathbf{p}_i$!), a velocity-quadratic term $8\dot{\mathbf{L}}_i^T\mathbf{I}'_i\dot{\mathbf{L}}_i\mathbf{p}_i$, and an extra constraint row $\mathbf{p}_i^T\mathbf{p}_i - 1 = 0$ per body. By using body-fixed angular velocities $\boldsymbol{\omega}'_i \in \mathbb{R}^3$ as quasi-velocities while integrating $\dot{\mathbf{p}}_i = \frac{1}{2}\mathbf{L}_i^T\boldsymbol{\omega}'_i$, <code>msim-core</code> keeps $\mathbf{M}$ <strong>strictly diagonal and constant</strong> — which in turn unlocks the ultra-fast $\mathcal{O}(B)$ inversion $\mathbf{M}^{-1}$ required by the Schur-complement DAE solver in Lecture 6!</p>
+</blockquote>
+<hr />
+<h2 id="3-master-nomenclature-sign-convention-reference">3. Master Nomenclature &amp; Sign-Convention Reference<a class="headerlink" href="#3-master-nomenclature-sign-convention-reference" title="Permanent link">&para;</a></h2>
+<p>Consistent notation is the bedrock of multibody dynamics. In <code>msim-core</code>, two sets of symbols appear side by side: classical textbook notation (Nikravesh / Haug / Lankarani / Dye thesis) and the C++ member names inside <code>IntertialSpaceData</code> <em>(preserving the historical spelling in the codebase)</em>. The table below serves as a permanent Rosetta Stone across all seven lectures.</p>
+<h3 id="31-coordinate-frames-primed-vector-convention">3.1 Coordinate Frames &amp; Primed Vector Convention<a class="headerlink" href="#31-coordinate-frames-primed-vector-convention" title="Permanent link">&para;</a></h3>
+<p>Every rigid body $i \in \{0, 1, \dots, n_b - 1\}$ carries a <strong>body-fixed (local) right-handed coordinate frame</strong> $(\xi_i, \eta_i)$ in 2D or $(\xi_i, \eta_i, \zeta_i)$ in 3D, with its origin at the body's <strong>center of mass (CG)</strong> and its axes aligned with the body's <strong>principal axes of inertia</strong>.</p>
+<ul>
+<li><strong>Primed vectors ($\mathbf{s}'_i, \boldsymbol{\omega}'_i, \mathbf{I}'_i, \mathbf{n}'_i$):</strong> Components expressed in <strong>body $i$'s local frame</strong>. A point fixed in rigid body $i$ has a <em>constant</em> local vector $\mathbf{s}'_i$ ($\dot{\mathbf{s}}'_i = \mathbf{0}$).</li>
+<li><strong>Unprimed vectors ($\mathbf{r}_i, \mathbf{R}_i, \mathbf{s}_i, \boldsymbol{\omega}_i, \mathbf{F}_i$):</strong> Components expressed in the <strong>global (inertial) frame</strong> $(X, Y)$ or $(X, Y, Z)$.</li>
+<li><strong>Local-to-global transformation:</strong> For any vector attached to body $i$,
+  $$
+  \mathbf{s}_i = \mathbf{A}_i \mathbf{s}'_i, \qquad \mathbf{s}'_i = \mathbf{A}_i^T \mathbf{s}_i
+  $$
+  where $\mathbf{A}_i$ is the orthogonal rotation matrix ($\mathbf{A}_i^T \mathbf{A}_i = \mathbf{I}$, $\det\mathbf{A}_i = +1$).</li>
+</ul>
+<h3 id="32-complete-symbol-code-mapping-table">3.2 Complete Symbol &amp; Code Mapping Table<a class="headerlink" href="#32-complete-symbol-code-mapping-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Mathematical Symbol</th>
+<th>Dimensions</th>
+<th>Definition / Meaning</th>
+<th><code>msim-core</code> Code Identifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$n_b, n_J$</td>
+<td>scalar</td>
+<td>Number of rigid bodies and number of joints/drivers</td>
+<td><code>Bodies.size()</code>, <code>Joints.size()</code></td>
+</tr>
+<tr>
+<td>$B$</td>
+<td>scalar</td>
+<td>Number of velocity coordinates ($3n_b$ in 2D; $6n_b$ in 3D)</td>
+<td><code>BodyDOF</code> (2D), <code>BodyDOFd</code> (3D)</td>
+</tr>
+<tr>
+<td>$B_{\text{pos}}$</td>
+<td>scalar</td>
+<td>Number of position coordinates ($3n_b$ in 2D; $7n_b$ in 3D)</td>
+<td><code>BodyDOF</code> (2D and 3D)</td>
+</tr>
+<tr>
+<td>$J$ (or $n_c$)</td>
+<td>scalar</td>
+<td>Total number of scalar constraint equations</td>
+<td><code>JointDOF</code></td>
+</tr>
+<tr>
+<td>$\mathbf{R}_i$</td>
+<td>$2\times 1$ or $3\times 1$</td>
+<td>Global position of body $i$'s CG</td>
+<td><code>coord.GetPosition(i)</code></td>
+</tr>
+<tr>
+<td>$\phi_i$ (thesis: $\theta_i$)</td>
+<td>scalar</td>
+<td>Planar rotation angle of body $i$ about $+Z$ (CCW positive, rad)</td>
+<td><code>coord.GetRotation(i)</code> (2D)</td>
+</tr>
+<tr>
+<td>$\mathbf{p}_i = [e_0, \mathbf{e}^T]^T$</td>
+<td>$4\times 1$</td>
+<td>Unit Euler parameters (quaternion) of body $i$, $\mathbf{p}_i^T\mathbf{p}_i = 1$</td>
+<td><code>coord.GetRotation(i)</code> (3D), <code>body.ErulerP</code></td>
+</tr>
+<tr>
+<td>$\mathbf{q}$</td>
+<td>$3n_b$ or $7n_b$</td>
+<td>System generalized position vector</td>
+<td><code>ISData.coord.q</code></td>
+</tr>
+<tr>
+<td>$\dot{\mathbf{q}}$ or $\mathbf{v}$</td>
+<td>$3n_b$ or $6n_b$</td>
+<td>System velocity / quasi-velocity vector ($[\dot{\mathbf{R}}_i, \dot{\phi}_i]$ or $[\dot{\mathbf{R}}_i, \boldsymbol{\omega}'_i]$)</td>
+<td><code>ISData.coord.qd</code></td>
+</tr>
+<tr>
+<td>$\ddot{\mathbf{q}}$ or $\dot{\mathbf{v}}$</td>
+<td>$3n_b$ or $6n_b$</td>
+<td>System acceleration vector ($[\ddot{\mathbf{R}}_i, \ddot{\phi}_i]$ or $[\ddot{\mathbf{R}}_i, \dot{\boldsymbol{\omega}}'_i]$)</td>
+<td><code>ISData.ANS(0..B-1)</code>, <code>Results::Qdd</code></td>
+</tr>
+<tr>
+<td>$\mathbf{Y}$</td>
+<td>$6n_b$ or $13n_b$</td>
+<td>First-order RK4 state vector $[\mathbf{q}^T, \dot{\mathbf{q}}^T]^T$ or $[\mathbf{q}^T, \mathbf{v}^T]^T$</td>
+<td><code>ISData.Y</code></td>
+</tr>
+<tr>
+<td>$\mathbf{A}_i$</td>
+<td>$2\times 2$ or $3\times 3$</td>
+<td>Local-to-global rotation matrix of body $i$</td>
+<td><code>coord.GetRotationMatrix(i)</code></td>
+</tr>
+<tr>
+<td>$\mathbf{B}_i = \mathbf{A}_{\phi,i}$</td>
+<td>$2\times 2$</td>
+<td>Planar derivative $\partial \mathbf{A}_i / \partial \phi_i$</td>
+<td><code>coord.GetRotationMatrixDerivative(i)</code> (2D)</td>
+</tr>
+<tr>
+<td>$\tilde{\mathbf{a}}$</td>
+<td>$3\times 3$</td>
+<td>3D skew-symmetric matrix such that $\tilde{\mathbf{a}}\mathbf{b} = \mathbf{a}\times\mathbf{b}$</td>
+<td><code>a.skewSymmetric3()</code> (<code>ml::StaticMatrix</code>)</td>
+</tr>
+<tr>
+<td>$\bar{\mathbf{a}}$</td>
+<td>$4\times 4$</td>
+<td>4D skew-symmetric matrix (thesis Eq. 2.2)</td>
+<td><em>(thesis MATLAB <code>Skew4.m</code> only)</em></td>
+</tr>
+<tr>
+<td>$\mathbf{G}_i, \mathbf{L}_i$</td>
+<td>$3\times 4$</td>
+<td>Euler-parameter transformation matrices ($\mathbf{A}_i = \mathbf{G}_i\mathbf{L}_i^T$)</td>
+<td><code>L</code> inline in <code>odefunspat</code> (<code>src/3D/simenvironment.cpp</code>)</td>
+</tr>
+<tr>
+<td>$\boldsymbol{\omega}_i, \boldsymbol{\omega}'_i$</td>
+<td>$3\times 1$</td>
+<td>Global and body-fixed angular velocity vectors ($\boldsymbol{\omega}_i = \mathbf{A}_i\boldsymbol{\omega}'_i$)</td>
+<td><code>coord.Getw(i)</code> ($\boldsymbol{\omega}'_i$)</td>
+</tr>
+<tr>
+<td>$\mathbf{s}'_i$ (or $\mathbf{P}_i, \mathbf{Q}_i$)</td>
+<td>$2\times 1$ or $3\times 1$</td>
+<td>Local point/attachment vector on body $i$</td>
+<td><code>JointInfo.Pi</code>, <code>Qi</code>, <code>Pj</code>, <code>Qj</code></td>
+</tr>
+<tr>
+<td>$\mathbf{C}(\mathbf{q}, t)$ (or $\mathbf{\Phi}$)</td>
+<td>$J\times 1$</td>
+<td>Holonomic constraint position residual vector ($\mathbf{C} = \mathbf{0}$)</td>
+<td><code>ISData.C</code></td>
+</tr>
+<tr>
+<td>$\mathbf{C}_{\mathbf{q}}$ (or $\mathbf{\Phi}_{\mathbf{q}}$)</td>
+<td>$J\times B$</td>
+<td>Constraint Jacobian matrix (w.r.t. $\mathbf{q}$ in 2D, quasi-displacements in 3D)</td>
+<td><code>ISData.Cq</code></td>
+</tr>
+<tr>
+<td>$\mathbf{C}_t, \mathbf{C}_{tt}$</td>
+<td>$J\times 1$</td>
+<td>First and second explicit partial time derivatives ($\partial\mathbf{C}/\partial t$, $\partial^2\mathbf{C}/\partial t^2$)</td>
+<td><code>ISData.Ct</code>, <code>ISData.Ctt</code></td>
+</tr>
+<tr>
+<td>$\boldsymbol{\nu}$</td>
+<td>$J\times 1$</td>
+<td>Right-hand side of velocity constraint: $\mathbf{C}_{\mathbf{q}}\dot{\mathbf{q}} = \boldsymbol{\nu} \equiv -\mathbf{C}_t$</td>
+<td><code>-ISData.Ct</code></td>
+</tr>
+<tr>
+<td>$\boldsymbol{\gamma}$ (or $\mathbf{Q}_d$)</td>
+<td>$J\times 1$</td>
+<td>Right-hand side of acceleration constraint: $\mathbf{C}_{\mathbf{q}}\ddot{\mathbf{q}} = \boldsymbol{\gamma}$</td>
+<td><code>ISData.Qd</code></td>
+</tr>
+<tr>
+<td>$\boldsymbol{\gamma}^*$</td>
+<td>$J\times 1$</td>
+<td>Baumgarte-stabilized acceleration RHS: $\boldsymbol{\gamma} - 2\alpha(\mathbf{C}_{\mathbf{q}}\dot{\mathbf{q}}+\mathbf{C}_t) - \beta^2\mathbf{C}$</td>
+<td><code>ISData.Qe(B..B+J-1)</code></td>
+</tr>
+<tr>
+<td>$\mathbf{M}$</td>
+<td>$B\times B$</td>
+<td>Constant diagonal generalized mass/inertia matrix</td>
+<td><code>ISData.AugMat(0..B-1, 0..B-1)</code></td>
+</tr>
+<tr>
+<td>$\mathbf{I}'_i$ (also $\mathbf{J}'_i$); $I_i$ / $J_i$</td>
+<td>$3\times 3$ (3D); scalar (2D)</td>
+<td>Body $i$ principal rotational inertia tensor $\operatorname{diag}(I_{xx},I_{yy},I_{zz})$ in body frame (also denoted $\mathbf{J}'_i$ in Lecture 5) or planar centroidal moment of inertia</td>
+<td><code>body.Inertia</code></td>
+</tr>
+<tr>
+<td>$\mathbf{Q}_e$</td>
+<td>$B\times 1$</td>
+<td>Generalized applied force vector (body forces/torques + SDAs + 3D gyroscopic)</td>
+<td><code>ISData.Qe(0..B-1)</code></td>
+</tr>
+<tr>
+<td>$\boldsymbol{\lambda}$</td>
+<td>$J\times 1$</td>
+<td>Lagrange multiplier vector</td>
+<td><code>ISData.ANS(B..B+J-1)</code>, <code>Results::Lambda</code></td>
+</tr>
+<tr>
+<td>$\mathbf{Q}_c$</td>
+<td>$B\times 1$</td>
+<td>Generalized constraint reaction forces: $\mathbf{Q}_c = -\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$</td>
+<td><code>Results::ConstraintForces</code></td>
+</tr>
+<tr>
+<td>$\alpha, \beta$</td>
+<td>scalars</td>
+<td>Baumgarte velocity and position stabilization gains ($\ddot{e}+2\alpha\dot{e}+\beta^2 e=0$)</td>
+<td><code>mAlpha</code>, <code>mBeta</code> (<code>SetStabilization</code>)</td>
+</tr>
+<tr>
+<td>$\mathbf{W}, \mathbf{R}$</td>
+<td>$J\times J$, $J\times 1$</td>
+<td>Schur complement $\mathbf{W} = \mathbf{C}_{\mathbf{q}}\mathbf{M}^{-1}\mathbf{C}_{\mathbf{q}}^T$ and RHS $\mathbf{R} = \mathbf{C}_{\mathbf{q}}\mathbf{M}^{-1}\mathbf{Q}_e - \boldsymbol{\gamma}^*$</td>
+<td><code>W</code>, <code>R</code> in <code>src/schursolve.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-fundamental-sign-indexing-conventions-in-msim-core">3.3 Fundamental Sign &amp; Indexing Conventions in <code>msim-core</code><a class="headerlink" href="#33-fundamental-sign-indexing-conventions-in-msim-core" title="Permanent link">&para;</a></h3>
+<p>Before deriving a single equation, internalize these five conventions that remain invariant throughout <code>msim-core</code>:</p>
+<ol>
+<li><strong>Zero-based body and matrix indexing:</strong> Bodies are indexed $i \in \{0, 1, \dots, n_b - 1\}$ (unlike MATLAB's 1-based indexing in the 2011 thesis). Ground is simply an ordinary rigid body (by convention <code>ID = 0</code>) restrained by a <code>fixed</code> joint.</li>
+<li><strong>Column-major matrix storage:</strong> Both <code>ml::StaticMatrix&lt;M, N, T&gt;</code> and <code>ml::DynamicMatrix&lt;T&gt;</code> store elements column-by-column (<code>mData[row + col * M]</code>). Every 1-argument index <code>A(k)</code> or <code>A[k]</code> accesses column-major flat storage directly.</li>
+<li><strong>Lagrange multiplier sign convention:</strong> The constrained equations of motion are always written as
+   $$
+   \mathbf{M}\ddot{\mathbf{q}} + \mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda} = \mathbf{Q}_e
+   $$
+   so the constraint reaction forces acting <strong>on</strong> the bodies are $\mathbf{Q}_c = -\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$. For a revolute or spherical joint written as $\mathbf{C} = \mathbf{R}_i + \mathbf{A}_i\mathbf{P}_i - \mathbf{R}_j - \mathbf{A}_j\mathbf{P}_j = \mathbf{0}$, body $i$ receives $-\boldsymbol{\lambda}$ and body $j$ receives $+\boldsymbol{\lambda}$; therefore $\boldsymbol{\lambda}$ equals the world-frame force exerted <strong>by body $i$ onto body $j$</strong>.</li>
+<li><strong>Explicit time-derivative sign convention:</strong> <code>ISData.Ct</code> stores $+\mathbf{C}_t = \partial\mathbf{C}/\partial t$ (e.g., $-\dot{F}(t)$ for $C = q - F(t)$), so the velocity equation is $\mathbf{C}_{\mathbf{q}}\dot{\mathbf{q}} + \mathbf{C}_t = \mathbf{0} \iff \mathbf{C}_{\mathbf{q}}\dot{\mathbf{q}} = -\mathbf{C}_t$. Meanwhile <code>ISData.Qd</code> stores $\boldsymbol{\gamma}$ on the <strong>right-hand side</strong> of $\mathbf{C}_{\mathbf{q}}\ddot{\mathbf{q}} = \boldsymbol{\gamma}$ (so for a driver $q - F(t) = 0$, <code>Ctt</code> $= -\ddot{F}(t)$ while <code>Qd</code> $= +\ddot{F}(t)$).</li>
+<li><strong>Explicit gravity handling:</strong> <code>msim-core</code> does <strong>not</strong> hold a global gravity vector; gravitational weight $(0, -m_i g)$ or $(0, 0, -m_i g)$ is supplied directly in each body's <code>Forces</code> vector.</li>
+</ol>
+<hr />
+<p><strong>Next Lecture:</strong> <a href="01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics, Coordinate Frames &amp; Euler Parameters</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../mathlib/solvers-and-integrators/" class="btn btn-neutral float-left" title="Solvers & Integrators"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="01-rigid-body-kinematics/" class="btn btn-neutral float-right" title="Lecture 1: Rigid-Body Kinematics & Euler Parameters">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../mathlib/solvers-and-integrators/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="01-rigid-body-kinematics/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../javascripts/mermaid.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

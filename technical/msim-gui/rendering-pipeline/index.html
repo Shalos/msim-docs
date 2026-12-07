@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-gui/rendering-pipeline/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Vulkan PBR Rendering Pipeline - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Vulkan PBR Rendering Pipeline";
+        var mkdocs_page_input_path = "technical\\msim-gui\\rendering-pipeline.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-gui/rendering-pipeline/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-gui Architecture</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Vulkan PBR Rendering Pipeline</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-device-management-vulkan-13-application-loop">1. Device Management, Vulkan 1.3 &amp; Application Loop</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#11-dynamic-vulkan-13-loading-devicemanagerh">1.1 Dynamic Vulkan 1.3 Loading (devicemanager.h)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#12-build-time-embedded-shader-library-shaderlibraryh">1.2 Build-Time Embedded Shader Library (shaderlibrary.h)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#13-unified-windowed-headless-frame-loop-appapplicationh">1.3 Unified Windowed &amp; Headless Frame Loop (app/application.h)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-declarative-frame-graph-framegraphh-renderpassesh-scenerendererh">2. Declarative Frame Graph (framegraph.h, renderpasses.h, scenerenderer.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#complete-render-pass-reference">Complete Render Pass Reference</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-image-based-lighting-environmentmapsh-dual-gpucpu-shading-math-shadingmathh">3. Image-Based Lighting (environmentmaps.h) &amp; Dual GPU/CPU Shading Math (shadingmath.h)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-gpu-baked-ibl-cache-environmentmapsh">3.1 GPU-Baked IBL Cache (environmentmaps.h)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-dual-shader-cpu-reference-contract-shadingmathh-shadingmathcpp">3.2 Dual Shader / CPU Reference Contract (shadingmath.h, shadingmath.cpp)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-graphics-quality-system-renderqualityh-renderqualitycpp">4. Graphics Quality System (renderquality.h, renderquality.cpp)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-shared-editor-runtime-viewport-subsystem">5. Shared Editor &amp; Runtime Viewport Subsystem</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-gui Architecture</li>
+      <li class="breadcrumb-item active">Vulkan PBR Rendering Pipeline</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-gui/rendering-pipeline.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../scripting-and-sandbox/" class="btn btn-neutral float-left" title="Lua Scripting & Deterministic Sandbox"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../editor-protocol-runtime/" class="btn btn-neutral float-right" title="Editor, Agent Protocol & Standalone Runtime">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="vulkannvrhi-pbr-rendering-pipeline-mechanism-visualization">Vulkan/NVRHI PBR Rendering Pipeline &amp; Mechanism Visualization<a class="headerlink" href="#vulkannvrhi-pbr-rendering-pipeline-mechanism-visualization" title="Permanent link">&para;</a></h1>
+<p>The GPU presentation branch (<code>core &lt;- scene &lt;- asset &lt;- render &lt;- app</code>) implements a physically based Vulkan 1.3 rendering pipeline via NVIDIA's <strong>NVRHI</strong> abstraction, paired with an embedded SPIR-V shader library, a declarative frame graph, a double-precision C++ CPU shading reference, and shared procedural mechanism geometry consumed identically by both <code>msim-editor</code> and <code>msim-runtime</code>.</p>
+<hr />
+<h2 id="1-device-management-vulkan-13-application-loop">1. Device Management, Vulkan 1.3 &amp; Application Loop<a class="headerlink" href="#1-device-management-vulkan-13-application-loop" title="Permanent link">&para;</a></h2>
+<p>Public headers under <code>msim-gui/engine/include/mse/render/</code> expose NVRHI interfaces (<code>nvrhi::IDevice</code>, <code>nvrhi::ICommandList</code>, <code>nvrhi::ITexture</code>), keeping raw Vulkan handles strictly private inside <code>engine/src/render/</code>.</p>
+<h3 id="11-dynamic-vulkan-13-loading-devicemanagerh">1.1 Dynamic Vulkan 1.3 Loading (<code>devicemanager.h</code>)<a class="headerlink" href="#11-dynamic-vulkan-13-loading-devicemanagerh" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Zero Vulkan SDK Requirement:</strong> <code>DeviceManager</code> dynamically loads <code>libvulkan.so.1</code> (Linux) or <code>vulkan-1.dll</code> (Windows) at runtime using <code>vulkan.hpp</code>'s dynamic dispatcher against the vendored <code>Vulkan-Headers v1.4.352</code>.</li>
+<li><strong>Required Vulkan 1.3 Features:</strong> Dynamic rendering (<code>VK_KHR_dynamic_rendering</code>), <code>synchronization2</code>, timeline semaphores, and <code>shaderDemoteToHelperInvocation</code>.</li>
+<li><strong>Adapter Selection &amp; Overrides:</strong> Physical devices are prioritized automatically in order: <strong>discrete GPU $\to$ integrated GPU $\to$ virtual GPU $\to$ CPU (e.g., Lavapipe)</strong>. Setting the environment variable <code>MSE_VK_DEVICE</code> overrides adapter selection.</li>
+<li><strong>Validation &amp; Synchronization:</strong> Optional Vulkan validation layers plus the NVRHI validation wrapper activate via <code>MSE_VK_VALIDATION</code>, <code>MSE_REQUIRE_VALIDATION</code>, or CLI <code>--validation</code>. In-flight frames are capped at <strong>2</strong> (<code>Present</code> / <code>CompleteFrame</code>), preventing unbounded CPU-ahead-of-GPU latency. Runtime VSync toggles rebuild the swapchain cleanly between <code>FIFO</code> and <code>IMMEDIATE</code>/<code>MAILBOX</code>.</li>
+</ul>
+<h3 id="12-build-time-embedded-shader-library-shaderlibraryh">1.2 Build-Time Embedded Shader Library (<code>shaderlibrary.h</code>)<a class="headerlink" href="#12-build-time-embedded-shader-library-shaderlibraryh" title="Permanent link">&para;</a></h3>
+<p>All <strong>27 GLSL shaders</strong> are compiled at build time into SPIR-V bytecode using the bundled <code>glslang 16.6.0</code> (<code>glslang-standalone</code>) and embedded as static C++ byte arrays (<code>engineshaders</code>). Neither <code>msim-editor</code> nor <code>msim-runtime</code> links <code>glslang</code> or compiles shaders at runtime.</p>
+<h3 id="13-unified-windowed-headless-frame-loop-appapplicationh">1.3 Unified Windowed &amp; Headless Frame Loop (<code>app/application.h</code>)<a class="headerlink" href="#13-unified-windowed-headless-frame-loop-appapplicationh" title="Permanent link">&para;</a></h3>
+<p><code>mse::Application</code> drives both interactive GLFW windows and headless offscreen rendering through the exact same six-stage frame cycle:</p>
+<ol>
+<li>Collect OS window events (or injected headless events);</li>
+<li>Execute <code>Layer::OnUpdate(dt)</code>;</li>
+<li>Execute <code>Layer::OnImGui()</code> via custom <code>ImGuiPlatform</code> (<code>imguiplatform.h</code>—including an in-memory clipboard in headless mode) and <code>ImGuiRenderer</code> (<code>imguirenderer.h</code>, replacing Dear ImGui's stock backends);</li>
+<li>Clear active target, run <code>Layer::OnRender()</code>, and draw ImGui draw data;</li>
+<li>Execute optional GPU readback capture (<code>readback.h</code> $\to$ PNG via <code>stb_image_write</code>);</li>
+<li><code>Present()</code> (windowed, honoring <code>FrameCap</code> and <code>VSync</code>) or <code>CompleteFrame()</code> (headless offscreen <code>RenderTarget</code> with fixed $\Delta t = 1/60\,\text{s}$ and no frame cap).</li>
+</ol>
+<p>Engine UI typography (<code>uifont.h</code>) embeds <code>Inter-Regular.ttf</code> and <code>LiberationMono-Regular.ttf</code> (10–32 px via <code>setUiFontSize</code>, excluding Private Use Area <code>U+E000..U+F8FF</code> so <code>msim-editor</code> can cleanly merge <code>lucide.ttf</code> icons). <code>theme.h</code> defines the single dark theme (<code>ThemeColors</code>, accent <code>#2B74D6</code>, with WCAG contrast pairs verified by <code>theme_test</code>) and DPI-scaled <code>ThemeSizes</code>.</p>
+<hr />
+<h2 id="2-declarative-frame-graph-framegraphh-renderpassesh-scenerendererh">2. Declarative Frame Graph (<code>framegraph.h</code>, <code>renderpasses.h</code>, <code>scenerenderer.h</code>)<a class="headerlink" href="#2-declarative-frame-graph-framegraphh-renderpassesh-scenerendererh" title="Permanent link">&para;</a></h2>
+<p><code>SceneRenderer</code> structures rendering as a declarative <strong>Frame Graph</strong> over named virtual targets. <code>FrameGraph::Compile()</code> validates read/write resource hazards and depth-attachment consistency before <code>FrameGraph::Execute()</code> allocates/resizes targets, clears attachments, and records NVRHI command lists.</p>
+<pre><code class="language-mermaid">flowchart TD
+    PRE[&quot;prepass&lt;br/&gt;Writes: depth (D32), normal (RGBA16F)&quot;]
+    SHAD[&quot;shadows&lt;br/&gt;Writes: shadow array (D32, 8 layers)&lt;br/&gt;4 directional cascades + 4 spot PCSS&quot;]
+    SSAO[&quot;ssao (half-res /2)&lt;br/&gt;Reads: depth, normal&lt;br/&gt;Writes: aoraw (RG32F)&quot;]
+    SBLUR[&quot;ssaoblur (4x4 bilateral)&lt;br/&gt;Reads: aoraw, depth&lt;br/&gt;Writes: ao (RGBA8)&quot;]
+
+    subgraph SingleSample[&quot;Standard Path (1x)&quot;]
+        SKY[&quot;sky&lt;br/&gt;Reads: depth -&gt; Writes: hdr (RGBA16F)&quot;]
+        FWD[&quot;forward PBR + IBL + PCSS&lt;br/&gt;Reads: ao, shadows, depth RO -&gt; Writes: hdr&quot;]
+    end
+
+    subgraph MsaaPath[&quot;MSAA Path (2x / 4x / 8x)&quot;]
+        PRE_MS[&quot;prepass_ms&lt;br/&gt;Writes: depth_ms (D32 Nx)&quot;]
+        SKY_MS[&quot;sky_ms&lt;br/&gt;Writes: hdr_ms (RGBA16F Nx)&quot;]
+        FWD_MS[&quot;forward_ms PBR + IBL + PCSS&lt;br/&gt;Reads: ao, shadows, depth_ms RO -&gt; Writes: hdr_ms&quot;]
+        RES[&quot;resolve&lt;br/&gt;Pre-tonemap HDR box resolve -&gt; hdr&quot;]
+    end
+
+    TONE[&quot;tonemap (Exposure + ACES / AgX)&lt;br/&gt;Reads: hdr -&gt; Writes: ldr (RGBA8 sRGB)&quot;]
+    FXAA[&quot;fxaa (or passthrough when off / MSAA)&lt;br/&gt;Reads: ldr -&gt; Writes: output&quot;]
+
+    subgraph EditorOverlays[&quot;Editor Picking, Overlays &amp; Debug&quot;]
+        EID[&quot;entityid (RG32_UINT)&lt;br/&gt;Reads: depth RO&quot;]
+        OVL[&quot;overlay / overlayid&lt;br/&gt;Clip-space wires &amp; gizmos&quot;]
+        OUT[&quot;outline&lt;br/&gt;Selection border from entityid -&gt; output&quot;]
+    end
+
+    PRE --&gt; SSAO --&gt; SBLUR
+    PRE --&gt; SKY --&gt; FWD
+    SHAD --&gt; FWD
+    SBLUR --&gt; FWD
+
+    PRE_MS --&gt; SKY_MS --&gt; FWD_MS --&gt; RES
+    SHAD --&gt; FWD_MS
+    SBLUR --&gt; FWD_MS
+
+    FWD --&gt; TONE
+    RES --&gt; TONE
+    TONE --&gt; FXAA
+
+    PRE --&gt; EID --&gt; OUT
+    FXAA --&gt; OVL --&gt; OUT
+</code></pre>
+<blockquote>
+<p><strong>Design Note on Hybrid MSAA:</strong> Even when MSAA (<code>2x</code>/<code>4x</code>/<code>8x</code>) is active, the single-sampled <code>prepass</code> still runs so <code>ssao</code>, <code>entityid</code> picking, and depth-tested editor overlays share a single unified single-sample implementation, while <code>prepass_ms</code> + <code>sky_ms</code> + <code>forward_ms</code> render multisampled HDR and <code>resolve</code> performs a pre-tonemap box resolve into <code>hdr</code>.</p>
+</blockquote>
+<h3 id="complete-render-pass-reference">Complete Render Pass Reference<a class="headerlink" href="#complete-render-pass-reference" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Technical Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prepass</code></td>
+<td>—</td>
+<td><code>depth</code> (<code>D32</code>), <code>normal</code> (<code>RGBA16F</code>)</td>
+<td>Single-sampled depth and view-space geometric normals for opaque + alpha-masked meshes.</td>
+</tr>
+<tr>
+<td><code>shadows</code></td>
+<td>—</td>
+<td>Shadow array (<code>D32</code>, 8 layers)</td>
+<td>First shadow-casting directional light (up to 4 texel-snapped cascades, split blend $\lambda = 0.75$, 10% inter-cascade blend) plus up to 4 spot lights (PCSS: 12 blocker taps, 16 spiral PCF taps in <code>high</code>).</td>
+</tr>
+<tr>
+<td><code>ssao</code></td>
+<td><code>depth</code>, <code>normal</code></td>
+<td><code>aoraw</code> (<code>RG32F</code>, half-res <code>/2</code>)</td>
+<td>Horizon-based Ground-Truth Ambient Occlusion (GTAO via <code>occlusionSliceIntegral</code>; default 2 slices $\times$ 4 steps).</td>
+</tr>
+<tr>
+<td><code>ssaoblur</code></td>
+<td><code>aoraw</code>, <code>depth</code></td>
+<td><code>ao</code> (<code>RGBA8</code>, full-res)</td>
+<td>Depth-aware $4 \times 4$ bilateral upsample applying <code>EnvironmentComponent::SsaoIntensity</code> exponent.</td>
+</tr>
+<tr>
+<td><code>sky</code></td>
+<td><code>depth</code></td>
+<td><code>hdr</code> (<code>RGBA16F</code>)</td>
+<td>Environment cubemap rendered at far depth (replaced by <code>sky_ms</code> under MSAA).</td>
+</tr>
+<tr>
+<td><code>forward</code></td>
+<td><code>ao</code> (opt), shadows</td>
+<td><code>hdr</code> (<code>RGBA16F</code>), <code>depth</code> RO</td>
+<td>glTF metallic-roughness PBR + IBL + PCSS shadows; opaque draws sorted near-to-far, blended draws far-to-near; caps at <strong>16 lights</strong> and <strong>65,536 draws</strong>.</td>
+</tr>
+<tr>
+<td><code>prepass_ms</code>, <code>sky_ms</code>, <code>forward_ms</code>, <code>resolve</code></td>
+<td><code>ao</code> (opt), shadows</td>
+<td><code>depth_ms</code>, <code>hdr_ms</code> $\to$ <code>hdr</code></td>
+<td>Multisampled depth pre-pass (<code>prepassdepth.frag</code>), far-plane sky (<code>fullscreenfar.vert</code>, <code>skyms.frag</code>), multisampled forward PBR, and pre-tonemap HDR resolve.</td>
+</tr>
+<tr>
+<td><code>tonemap</code></td>
+<td><code>hdr</code></td>
+<td><code>ldr</code> (<code>RGBA8</code> sRGB)</td>
+<td>Applies exposure scale $2^{\text{stops}}$, <strong>ACES</strong> (Hill fit) or <strong>AgX</strong> (Sobotka/Wrensch), and sRGB encoding.</td>
+</tr>
+<tr>
+<td><code>fxaa</code></td>
+<td><code>ldr</code></td>
+<td><code>output</code></td>
+<td>Fast Approximate Anti-Aliasing (or direct passthrough copy when disabled or MSAA is active).</td>
+</tr>
+<tr>
+<td><code>entityid</code> <em>(editor)</em></td>
+<td><code>depth</code> RO</td>
+<td><code>entityid</code> (<code>RG32_UINT</code>)</td>
+<td>Encodes <code>entityIndex + 1</code> and highlight bit per pixel for GPU viewport picking and selection outlines.</td>
+</tr>
+<tr>
+<td><code>overlay</code> / <code>overlayid</code> <em>(editor)</em></td>
+<td><code>depth</code></td>
+<td><code>output</code> / <code>entityid</code></td>
+<td>Draws <code>OverlayBatch</code> clip-space triangles (both depth-tested and always-on-top passes for gizmos, wires, and axes).</td>
+</tr>
+<tr>
+<td><code>outline</code> <em>(editor)</em></td>
+<td><code>entityid</code></td>
+<td><code>output</code></td>
+<td>Draws crisp selection outlines around highlighted entity pixels.</td>
+</tr>
+<tr>
+<td><code>debugnormal</code>, <code>debugocclusion</code>, <code>debugcascades</code>, <code>debugids</code></td>
+<td>Respective buffers</td>
+<td><code>output</code></td>
+<td>Diagnostic views inspecting intermediate frame-graph targets directly.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-image-based-lighting-environmentmapsh-dual-gpucpu-shading-math-shadingmathh">3. Image-Based Lighting (<code>environmentmaps.h</code>) &amp; Dual GPU/CPU Shading Math (<code>shadingmath.h</code>)<a class="headerlink" href="#3-image-based-lighting-environmentmapsh-dual-gpucpu-shading-math-shadingmathh" title="Permanent link">&para;</a></h2>
+<h3 id="31-gpu-baked-ibl-cache-environmentmapsh">3.1 GPU-Baked IBL Cache (<code>environmentmaps.h</code>)<a class="headerlink" href="#31-gpu-baked-ibl-cache-environmentmapsh" title="Permanent link">&para;</a></h3>
+<p><code>EnvironmentCache</code> caches up to <strong>4</strong> active environments (evicting entries unused for 300 frames). For each Radiance <code>.hdr</code> panorama, compute/render baking passes generate:</p>
+<ol>
+<li><strong>Environment Cubemap with Mips:</strong> HDR radiance clamped at <code>65504.0</code> (max finite IEEE 754 <code>half</code> float) to prevent NaN/Inf bloom contamination.</li>
+<li><strong>Diffuse Irradiance Cubemap:</strong> $32 \times 32$ per face, integrated with <strong>512</strong> hemisphere samples.</li>
+<li><strong>Specular GGX Prefiltered Cubemap:</strong> $128 \times 128 \times 5$ roughness mip levels, integrated with <strong>96</strong> importance samples per texel.</li>
+<li><strong>Split-Sum Environment BRDF LUT:</strong> Shared $64 \times 64$ 2D lookup table integrated with <strong>2,048</strong> Hammersley quasi-Monte Carlo samples.</li>
+</ol>
+<p>The split-sum ambient IBL contribution combines diffuse irradiance and prefiltered specular radiance with GTAO occlusion:</p>
+<p>$$
+\mathbf{L}_{\text{ambient}} = \text{occlusion} \cdot \Big(\mathbf{c}_{\text{diff}} \cdot \mathbf{E}_{\text{irrad}} \cdot (1 - \mathbf{E}) + \mathbf{L}_{\text{prefilt}} \cdot \mathbf{E}\Big), \qquad \mathbf{E} = \mathbf{F}_0 \cdot \text{scale} + \text{bias}
+$$</p>
+<h3 id="32-dual-shader-cpu-reference-contract-shadingmathh-shadingmathcpp">3.2 Dual Shader / CPU Reference Contract (<code>shadingmath.h</code>, <code>shadingmath.cpp</code>)<a class="headerlink" href="#32-dual-shader-cpu-reference-contract-shadingmathh-shadingmathcpp" title="Permanent link">&para;</a></h3>
+<p>Every physically based lighting, occlusion, shadow-penumbra, and tonemapping shader—<code>shading.glsl</code>, <code>lighting.glsl</code>, <code>ibl.glsl</code>, <code>ssao.frag</code>, and <code>tonemap.frag</code>—has a <strong>term-for-term double-precision C++ counterpart</strong> in <code>engine/src/render/shadingmath.cpp</code>:</p>
+<ul>
+<li><code>distributionGgx</code>, <code>visibilitySmithGgx</code>, <code>fresnelSchlick</code>, <code>evaluateBrdf</code></li>
+<li><code>integrateEnvironmentBrdf</code></li>
+<li><code>penumbraRadiusDirectional</code>, <code>penumbraRadiusSpot</code></li>
+<li><code>occlusionSliceIntegral</code></li>
+<li><code>tonemapAces</code>, <code>tonemapAgx</code></li>
+</ul>
+<p>Automated GPU render tests (<code>MSE_GPU_TESTS</code>) read back rendered framebuffer pixels via <code>readback.h</code> and compare them numerically against <code>shadingmath.cpp</code> ground truth, catching driver compiler regressions and shader math bugs directly without brittle golden-image drift.</p>
+<hr />
+<h2 id="4-graphics-quality-system-renderqualityh-renderqualitycpp">4. Graphics Quality System (<code>renderquality.h</code>, <code>renderquality.cpp</code>)<a class="headerlink" href="#4-graphics-quality-system-renderqualityh-renderqualitycpp" title="Permanent link">&para;</a></h2>
+<p><code>RenderQuality</code> strictly separates <strong>user hardware/performance preferences</strong> (stored in editor preferences or passed via <code>msim-runtime --quality</code>) from <strong>authored scene aesthetics</strong> (<code>EnvironmentComponent</code> exposure, tonemapper, SSAO radius/intensity—which quality presets never alter, only enable or disable).</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th><code>low</code></th>
+<th><code>medium</code></th>
+<th><code>high</code> <em>(default)</em></th>
+<th><code>ultra</code></th>
+<th>Valid Range / Bounds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shadows</strong></td>
+<td>Off</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><strong>Shadow Map Size</strong></td>
+<td><code>1024</code></td>
+<td><code>1024</code></td>
+<td><code>1024</code></td>
+<td><code>2048</code></td>
+<td>Power of 2, <code>256</code>–<code>8192</code></td>
+</tr>
+<tr>
+<td><strong>Shadow Cascades</strong></td>
+<td><code>1</code></td>
+<td><code>2</code></td>
+<td><code>3</code></td>
+<td><code>4</code></td>
+<td><code>1</code>–<code>4</code></td>
+</tr>
+<tr>
+<td><strong>Shadow Filter</strong></td>
+<td><code>hard</code></td>
+<td><code>soft</code></td>
+<td><code>soft</code></td>
+<td><code>soft_wide</code></td>
+<td><code>hard</code>, <code>soft</code> (24 texels), <code>soft_wide</code> (48 texels)</td>
+</tr>
+<tr>
+<td><strong>PCSS Blocker Taps</strong></td>
+<td><code>1</code></td>
+<td><code>8</code></td>
+<td><code>12</code></td>
+<td><code>16</code></td>
+<td><code>1</code>–<code>32</code></td>
+</tr>
+<tr>
+<td><strong>PCSS Filter Taps</strong></td>
+<td><code>1</code></td>
+<td><code>8</code></td>
+<td><code>16</code></td>
+<td><code>32</code></td>
+<td><code>1</code>–<code>32</code></td>
+</tr>
+<tr>
+<td><strong>Ambient Occlusion</strong></td>
+<td>Off</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><strong>GTAO Quality</strong></td>
+<td><code>low</code> (1$\times$4)</td>
+<td><code>low</code> (1$\times$4)</td>
+<td><code>medium</code> (2$\times$4)</td>
+<td><code>high</code> (3$\times$6)</td>
+<td><code>low</code>, <code>medium</code>, <code>high</code></td>
+</tr>
+<tr>
+<td><strong>Anti-Aliasing</strong></td>
+<td><code>fxaa</code></td>
+<td><code>fxaa</code></td>
+<td><code>fxaa</code></td>
+<td><code>msaa4</code></td>
+<td><code>off</code>, <code>fxaa</code>, <code>msaa2</code>, <code>msaa4</code>, <code>msaa8</code></td>
+</tr>
+<tr>
+<td><strong>Resolution Scale</strong></td>
+<td><code>0.75</code></td>
+<td><code>1.0</code></td>
+<td><code>1.0</code></td>
+<td><code>1.0</code></td>
+<td><code>0.25</code>–<code>2.0</code> (bilinear)</td>
+</tr>
+<tr>
+<td><strong>Windowed Frame Cap</strong></td>
+<td><code>30</code> FPS</td>
+<td><code>60</code> FPS</td>
+<td><code>0</code> (uncapped)</td>
+<td><code>0</code> (uncapped)</td>
+<td><code>0</code>–<code>1000</code> FPS (<code>0</code> = uncapped)</td>
+</tr>
+<tr>
+<td><strong>VSync</strong></td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+<td><code>bool</code></td>
+</tr>
+</tbody>
+</table>
+<p>When an MSAA sample count is requested on hardware that does not support that exact sample count, <code>raiseSampleCount(requested, supported)</code> selects the smallest supported count $\ge \text{requested}$ (e.g., <code>MSAA2</code> promotes to <code>4x</code> if a device advertises <code>{1, 4, 8}</code>), falling back to the largest supported count up to <code>8x</code>.</p>
+<hr />
+<h2 id="5-shared-editor-runtime-viewport-subsystem">5. Shared Editor &amp; Runtime Viewport Subsystem<a class="headerlink" href="#5-shared-editor-runtime-viewport-subsystem" title="Permanent link">&para;</a></h2>
+<p>Because <code>GpuCache</code>, <code>OrbitCamera</code>, <code>MechanismOverlay</code>, and <code>MechanismShapes</code> reside inside <code>mse_engine</code>, exported standalone runtimes render mechanisms identically to the editor viewport:</p>
+<ul>
+<li><strong><code>GpuCache</code> (<code>gpucache.h</code>):</strong> Uploads <code>AssetRegistry</code> meshes and textures to NVRHI GPU resources on demand, tracking <code>AssetRegistry::GetGeneration()</code>, enforcing strict sRGB format selection for color textures vs. linear formats for normal/metallic-roughness/occlusion data textures, and evicting GPU buffers unused for <strong>300 frames</strong>.</li>
+<li><strong><code>OrbitCamera</code> (<code>orbitcamera.h</code>):</strong> Unified free/orbit camera controller plus <code>makeModelCamera</code>, which automatically frames planar mechanisms in an <strong>orthographic projection looking along $-Z$</strong> and spatial/meshed models in a framed perspective view.</li>
+<li><strong><code>MechanismOverlay</code> (<code>mechanismoverlay.h</code>):</strong> Emits depth-tested and always-on-top wireframe schematics, coordinate-frame triads, joint axis glyphs, force arrows, and spring-damper zigzags into <code>OverlayBatch</code>.</li>
+<li><strong><code>MechanismShapes</code> (<code>mechanismshapes.h</code>):</strong> Synthesizes lit, physically shaded procedural link bars, joint pins/collars, coils, and ground wedges for bodies and constraints via <code>SceneRenderer::SetGeneratedDraws</code>:</li>
+<li>Controlled by <code>MechanismMode</code>: <code>AUTO</code>, <code>OFF</code>, <code>MESHES</code>, <code>SHAPES</code>, <code>WIRES</code>, and <code>BOTH</code> (legacy <code>"on"</code> parses as <code>WIRES</code>).</li>
+<li>Emits up to <code>MaxGeneratedDraws = 16,384</code> <code>GeneratedDraw</code> primitives (<code>BOX</code>, <code>CYLINDER</code>, <code>SPHERE</code>, <code>COIL</code>, <code>WEDGE</code>) scaled automatically from the model's characteristic size <code>computeMechanismExtent</code> ($E$).</li>
+<li>Honors per-entity <code>VisualComponent</code> overrides (<code>mode</code>, <code>shape</code>, <code>size</code>, <code>offset</code>, <code>thickness</code>, <code>use_color</code>/<code>color</code>, <code>opacity</code>) and automatically attenuates generated link opacity via <code>MeshedElementOpacity</code> when user glTF meshes are also attached.</li>
+</ul>
+<hr />
+<p><strong>Next:</strong> <a href="../editor-protocol-runtime/">Editor Session, Commands, Node Graph, Agent Protocol &amp; Standalone Runtime</a> | <strong>Previous:</strong> <a href="../scripting-and-sandbox/">Lua 5.4 Scripting &amp; Deterministic Sandbox</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../scripting-and-sandbox/" class="btn btn-neutral float-left" title="Lua Scripting & Deterministic Sandbox"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../editor-protocol-runtime/" class="btn btn-neutral float-right" title="Editor, Agent Protocol & Standalone Runtime">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../scripting-and-sandbox/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../editor-protocol-runtime/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

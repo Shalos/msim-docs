@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-core/04-kinematic-analysis/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Lecture 4: Kinematic Analysis & Inverse Dynamics - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lecture 4: Kinematic Analysis \u0026 Inverse Dynamics";
+        var mkdocs_page_input_path = "technical\\msim-core\\04-kinematic-analysis.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-core/04-kinematic-analysis/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-core Theory & Engine Course</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#1-zero-dof-mechanisms-the-kinematic-pipeline">1. Zero-DOF Mechanisms &amp; the Kinematic Pipeline</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-stage-1-position-analysis-via-multivariable-newtonraphson">2. Stage 1: Position Analysis via Multivariable Newton–Raphson</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-derivation-from-first-order-taylor-expansion">2.1 Derivation from First-Order Taylor Expansion</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-quadratic-convergence-initial-guesses-singularities">2.2 Quadratic Convergence, Initial Guesses &amp; Singularities</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#23-theory-to-code-msimplanarsimenvironmentkinsolver-nralg">2.3 Theory-to-Code: msim::planar::SimEnvironment::KinSolver &amp; nralg</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-stages-2-3-velocity-and-acceleration-analysis">3. Stages 2 &amp; 3: Velocity and Acceleration Analysis</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-velocity-analysis">3.1 Velocity Analysis</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-acceleration-analysis">3.2 Acceleration Analysis</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-stage-4-inverse-dynamics-reaction-force-recovery">4. Stage 4: Inverse Dynamics &amp; Reaction Force Recovery</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#41-physical-interpretation-of-boldsymbollambda-and-mathbfc_mathbfqtboldsymbollambda">4.1 Physical Interpretation of $\boldsymbol{\lambda}$ and $-\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#42-theory-to-code-kinresults-in-msim-coresrc2dsimresults2dcpp">4.2 Theory-to-Code: KinResults() in msim-core/src/2D/simresults2d.cpp</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-status-of-3d-kinematic-analysis-open-bug-b24">5. Status of 3D Kinematic Analysis (Open Bug B24)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-historical-validation-built-in-kinematic-benchmarks">6. Historical Validation &amp; Built-In Kinematic Benchmarks</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#61-validation-studies-from-the-2011-thesis">6.1 Validation Studies from the 2011 Thesis</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#62-built-in-2d-kinematic-models-in-msim-core">6.2 Built-In 2D Kinematic Models in msim-core</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-core Theory & Engine Course</li>
+      <li class="breadcrumb-item active">Lecture 4: Kinematic Analysis & Inverse Dynamics</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-core/04-kinematic-analysis.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../03-spatial-constraints/" class="btn btn-neutral float-left" title="Lecture 3: Spatial Constraint Primitives & Joints (3D)"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../05-dynamics-and-forces/" class="btn btn-neutral float-right" title="Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lecture-4-kinematic-analysis-inverse-dynamics">Lecture 4: Kinematic Analysis &amp; Inverse Dynamics<a class="headerlink" href="#lecture-4-kinematic-analysis-inverse-dynamics" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Learning Objectives</strong></p>
+<p>By the end of this lecture, you will be able to:
+1. Formulate the four-stage kinematic analysis pipeline (Position $\to$ Velocity $\to$ Acceleration $\to$ Inverse Dynamics) for zero-DOF ($J = B$) mechanisms.
+2. Derive the multivariable <strong>Newton–Raphson</strong> position solver, analyze its quadratic convergence, and diagnose assembly-branch ambiguity and kinematic singularities ($\det\mathbf{C}_{\mathbf{q}} \to 0$).
+3. Show how velocity ($\mathbf{C}_{\mathbf{q}}\dot{\mathbf{q}} = -\mathbf{C}_t$) and acceleration ($\mathbf{C}_{\mathbf{q}}\ddot{\mathbf{q}} = \boldsymbol{\gamma}$) reuse the exact same LU factorization of $\mathbf{C}_{\mathbf{q}}$.
+4. Derive <strong>inverse dynamics</strong> ($\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda} = \mathbf{Q}_e - \mathbf{M}\ddot{\mathbf{q}}$) to recover internal joint reaction forces and motor driving torques directly from kinematic motion, and trace <code>KinResults</code> in <code>msim-core/src/2D/simresults2d.cpp</code>.
+5. Understand the exact geometric reason behind Open Bug <strong>B24</strong> in <code>msim::spatial::SimEnvironment::KinSolver</code> and how 3D kinematic Newton updates differ from 2D.</p>
+</blockquote>
+<hr />
+<h2 id="1-zero-dof-mechanisms-the-kinematic-pipeline">1. Zero-DOF Mechanisms &amp; the Kinematic Pipeline<a class="headerlink" href="#1-zero-dof-mechanisms-the-kinematic-pipeline" title="Permanent link">&para;</a></h2>
+<p>When a mechanism's physical joints and prescribed motion drivers supply as many independent constraint equations as generalized coordinates ($J = B$, so mobility $M = B - J = 0$), the mechanism's motion is <strong>completely determined by geometry and the driver functions $F(t)$ alone</strong> — completely independent of body masses, inertias, or applied forces!</p>
+<p>Because positions no longer require integrating differential equations of motion, we can solve directly at any sequence of time instants $t_1, t_2, \dots, t_N$ through a four-stage algebraic cascade:</p>
+<pre><code class="language-mermaid">flowchart LR
+    P[&quot;Stage 1: Position&lt;br/&gt;Nonlinear Newton-Raphson&lt;br/&gt;C(q, t) = 0&quot;] --&gt; V[&quot;Stage 2: Velocity&lt;br/&gt;Linear LU Solve&lt;br/&gt;Cq * qd = -Ct&quot;]
+    V --&gt; A[&quot;Stage 3: Acceleration&lt;br/&gt;Reuse LU Factors of Cq&lt;br/&gt;Cq * qdd = gamma(q, qd, t)&quot;]
+    A --&gt; ID[&quot;Stage 4: Inverse Dynamics&lt;br/&gt;Factor &amp; Solve Cq^T&lt;br/&gt;Cq^T * lambda = Qe - M*qdd&quot;]
+</code></pre>
+<p>Notice the striking computational efficiency:
+- <strong>Stage 1 (Position)</strong> is the <em>only</em> nonlinear stage.
+- <strong>Stage 2 (Velocity)</strong> and <strong>Stage 3 (Acceleration)</strong> are <strong>linear</strong> systems sharing the <em>exact same</em> $B\times B$ matrix $\mathbf{C}_{\mathbf{q}}(\mathbf{q}, t)$, so a single LU factorization solves both!
+- <strong>Stage 4 (Inverse Dynamics)</strong> introduces masses $\mathbf{M}$, gravity/applied loads, and spring-dampers $\mathbf{Q}_e$ <em>after</em> the motion is already known, solving a single linear system with $\mathbf{C}_{\mathbf{q}}^T$ to reveal the exact pin loads and motor torques required to drive the prescribed motion.</p>
+<hr />
+<h2 id="2-stage-1-position-analysis-via-multivariable-newtonraphson">2. Stage 1: Position Analysis via Multivariable Newton–Raphson<a class="headerlink" href="#2-stage-1-position-analysis-via-multivariable-newtonraphson" title="Permanent link">&para;</a></h2>
+<p>At a target instant $t$, we seek the generalized coordinate vector $\mathbf{q}^* \in \mathbb{R}^B$ satisfying the $B$ nonlinear constraint equations:</p>
+<p>$$
+\mathbf{C}(\mathbf{q}^*, t) = \mathbf{0}
+$$</p>
+<h3 id="21-derivation-from-first-order-taylor-expansion">2.1 Derivation from First-Order Taylor Expansion<a class="headerlink" href="#21-derivation-from-first-order-taylor-expansion" title="Permanent link">&para;</a></h3>
+<p>Given a current iterate $\mathbf{q}^{(k)}$ near $\mathbf{q}^*$, expand $\mathbf{C}(\mathbf{q}^{(k)} + \Delta\mathbf{q}^{(k)}, t)$ in a multivariable Taylor series about $\mathbf{q}^{(k)}$:</p>
+<p>$$
+\mathbf{C}\!\left(\mathbf{q}^{(k)} + \Delta\mathbf{q}^{(k)}, t\right)
+= \mathbf{C}\!\left(\mathbf{q}^{(k)}, t\right)
++ \mathbf{C}_{\mathbf{q}}\!\left(\mathbf{q}^{(k)}, t\right)\Delta\mathbf{q}^{(k)}
++ \mathcal{O}\!\left(\|\Delta\mathbf{q}^{(k)}\|^2\right)
+$$</p>
+<p>Setting the linear approximation to zero gives the <strong>Newton–Raphson linear system</strong> for the coordinate correction $\Delta\mathbf{q}^{(k)}$:</p>
+<p>$$
+\mathbf{C}_{\mathbf{q}}\!\left(\mathbf{q}^{(k)}, t\right)\Delta\mathbf{q}^{(k)} = -\mathbf{C}\!\left(\mathbf{q}^{(k)}, t\right)
+$$</p>
+<p>$$
+\mathbf{q}^{(k+1)} = \mathbf{q}^{(k)} + \Delta\mathbf{q}^{(k)}
+$$</p>
+<p>The loop repeats until the infinity-norm step size falls below a specified tolerance $\varepsilon$:</p>
+<p>$$
+\|\Delta\mathbf{q}^{(k)}\|_\infty = \max_{0 \le r &lt; B} |\Delta q_r^{(k)}| \le \varepsilon
+$$</p>
+<p><em>(Note: The 2011 thesis prose Eqs. 3.77–3.78 omitted the minus sign on $\mathbf{C}$, though its MATLAB code <code>q = Cq\(-C) + q</code> included it correctly.)</em></p>
+<h3 id="22-quadratic-convergence-initial-guesses-singularities">2.2 Quadratic Convergence, Initial Guesses &amp; Singularities<a class="headerlink" href="#22-quadratic-convergence-initial-guesses-singularities" title="Permanent link">&para;</a></h3>
+<p>Three theoretical properties govern Newton–Raphson behavior in real mechanisms:</p>
+<ol>
+<li><strong>Local Quadratic Convergence:</strong> If $\mathbf{C}$ is twice continuously differentiable and $\mathbf{C}_{\mathbf{q}}(\mathbf{q}^*, t)$ is nonsingular, then for $\mathbf{q}^{(0)}$ sufficiently close to $\mathbf{q}^*$, the error $\mathbf{e}^{(k)} = \mathbf{q}^{(k)} - \mathbf{q}^*$ satisfies $\|\mathbf{e}^{(k+1)}\| \le K \|\mathbf{e}^{(k)}\|^2$. Roughly speaking, the number of accurate decimal digits <strong>doubles on every iteration</strong> (e.g., $10^{-2} \to 10^{-4} \to 10^{-8} \to 10^{-16}$ in 3–4 iterations!).</li>
+<li><strong>Initial-Guess Sensitivity &amp; Assembly Modes:</strong> Nonlinear linkage equations possess multiple valid geometric roots (for example, the "elbow-up" vs. "elbow-down" assembly configurations of a four-bar linkage or crank-slider). Newton–Raphson converges to whichever branch lies in the basin of attraction of $\mathbf{q}^{(0)}$. During a time-stepping simulation, using the converged configuration at $t_{k-1}$ as the initial guess $\mathbf{q}^{(0)}$ at $t_k = t_{k-1} + h$ with a small substep $h = 0.001\,\text{s}$ keeps the mechanism smoothly on the same physical branch and typically converges in 2–4 iterations.</li>
+<li><strong>Kinematic Singularities ($\det\mathbf{C}_{\mathbf{q}} \to 0$):</strong> At geometric <strong>dead centers</strong>, <strong>lock-up positions</strong> (where a linkage reaches its kinematic stroke limit and cannot advance further), or <strong>bifurcation points</strong> (where two assembly branches intersect), $\mathbf{C}_{\mathbf{q}}$ loses rank. Near a singularity, $\Delta\mathbf{q} = -\mathbf{C}_{\mathbf{q}}^{-1}\mathbf{C}$ explodes, causing Newton–Raphson to oscillate or diverge; at an exact singularity, scaled partial pivoting LU detects a zero/tiny pivot below <code>1e-12</code> and aborts the solve.</li>
+</ol>
+<h3 id="23-theory-to-code-msimplanarsimenvironmentkinsolver-nralg">2.3 Theory-to-Code: <code>msim::planar::SimEnvironment::KinSolver</code> &amp; <code>nralg</code><a class="headerlink" href="#23-theory-to-code-msimplanarsimenvironmentkinsolver-nralg" title="Permanent link">&para;</a></h3>
+<p>In <code>msim-core/src/2D/simenvironment2d.cpp</code>, kinematic position analysis is executed by <code>KinSolver(double timeStep)</code> calling the helper lambda <code>nralg(...)</code>:</p>
+<ol>
+<li><strong>Squareness Guard (<code>simenvironment2d.cpp:297-301</code>):</strong> Checks <code>mSystemData.JointDOF == mSystemData.BodyDOF</code>. If not square, prints <code>"Error: a kinematic model needs as many constraint equations as coordinates"</code> to <code>std::cout</code> and returns without advancing time.</li>
+<li><strong>Exact Substepping Clock (<code>simenvironment2d.cpp:304-307, 326-327</code>):</strong> Matches <code>DynSolver</code>'s substepping cadence:
+   $$
+   n = \max\!\left(1,\; \operatorname{round}\!\left(\frac{\text{timeStep}}{0.001}\right)\right), \qquad h = \frac{\text{timeStep}}{n}
+   $$
+   At each substep $i = 0 \dots n - 1$, increments <code>mSubstepCount++</code> and sets <code>mISData.CurrentTime = mStartTime + mSubstepCount * h</code>. Solving strictly at substep <strong>end times</strong> guarantees no timestamp is solved twice (Fix C4) and prevents floating-point drift from repeated <code>+ h</code> addition (Fix C5).</li>
+<li><strong>Newton–Raphson Loop (<code>simenvironment2d.cpp:328-346</code>):</strong></li>
+<li>Initializes <code>delta = 5.0f</code> and <code>count = 0</code>.</li>
+<li>Loops <code>while (delta &gt; mKinematicTolerance)</code>:<ul>
+<li>Default <code>mKinematicTolerance = 0.0001</code>, configurable at runtime via <code>SetKinematicTolerance(tol)</code> for $0 &lt; \text{tol} &lt; 5$.</li>
+<li>Calls <code>nralg(...)</code>: resets <code>dex = 0</code>, evaluates every joint's <code>CalcMatrices</code>, and solves $\mathbf{C}_{\mathbf{q}}\Delta\mathbf{q} = -\mathbf{C}$.</li>
+<li><strong>C12 Static Elimination:</strong> If <code>mFreeCols.getRows() &lt; mSystemData.BodyDOF</code> (resting fixed bodies exist), <code>nralg</code> delegates to <code>msim::solveFreeNewton</code>, factoring only the reduced $B'\times B'$ submatrix of moving bodies and setting $\Delta\mathbf{q} = +0.0$ for held bodies.</li>
+<li>Otherwise, factors <code>ISData0.Cq</code> with <code>ml::LU::Factor(..., 1e-12, err)</code> (Gaussian elimination with scaled partial pivoting) and solves <code>LUSolver.Solve(negC, delta)</code>. If singular (<code>err == -1</code>), prints <code>"Error in LU decomposition"</code> and zeroes <code>delta</code> (stopping the loop cleanly without NaNs).</li>
+<li>Applies <code>mISData.coord.q += mDelta</code> and updates <code>delta = mDelta.fabsmax()</code>.</li>
+<li><strong>Iteration Cap:</strong> <code>if (count &gt; 100)</code> prints <code>"count exceeded\n"</code> and breaks (permitting up to <strong>102</strong> iterations: <code>count = 0, 1, ..., 101</code>).</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>Important API Subtlety:</strong> <code>KinSolver</code> solves <strong>positions $\mathbf{q}$ only</strong> during <code>Step()</code>! Calling <code>GetQd()</code> directly after <code>Step()</code> in kinematic mode returns the initial velocities stored at <code>SimBegin()</code>. To obtain the exact kinematic velocities $\dot{\mathbf{q}}$, accelerations $\ddot{\mathbf{q}}$, and inverse-dynamics reaction forces $\boldsymbol{\lambda}$ at the current timestamp, call <code>EvaluateResults()</code>.</p>
+</blockquote>
+<hr />
+<h2 id="3-stages-2-3-velocity-and-acceleration-analysis">3. Stages 2 &amp; 3: Velocity and Acceleration Analysis<a class="headerlink" href="#3-stages-2-3-velocity-and-acceleration-analysis" title="Permanent link">&para;</a></h2>
+<p>Once Stage 1 has converged to $\mathbf{q}(t)$ satisfying $\mathbf{C}(\mathbf{q}, t) = \mathbf{0}$, differentiating the constraints produces two square $B\times B$ <strong>linear</strong> systems sharing the exact same Jacobian $\mathbf{C}_{\mathbf{q}}(\mathbf{q}, t)$:</p>
+<h3 id="31-velocity-analysis">3.1 Velocity Analysis<a class="headerlink" href="#31-velocity-analysis" title="Permanent link">&para;</a></h3>
+<p>$$
+\mathbf{C}_{\mathbf{q}}(\mathbf{q}, t)\,\dot{\mathbf{q}} = -\mathbf{C}_t(\mathbf{q}, t)
+$$</p>
+<p>Because every scleronomic joint (fixed, revolute, prismatic) has $\mathbf{C}_t = \mathbf{0}$, the right-hand side $-\mathbf{C}_t$ is zero everywhere <em>except</em> on the driving constraint rows, where $-C_t = +\dot{F}(t)$. Thus the driver velocities literally act as the forcing vector that propagates linearly through $\mathbf{C}_{\mathbf{q}}^{-1}$ to determine every link's linear and angular velocity!</p>
+<h3 id="32-acceleration-analysis">3.2 Acceleration Analysis<a class="headerlink" href="#32-acceleration-analysis" title="Permanent link">&para;</a></h3>
+<p>With both $\mathbf{q}$ and $\dot{\mathbf{q}}$ now known, every joint's velocity-quadratic centripetal and Coriolis terms can be evaluated to assemble $\boldsymbol{\gamma}(\mathbf{q}, \dot{\mathbf{q}}, t)$ (<code>ISData.Qd</code>). The accelerations follow immediately from:</p>
+<p>$$
+\mathbf{C}_{\mathbf{q}}(\mathbf{q}, t)\,\ddot{\mathbf{q}} = \boldsymbol{\gamma}(\mathbf{q}, \dot{\mathbf{q}}, t)
+$$</p>
+<p>Notice two key differences from the dynamic DAE solver (Lecture 6):</p>
+<ul>
+<li><strong>No Baumgarte stabilization terms</strong> ($-2\alpha\dot{\mathbf{C}} - \beta^2\mathbf{C}$) are added to $\boldsymbol{\gamma}$, because $\mathbf{q}$ and $\dot{\mathbf{q}}$ are not integrated numerically — they already satisfy $\mathbf{C} = \mathbf{0}$ and $\dot{\mathbf{C}} = \mathbf{0}$ directly!</li>
+<li><strong>Factorization Reuse:</strong> Because $\mathbf{C}_{\mathbf{q}}(\mathbf{q}, t)$ depends only on positions $\mathbf{q}$ (and not on $\dot{\mathbf{q}}$), the LU factors computed for the velocity solve are <strong>reused directly</strong> for the acceleration back-substitution in $\mathcal{O}(B^2)$ time!</li>
+</ul>
+<hr />
+<h2 id="4-stage-4-inverse-dynamics-reaction-force-recovery">4. Stage 4: Inverse Dynamics &amp; Reaction Force Recovery<a class="headerlink" href="#4-stage-4-inverse-dynamics-reaction-force-recovery" title="Permanent link">&para;</a></h2>
+<p>A major practical engineering question in mechanism design is:</p>
+<blockquote>
+<p><em>"Suppose we drive a slider-crank at $5\,\text{rad/s}$ or steer a suspension rack along a prescribed profile. What motor torque is required, and what peak bearing loads must the pin joints survive?"</em></p>
+</blockquote>
+<p>This is the <strong>inverse dynamics problem</strong>. From Newton–Euler mechanics with Lagrange multipliers (derived rigorously in Lecture 5), the equations of motion of any constrained multibody system are:</p>
+<p>$$
+\mathbf{M}\ddot{\mathbf{q}} + \mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda} = \mathbf{Q}_e
+$$</p>
+<p>In <strong>forward dynamics</strong> (Lectures 5–6), applied forces $\mathbf{Q}_e$ are given and both $\ddot{\mathbf{q}}$ and $\boldsymbol{\lambda}$ are unknown. In <strong>inverse dynamics</strong> for a kinematically driven ($J = B$) mechanism, $\mathbf{q}$, $\dot{\mathbf{q}}$, and $\ddot{\mathbf{q}}$ are <em>already known</em> from Stages 1–3! Moving the known inertial force vector $\mathbf{M}\ddot{\mathbf{q}}$ to the right-hand side leaves a <strong>square $B\times B$ linear system</strong> for the unknown Lagrange multipliers $\boldsymbol{\lambda} \in \mathbb{R}^B$:</p>
+<p>$$
+\mathbf{C}_{\mathbf{q}}^T\,\boldsymbol{\lambda} = \mathbf{Q}_e(\mathbf{q}, \dot{\mathbf{q}}) - \mathbf{M}\ddot{\mathbf{q}}
+$$</p>
+<h3 id="41-physical-interpretation-of-boldsymbollambda-and-mathbfc_mathbfqtboldsymbollambda">4.1 Physical Interpretation of $\boldsymbol{\lambda}$ and $-\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$<a class="headerlink" href="#41-physical-interpretation-of-boldsymbollambda-and-mathbfc_mathbfqtboldsymbollambda" title="Permanent link">&para;</a></h3>
+<p>Once $\boldsymbol{\lambda}$ is computed, the generalized constraint forces exerted <strong>on</strong> the bodies are $\mathbf{Q}_c = -\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$:</p>
+<ul>
+<li><strong>Physical Joints (e.g., Revolute, Prismatic, Fixed):</strong> The slice of $-\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$ contributed by joint $m$'s rows yields the exact world-frame reaction forces and centroidal moments transmitted by that joint onto <code>Bodyi</code> and <code>Bodyj</code> (stored in <code>Results::JointForces</code>).</li>
+<li><strong>Driving Constraints (e.g., <code>RzDriverJoint</code> on crank body $i$):</strong> Because the driver row has <code>1</code> in column <code>3*i + 2</code> ($\phi_i$) and zeros elsewhere, its contribution to $\mathbf{Q}_c = -\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda}$ is simply $-\lambda_{\text{drv}}$ on body $i$'s torque coordinate! Therefore, <strong>$-\lambda_{\text{drv}}$ is the exact motor torque (or linear actuator force for <code>X/YDriverJoint</code>) required to produce the prescribed trajectory $F(t)$</strong> against inertia $\mathbf{M}\ddot{\mathbf{q}}$, gravity, external loads, and spring-dampers!</li>
+</ul>
+<h3 id="42-theory-to-code-kinresults-in-msim-coresrc2dsimresults2dcpp">4.2 Theory-to-Code: <code>KinResults()</code> in <code>msim-core/src/2D/simresults2d.cpp</code><a class="headerlink" href="#42-theory-to-code-kinresults-in-msim-coresrc2dsimresults2dcpp" title="Permanent link">&para;</a></h3>
+<p>Inverse dynamics was proposed as future work in Chapter 6 of the 2011 thesis and is fully implemented in <code>msim::planar::SimEnvironment::EvaluateResults()</code> (<code>src/2D/simresults2d.cpp:98-180</code>). Crucially, <code>EvaluateResults()</code> allocates its own private <code>ResultsState</code> copy of <code>IntertialSpaceData</code> and solver workspaces, guaranteeing that calling <code>EvaluateResults()</code> never alters the main simulation state or future steps.</p>
+<table>
+<thead>
+<tr>
+<th>Step in <code>KinResults()</code></th>
+<th>Exact Source Lines (<code>simresults2d.cpp</code>)</th>
+<th>Mathematical Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Guard &amp; copy state</td>
+<td><code>103–111</code></td>
+<td>Checks <code>J == B</code>; copies <code>mISData.coord.q</code> and <code>CurrentTime</code> into private <code>rs.ISData</code></td>
+</tr>
+<tr>
+<td>2. Evaluate $\mathbf{C}, \mathbf{C}_{\mathbf{q}}, \mathbf{C}_t$</td>
+<td><code>114–116</code></td>
+<td>Resets <code>dex = 0</code>; runs all <code>joint.CalcMatrices</code> at <code>q</code></td>
+</tr>
+<tr>
+<td>3. Velocity analysis</td>
+<td><code>120–130</code></td>
+<td><code>LUSolver.Factor(is.Cq, 1e-12, err)</code> $\to$ <code>LUSolver.Solve(-Ct, Out.Qd)</code>; copies <code>Out.Qd</code> into <code>is.coord.qd</code></td>
+</tr>
+<tr>
+<td>4. Acceleration analysis</td>
+<td><code>133–141</code></td>
+<td>Re-runs <code>joint.CalcMatrices</code> with <code>is.coord.qd</code> to get $\boldsymbol{\gamma}$ (<code>is.Qd</code>); reuses <code>LUSolver</code> to solve <code>LUSolver.Solve(is.Qd, Out.Qdd)</code>; records <code>ConstraintError</code> ($\mathbf{C}$) and <code>ConstraintVelocityError</code> ($\mathbf{C}_{\mathbf{q}}\dot{\mathbf{q}} + \mathbf{C}_t$)</td>
+</tr>
+<tr>
+<td>5. Assemble $\mathbf{Q}_e - \mathbf{M}\ddot{\mathbf{q}}$</td>
+<td><code>144–161</code></td>
+<td>Sums body <code>Forces</code>/<code>Torque</code> and all <code>SpringDampers</code> into <code>is.Qe</code> (<code>Out.AppliedForces</code>); forms $Q_{e,i} - M_{ii}\ddot{q}_i$</td>
+</tr>
+<tr>
+<td>6. Inverse dynamics solve</td>
+<td><code>162–176</code></td>
+<td>Explicitly transposes <code>is.Cq</code> into <code>rs.CqT</code>, calls <code>LUSolver.Factor(rs.CqT, 1e-12, err)</code>, and solves $\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda} = \mathbf{Q}_e - \mathbf{M}\ddot{\mathbf{q}}$ into <code>Out.Lambda</code></td>
+</tr>
+<tr>
+<td>7. Per-joint reactions &amp; SDAs</td>
+<td><code>177–179</code></td>
+<td>Calls <code>msim::constraintForces</code> (<code>Out.ConstraintForces</code>, <code>Out.JointForces</code> $n_J\times 6$) and <code>SpringDamperResults()</code>; sets <code>Out.Valid = true</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(Note: Unlike <code>KinSolver</code>, <code>KinResults</code> keeps the full $B\times B$ matrix including ground's <code>fixed</code> joint rows so that ground reaction forces and moments are recovered directly alongside every moving joint's reactions!)</em></p>
+<hr />
+<h2 id="5-status-of-3d-kinematic-analysis-open-bug-b24">5. Status of 3D Kinematic Analysis (Open Bug B24)<a class="headerlink" href="#5-status-of-3d-kinematic-analysis-open-bug-b24" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Open Bug B24 (<code>msim-core/docs/bugs.md</code>, <code>msim-core/src/3D/simenvironment.cpp:7-27, 328-359</code>):</strong>
+<code>msim::spatial::SimEnvironment</code> is currently <strong>dynamic-only</strong>. Its 3D kinematic solver (<code>KinSolver</code> / <code>NRALGSPAT</code>) is unfinished and <strong>cannot be run</strong>.</p>
+</blockquote>
+<p>Understanding <em>why</em> B24 occurs is an illuminating lesson in 3D rotational geometry:</p>
+<ol>
+<li>In <code>msim::spatial</code>, the position vector <code>coord.q</code> has dimension <strong>$7 n_b$</strong> ($[\mathbf{R}_i, \mathbf{p}_i]$ per body), while the constraint Jacobian <code>Cq</code> differentiates with respect to the <strong>$6 n_b$</strong> quasi-velocities $[\dot{\mathbf{R}}_i, \boldsymbol{\omega}'_i]$ (<code>JointDOF</code> $= 6 n_b$ for a 0-DOF spatial mechanism).</li>
+<li>Therefore, solving $\mathbf{C}_{\mathbf{q}}\Delta\mathbf{v} = -\mathbf{C}$ inside <code>NRALGSPAT</code> produces a <strong>$6 n_b \times 1$</strong> vector of infinitesimal translations and body-frame rotation increments $[\Delta\mathbf{R}_i^T, \Delta\boldsymbol{\pi}'^T_i]^T$.</li>
+<li>The unfinished <code>KinSolver</code> (<code>src/3D/simenvironment.cpp:346</code>) then attempts <code>mISData.coord.q += deltamatrix</code> — trying to add a $6 n_b$ vector directly to a $7 n_b$ vector (triggering a dimension assertion in Debug and out-of-bounds memory corruption in Release)!</li>
+</ol>
+<p><strong>How a Proper 3D Kinematic Newton Step Works:</strong> Because $SO(3)$ is a curved manifold (represented by the unit sphere $S^3$), a 3D Newton update cannot simply add $\Delta\boldsymbol{\pi}'_i \in \mathbb{R}^3$ to $\mathbf{p}_i \in \mathbb{R}^4$. Two mathematically valid approaches exist:</p>
+<ul>
+<li><strong>Lie-Group / Manifold Update (6-DOF Jacobian):</strong> Keep the compact $6 n_b \times 6 n_b$ quasi-velocity Jacobian $\mathbf{C}_{\mathbf{q}}$, solve for $[\Delta\mathbf{R}_i, \Delta\boldsymbol{\pi}'_i]$, update $\mathbf{R}_i \leftarrow \mathbf{R}_i + \Delta\mathbf{R}_i$, and update Euler parameters on $S^3$ via the quaternion exponential map $\mathbf{p}_i \leftarrow \mathbf{p}_i \otimes \exp(\frac{1}{2}\Delta\boldsymbol{\pi}'_i)$ (or normalize $\mathbf{p}_i + \frac{1}{2}\mathbf{L}_i^T\Delta\boldsymbol{\pi}'_i$).</li>
+<li><strong>Ambient 7-Coordinate Update (Thesis <code>KinematicSim3D.m</code>):</strong> Form the $7 n_b \times 7 n_b$ Euler-parameter Jacobian using $\mathbf{B}(\mathbf{p}_i, \mathbf{s}'_i) = 2(\mathbf{G}_i\bar{\mathbf{s}}'_i + \mathbf{s}'_i\mathbf{p}_i^T)$ plus $n_b$ explicit normalization rows $\mathbf{p}_i^T\mathbf{p}_i - 1 = 0$, so $\Delta\mathbf{q} \in \mathbb{R}^{7 n_b}$ adds directly to $\mathbf{q}$.</li>
+</ul>
+<p>Because B24 is unresolved in v0.7.1, <code>spatial::SimEnvironment</code> intentionally omits <code>SetKinematicTolerance</code>, <code>EvaluateResults()</code> returns <code>Valid = false</code> with <code>"Error: EvaluateResults() has no 3-D kinematic analysis"</code>, and the Python binding <code>Model3D.set_solver(False)</code> raises <code>ValueError</code>. To run kinematically driven 3D mechanisms in <code>msim-core</code> today, use the <strong>3D dynamic solver</strong> with <code>X/Y/ZDriverJoint</code> or <code>E1/E2/E3DriverJoint</code> constraints — which enforces the exact driven trajectory while also solving full 3D dynamics and reactions!</p>
+<hr />
+<h2 id="6-historical-validation-built-in-kinematic-benchmarks">6. Historical Validation &amp; Built-In Kinematic Benchmarks<a class="headerlink" href="#6-historical-validation-built-in-kinematic-benchmarks" title="Permanent link">&para;</a></h2>
+<h3 id="61-validation-studies-from-the-2011-thesis">6.1 Validation Studies from the 2011 Thesis<a class="headerlink" href="#61-validation-studies-from-the-2011-thesis" title="Permanent link">&para;</a></h3>
+<p>Chapter 5 of John Dye's 2011 thesis validated the 2D kinematic formulation on two engineering benchmarks:</p>
+<ol>
+<li><strong>Planar Four-Bar / Quick-Return Mechanism:</strong> An input crank driven at constant $0.5\,\text{rev/s}$ over $5\,\text{s}$, tracking a coupler point offset above the middle link. Output-link $x(t)$ and $y(t)$ displacement histories matched <strong>MSC Adams</strong> identically across the full 5-second window.</li>
+<li><strong>Formula SAE Ackermann Steering Linkage:</strong> A 5-body rack-and-pinion suspension steering geometry extracted directly from a SolidWorks CAD sketch (translating rack, left/right tie rods, and left/right wheel uprights). Driving the rack horizontally via a translational driver produced inner and outer wheel steer angles confirming progressive Ackermann steering geometry.</li>
+</ol>
+<h3 id="62-built-in-2d-kinematic-models-in-msim-core">6.2 Built-In 2D Kinematic Models in <code>msim-core</code><a class="headerlink" href="#62-built-in-2d-kinematic-models-in-msim-core" title="Permanent link">&para;</a></h3>
+<p>Two built-in 2D kinematic benchmarks ship in <code>msim-core/src/models.cpp</code> (selectable via <code>msim::createModel</code> or <code>runmodel</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Model Name</th>
+<th>Bodies ($n_b$)</th>
+<th>Coordinates ($B$)</th>
+<th>Constraints ($J$)</th>
+<th>Driver Law</th>
+<th>GUI Example Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crankslider</code> (<code>ModelCrankSlider</code>)</td>
+<td>4 (<code>ground</code>, <code>link1..3</code>)</td>
+<td>12</td>
+<td><code>fixed</code> (3) + 3× <code>revolute</code> (6) + <code>prismatic</code> (2) + <code>RzDriverJoint</code> (1) = <strong>12</strong></td>
+<td>$\phi_1(t) = 5t$</td>
+<td><a href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a></td>
+</tr>
+<tr>
+<td><code>doublepend</code> (<code>ModelDoublePend</code>)</td>
+<td>3 (<code>ground</code>, <code>link1..2</code>)</td>
+<td>9</td>
+<td><code>fixed</code> (3) + 2× <code>revolute</code> (4) + 2× <code>RzDriverJoint</code> (2) = <strong>9</strong></td>
+<td>$\phi_1(t) = \phi_2(t) = 3.14 t$</td>
+<td><a href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Previous:</strong> <a href="../03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives, 3D Joints &amp; Drivers</a> | <strong>Next Lecture:</strong> <a href="../05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities &amp; Forces</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../03-spatial-constraints/" class="btn btn-neutral float-left" title="Lecture 3: Spatial Constraint Primitives & Joints (3D)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../05-dynamics-and-forces/" class="btn btn-neutral float-right" title="Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../03-spatial-constraints/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../05-dynamics-and-forces/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/mathlib/solvers-and-integrators/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Solvers & Integrators - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Solvers \u0026 Integrators";
+        var mkdocs_page_input_path = "technical\\mathlib\\solvers-and-integrators.md";
+        var mkdocs_page_url = "/msim-docs/technical/mathlib/solvers-and-integrators/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-mathlib</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">Solvers & Integrators</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#dense-lu-decomposition-mllu">Dense LU Decomposition (ml::LU)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#public-interface-workspace-reuse">Public Interface &amp; Workspace Reuse</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#algorithm-walkthrough-complexity">Algorithm Walkthrough &amp; Complexity</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#symmetric-positive-definite-cholesky-mlcholesky">Symmetric Positive Definite Cholesky (ml::Cholesky)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#public-interface-complexity">Public Interface &amp; Complexity</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#exact-algorithmic-details">Exact Algorithmic Details</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-msim-cores-schursolve-leverages-mllu-and-mlcholesky">How msim-core's schurSolve Leverages ml::LU and ml::Cholesky</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#iterative-refinement-augmented-fallback">Iterative Refinement &amp; Augmented Fallback</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#classical-4th-order-rungekutta-mlrk4">Classical 4th-Order Runge–Kutta (ml::RK4)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#interface-preallocated-workspace">Interface &amp; Preallocated Workspace</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#exact-step-arithmetic">Exact Step Arithmetic</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#drift-free-integratef-t0-t1-h-y">Drift-Free Integrate(f, t0, t1, h, Y)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#composite-numerical-quadrature-quadratureh-quadraturecpp">Composite Numerical Quadrature (Quadrature.h / Quadrature.cpp)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#rule-comparison">Rule Comparison</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#gausslegendre-reference-tables-getgausslegendre">Gauss–Legendre Reference Tables (getGaussLegendre)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#cross-references">Cross-References</a>
+    </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-mathlib</li>
+      <li class="breadcrumb-item active">Solvers & Integrators</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/mathlib/solvers-and-integrators.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../matrices-and-rotations/" class="btn btn-neutral float-left" title="Matrices & Rotations"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../msim-core/" class="btn btn-neutral float-right" title="Course Syllabus & Lineage">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="linear-solvers-rk4-quadrature">Linear Solvers, RK4 &amp; Quadrature<a class="headerlink" href="#linear-solvers-rk4-quadrature" title="Permanent link">&para;</a></h1>
+<p>This page walks through the four compiled numerical algorithms in <code>msim-mathlib</code> (<code>namespace ml</code>):</p>
+<ul>
+<li><strong><code>ml::LU</code></strong> (<code>include/mathlib/LU.h</code>, <code>src/LU.cpp</code>) — Gaussian elimination with scaled partial pivoting</li>
+<li><strong><code>ml::Cholesky</code></strong> (<code>include/mathlib/Cholesky.h</code>, <code>src/Cholesky.cpp</code>) — right-looking paired-column $\mathbf{L}\mathbf{L}^T$ factorization for SPD matrices</li>
+<li><strong><code>ml::RK4</code></strong> (<code>include/mathlib/RK4.h</code>, <code>src/RK4.cpp</code>) — allocation-free classical 4th-order Runge–Kutta integrator</li>
+<li><strong>Composite Quadrature</strong> (<code>include/mathlib/Quadrature.h</code>, <code>src/Quadrature.cpp</code>) — <code>trapezoid</code>, <code>simpson</code>, and $p$-point <code>gaussLegendre</code> ($p = 1 \dots 5$)</li>
+</ul>
+<p>It also explains how <code>msim-core</code>'s <code>schurSolve</code> dispatches across <code>ml::LU</code> and <code>ml::Cholesky</code> at every RK4 stage.</p>
+<hr />
+<h2 id="dense-lu-decomposition-mllu">Dense LU Decomposition (<code>ml::LU</code>)<a class="headerlink" href="#dense-lu-decomposition-mllu" title="Permanent link">&para;</a></h2>
+<p><code>ml::LU</code> computes the factorization</p>
+<p>$$
+\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}
+$$</p>
+<p>for a general square $n \times n$ matrix $\mathbf{A}$, where $\mathbf{P}$ is a row permutation matrix, $\mathbf{L}$ is unit lower triangular ($L_{ii} = 1$), and $\mathbf{U}$ is upper triangular. The algorithm follows Chapra &amp; Canale (<em>Numerical Methods for Engineers</em>, Fig. 10.2) while optimizing memory layout for column-major storage with <strong>bit-for-bit IEEE-754 equivalence</strong>.</p>
+<h3 id="public-interface-workspace-reuse">Public Interface &amp; Workspace Reuse<a class="headerlink" href="#public-interface-workspace-reuse" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">namespace ml {
+class LU {
+public:
+    LU();
+    void ludecomp(DynamicMatrix&lt;double&gt;&amp; A, DynamicMatrix&lt;double&gt;&amp; B, DynamicMatrix&lt;double&gt;&amp; X);
+    void Factor(const DynamicMatrix&lt;double&gt;&amp; A, double tol, double&amp; err);
+    void Solve(const DynamicMatrix&lt;double&gt;&amp; B, DynamicMatrix&lt;double&gt;&amp; X);
+    double Determinant();
+    void Inverse(DynamicMatrix&lt;double&gt;&amp; X);
+    void GetL(DynamicMatrix&lt;double&gt;&amp; L);
+    void GetU(DynamicMatrix&lt;double&gt;&amp; U);
+    uint32_t GetPivot(uint32_t i);
+};
+}
+</code></pre>
+<ul>
+<li><strong>Owned Reusable Buffers:</strong> <code>mA</code> ($n \times n$, packed $\mathbf{L}$ and $\mathbf{U}$ with rows physically in pivot order), <code>mRow</code> ($n \times 1$, mapping pivot row $i$ to original row <code>mRow(i)</code>), <code>mScale</code> ($n \times 1$, row scales physically swapped with <code>mA</code>), <code>mFullUpdate</code> ($n \times 1$, zero-skipping safety flags), plus <code>mB</code> and <code>mX</code> ($n \times 1$).</li>
+<li><strong>Zero-Allocation Reuse:</strong> When <code>Factor()</code> is called repeatedly with the same matrix dimension $n$, all six internal buffers are reused in place with zero heap allocations.</li>
+</ul>
+<h3 id="algorithm-walkthrough-complexity">Algorithm Walkthrough &amp; Complexity<a class="headerlink" href="#algorithm-walkthrough-complexity" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Floating-Point Cost</th>
+<th>Memory Access Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Factor(A, tol, err)</code></td>
+<td>$\frac{2}{3}n^3 + O(n^2)$ flops</td>
+<td>Column-major contiguous elimination (<code>col[i] -= colk[i] * akj</code>)</td>
+</tr>
+<tr>
+<td><code>Solve(B, X)</code> ($m$ RHS columns)</td>
+<td>$2 m n^2$ flops</td>
+<td>Permutes each column $c$ into contiguous <code>mB</code>, writes directly into column $c$ of <code>X</code></td>
+</tr>
+<tr>
+<td><code>Determinant()</code></td>
+<td>$n$ multiplications + $O(n)$ cycle walk</td>
+<td>$O(1)$ extra memory</td>
+</tr>
+<tr>
+<td><code>Inverse(X)</code></td>
+<td>$\approx 2 n^3$ flops ($n$ unit-vector solves)</td>
+<td>Reuses <code>mB</code> and <code>mX</code></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Row Scaling:</strong> Scans column-by-column ($j = 0 \dots n-1$) to compute row scale factors $s_i = \max_{0 \le j &lt; n} |A_{ij}|$ in exact ascending $j$ order. Scaling makes pivot selection invariant to row-wise unit rescaling (e.g., mixing meter-scale translational constraints with radian-scale rotational constraints).</li>
+<li><strong>Scaled Partial Pivoting (<code>LU::pivot</code>):</strong></li>
+<li>At elimination step $k$, initializes $p = k$ and $\text{big} = |a_{kk} / s_k|$.</li>
+<li>Scans candidates $i = k+1 \dots n-1$, computing $|a_{ik} / s_i|$ once per candidate and updating $(p, \text{big})$ on strict improvement (<code>dummy &gt; big</code>).</li>
+<li>If $p \ne k$, <strong>physically swaps</strong> all $n$ columns of rows $p$ and $k$ in <code>mA</code>, alongside <code>mRow(p) &lt;-&gt; mRow(k)</code> and <code>mScale(p) &lt;-&gt; mScale(k)</code>. Physical swaps eliminate logical row indirection during the $O(n^3)$ elimination loop.</li>
+<li>Returns <code>big</code> so <code>decompose</code> tests singularity without dividing again.</li>
+<li><strong>Singularity Check (NaN-Safe &amp; Zero-Safe):</strong></li>
+<li>
+<p>Step $k$ fails (<code>err = -1</code>, aborting early) if:</p>
+<p><code>cpp
+ if (!(big &gt;= tol) || a(k, k) == 0.0)</code></p>
+</li>
+<li>
+<p>Writing <code>!(big &gt;= tol)</code> instead of <code>big &lt; tol</code> guarantees that <code>NaN</code> (for example from a zero row yielding $0/0$) is flagged as singular. The explicit <code>a(k, k) == 0.0</code> check ensures exact zero pivots still fail even when <code>tol == 0.0</code>.</p>
+</li>
+<li>After the elimination loop finishes $k = 0 \dots n-2$, the final diagonal entry $k = n - 1$ receives the identical test: <code>!(std::fabs(a(n-1, n-1) / scale(n-1)) &gt;= tol) || a(n-1, n-1) == 0.0</code>.</li>
+<li><strong>Column-Oriented Elimination (<code>LU::decompose</code>):</strong></li>
+<li>Scales the multiplier column: <code>colk[i] = colk[i] / akk</code> for $i = k+1 \dots n-1$ (stored in the strict lower triangle of <code>mA</code>).</li>
+<li>
+<p>For each trailing column $j = k+1 \dots n-1$, reads <code>akj = col[k]</code> and updates contiguously down column $j$:</p>
+<p><code>cpp
+ for (uint32_t i = k + 1; i &lt; n; i++)
+     col[i] = col[i] - colk[i] * akj;</code></p>
+</li>
+<li>
+<p><strong>Bit-Exact Zero-Skipping (<code>SkipZerosFrom = 24</code>):</strong>
+   For $n \ge 24$, <code>LU::decomposeSkippingZeros</code> exploits structural zeros common in multibody chains without changing a single IEEE-754 bit:</p>
+</li>
+<li>During the initial scale scan, marks <code>fullUpdate(j) = 1</code> if any entry in column $j$ is <code>-0.0</code> (<code>d == 0.0 &amp;&amp; std::signbit(d)</code>) or <code>NaN</code>.</li>
+<li>At step $k$, checks <code>finiteFactors = all(|colk[i]| &lt;= DBL_MAX)</code>.</li>
+<li>Skips updating column $j$ <strong>if and only if</strong> <code>akj == 0.0 &amp;&amp; finiteFactors &amp;&amp; fullUpdate(j) == 0</code>.</li>
+<li>
+<p><strong>IEEE-754 Exactness Proof:</strong> When every multiplier $f_i$ is finite and $a_{kj} = \pm 0$, every product $f_i \cdot a_{kj}$ is $\pm 0$. In IEEE-754 round-to-nearest-even, $x - (\pm 0) \equiv x$ bit-for-bit for every value of $x$ <em>except</em> (a) $x = -0.0$ with a $-0.0$ product (which flips $-0.0 - (-0.0) = +0.0$), or (b) a signaling <code>NaN</code> (which subtraction quiets). Because subtraction never creates <code>-0.0</code> from non-<code>-0.0</code> inputs, every <code>NaN</code> generated by elimination is already quiet, and row swaps keep elements within their own column, a column with <code>fullUpdate(j) == 0</code> never acquires <code>-0.0</code> or a signaling <code>NaN</code> during elimination. Meanwhile, if any $f_i$ is infinite or <code>NaN</code>, $\infty \cdot 0 = \text{NaN}$, so <code>!finiteFactors</code> forces the full update. Below $n = 24$, the check overhead outweighs the savings, so <code>decompose</code> runs directly.</p>
+</li>
+<li>
+<p><strong>Multi-RHS In-Place <code>Solve(B, X)</code> vs. Legacy <code>ludecomp</code>:</strong></p>
+</li>
+<li><code>Solve(B, X)</code> accepts any $n \times m$ right-hand side <code>B</code> and allows <strong><code>&amp;X == &amp;B</code></strong> (in-place solve). For each column $c$, it gathers <code>b[i] = B(mRow(i), c)</code> into <code>mB</code> first, then runs <code>substitutePermuted</code> writing directly into column $c$ of <code>X</code>:<ul>
+<li>Forward pass ($\mathbf{L}\mathbf{y} = \mathbf{P}\mathbf{b}$ in place on <code>b</code>): <code>sum = b[i]; for (j = 0..i-1) sum += -d[i + j*n] * b[j]; b[i] = sum;</code></li>
+<li>Back pass ($\mathbf{U}\mathbf{x} = \mathbf{y}$ into <code>x</code>): <code>x[r] = (b[r] - sum) / d[r + r*n];</code> for $r = n-1$ down to $0$.</li>
+</ul>
+</li>
+<li>
+<p><code>ludecomp(A, B, X)</code> is the legacy one-shot interface retained for backward compatibility: it hardcodes <code>tol = 0.01</code>, allocates fresh temporaries, overwrites <code>B</code>, and copies row-permuted <code>L\U</code> back into <code>A</code> on success (or prints <code>"Error in LU decomposition"</code> leaving <code>A</code>, <code>B</code>, <code>X</code> untouched on failure).</p>
+</li>
+<li>
+<p><strong>O(1)-Memory Cycle-Counting <code>Determinant()</code>:</strong>
+   Because $\det(\mathbf{L}) = 1$ and $\det(\mathbf{P}\mathbf{A}) = \det(\mathbf{P})\det(\mathbf{A}) = \prod_{i=0}^{n-1} U_{ii}$, the determinant is:</p>
+</li>
+</ol>
+<p>$$
+   \det(\mathbf{A}) = (-1)^{n - c} \prod_{i=0}^{n-1} U_{ii}
+   $$</p>
+<p>where $c$ is the number of disjoint cycles in the permutation <code>mRow</code>. Rather than allocating a visited-flag array, <code>Determinant()</code> counts each cycle uniquely at its smallest index $i$: starting from <code>j = mRow(i)</code>, it walks <code>while (j &gt; i) j = mRow(j);</code> and increments <code>cycles</code> if <code>j == i</code>. Returns <code>quiet_NaN()</code> if unfactored or singular.</p>
+<ol>
+<li><strong>Partial Factor Inspection (<code>GetL</code>, <code>GetU</code>, <code>GetPivot</code>):</strong> Both <code>GetL</code> and <code>GetU</code> remain callable even after <code>err == -1</code>, enabling inspection of partial factors up to the failing pivot.</li>
+</ol>
+<hr />
+<h2 id="symmetric-positive-definite-cholesky-mlcholesky">Symmetric Positive Definite Cholesky (<code>ml::Cholesky</code>)<a class="headerlink" href="#symmetric-positive-definite-cholesky-mlcholesky" title="Permanent link">&para;</a></h2>
+<p>Added in <code>v0.6.0</code> specifically to accelerate <code>msim-core</code>'s SPD Schur complement $\mathbf{W} = \mathbf{C_q}\mathbf{M}^{-1}\mathbf{C_q}^T$, <code>ml::Cholesky</code> computes:</p>
+<p>$$
+\mathbf{A} = \mathbf{L}\mathbf{L}^T
+$$</p>
+<p>reading <strong>only the lower triangle</strong> ($i \ge j$) of $\mathbf{A}$. The strict upper triangle of $\mathbf{A}$ is never read or written.</p>
+<h3 id="public-interface-complexity">Public Interface &amp; Complexity<a class="headerlink" href="#public-interface-complexity" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">namespace ml {
+class Cholesky {
+public:
+    Cholesky();
+    void Factor(const DynamicMatrix&lt;double&gt;&amp; A, double tol, double&amp; err);
+    void Solve(const DynamicMatrix&lt;double&gt;&amp; B, DynamicMatrix&lt;double&gt;&amp; X);
+    double Determinant();
+    void GetL(DynamicMatrix&lt;double&gt;&amp; L);
+};
+}
+</code></pre>
+<ul>
+<li><strong>Factorization Cost:</strong> $\frac{1}{3}n^3 + O(n^2)$ flops (half the arithmetic of <code>ml::LU</code>) plus $n$ square roots, with no pivoting required because SPD matrices have unconditionally bounded element growth ($\|L\|_F^2 = \operatorname{tr}(\mathbf{A})$).</li>
+<li><strong>Solve Cost:</strong> $2 m n^2$ flops for $m$ right-hand sides, with <strong>zero divisions</strong> on the solve critical path.</li>
+<li><strong>Workspace Reuse:</strong> Reuses <code>mL</code> ($n \times n$), <code>mScale</code>, <code>mFullUpdate</code>, <code>mInvDiag</code>, and <code>mB</code> ($n \times 1$) whenever $n$ is unchanged.</li>
+</ul>
+<h3 id="exact-algorithmic-details">Exact Algorithmic Details<a class="headerlink" href="#exact-algorithmic-details" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Mirrored Row Scaling (Lower-Triangle Only):</strong>
+   Computes the exact symmetric row infinity norms $s_k = \max_{0 \le j &lt; n} |A_{kj}|$ while touching only the lower triangle: as it scans column $j$ for $i = j \dots n-1$, it updates both <code>scale(i)</code> and <code>scale(j)</code> with $|a_{ij}|$.</li>
+<li><strong>Pivot &amp; SPD Test (<code>rootColumn</code>):</strong>
+   At column $k$, inspects the updated diagonal $p = L_{kk}$ and rejects (<code>return false</code>, setting <code>err = -1</code> and leaving $p$ unrooted in the partial factor) if:</li>
+</ol>
+<p><code>cpp
+   if (!(p &gt; 0.0) || !(p / scale(k) &gt;= tol))
+       return false;</code></p>
+<p>This single test catches zero, negative (indefinite), sub-tolerance (near-singular), and <code>NaN</code> pivots. On success, sets $L_{kk} = \sqrt{p}$ and divides subdiagonal entries $L_{ik} \leftarrow L_{ik} / L_{kk}$ for $i = k+1 \dots n-1$, recording whether all factors in column $k$ are finite (<code>std::fabs(colk[i]) &lt;= DBL_MAX</code>).
+3. <strong>2-Column Paired Right-Looking Elimination (<code>k += 2</code>) with Rollback:</strong>
+   To halve trailing-matrix memory traffic while keeping every element's floating-point rounding order identical to single-step right-looking Cholesky, the outer loop pairs steps $k$ and $k + 1$:
+   1. Calls <code>rootColumn</code> on column $k$ (returns <code>err = -1</code> on failure).
+   2. Updates column $k + 1$ alone from column $k$ (honoring zero-skipping).
+   3. Calls <code>rootColumn</code> on column $k + 1$. <strong>Exact Rollback Guarantee:</strong> if step $k + 1$ fails, the code first completes step $k$'s pending updates on columns $j = k+2 \dots n-1$ before returning <code>err = -1</code>, guaranteeing that <code>GetL()</code> yields the exact same partial factor as single-step right-looking Cholesky.
+   4. For each trailing column $j = k+2 \dots n-1$, checks independent zero-skip predicates <code>first</code> (step $k$) and <code>second</code> (step $k+1$). When both apply, updates column $j$ in a single contiguous sweep:</p>
+<pre><code>  ```cpp
+  for (uint32_t i = j; i &lt; n; i++)
+      col[i] = (col[i] - colk[i] * ljk) - colk1[i] * ljk1;
+  ```
+
+  Explicit parentheses ensure each product and each subtraction rounds individually in exact $k$-then-$(k+1)$ order.
+</code></pre>
+<ol>
+<li>If $n$ is odd, runs a final <code>rootColumn</code> at $k = n - 1$.</li>
+<li><strong>Bit-Exact Zero-Skipping (<code>SkipZerosFrom = 24</code>):</strong>
+   Uses the same IEEE-754 safety proof as <code>ml::LU</code>: for $n \ge 24$, <code>fullUpdate(j)</code> flags any <code>-0.0</code> or <code>NaN</code> in column $j$'s lower triangle, and step $k$ skips updating column $j$ whenever <code>l(j, k) == 0.0 &amp;&amp; finite &amp;&amp; fullUpdate(j) == 0</code>.</li>
+<li><strong>Precomputed Diagonal Reciprocals (<code>mInvDiag</code>):</strong>
+   Immediately after a successful <code>decompose</code>, <code>Factor()</code> computes <code>mInvDiag(k) = 1.0 / L(k, k)</code> once per factorization. Because <code>msim-core</code>'s iterative refinement calls <code>Solve()</code> <strong>twice</strong> per factorization, replacing $2n$ serial floating-point divisions per solve with multiplications removes division latency from the critical path.</li>
+<li><strong>Hybrid Forward Solve (<code>ColumnSolveFrom = 24</code>) &amp; Contiguous Back Solve:</strong>
+   <code>Solve(B, X)</code> supports multi-column <code>B</code> and in-place <code>&amp;X == &amp;B</code>:</li>
+<li><strong>Forward solve $\mathbf{L}\mathbf{y} = \mathbf{b}$:</strong><ul>
+<li>For $n &lt; 24$: row-wise inner dot product (low loop overhead on small vectors).</li>
+<li>For $n \ge 24$: column-wise SAXPY (<code>b[i] = b[i] - colj[i] * y</code> down contiguous column $j$ of $\mathbf{L}$). Both paths perform the exact same subtractions in ascending $j$ order per row.</li>
+</ul>
+</li>
+<li><strong>Backward solve $\mathbf{L}^T\mathbf{x} = \mathbf{y}$:</strong> Walks $i = n-1$ down to $0$. Because row $i$ of $\mathbf{L}^T$ <em>is</em> contiguous column $i$ of $\mathbf{L}$, <code>s = s - coli[j] * x[j]</code> streams contiguously at every dimension $n$.</li>
+<li><strong><code>Determinant()</code>:</strong> Computes $\det(\mathbf{A}) = \prod_{k=0}^{n-1} L_{kk}^2$ (returns <code>quiet_NaN()</code> if unfactored or non-SPD).</li>
+</ol>
+<hr />
+<h2 id="how-msim-cores-schursolve-leverages-mllu-and-mlcholesky">How <code>msim-core</code>'s <code>schurSolve</code> Leverages <code>ml::LU</code> and <code>ml::Cholesky</code><a class="headerlink" href="#how-msim-cores-schursolve-leverages-mllu-and-mlcholesky" title="Permanent link">&para;</a></h2>
+<p>At every RK4 stage, <code>msim-core</code> (<code>msim-core/src/schursolve.h</code>, <code>msim-core/src/schursolve.cpp</code>) solves the $(B + J) \times (B + J)$ saddle-point KKT system for $B$ velocity coordinates ($3 n_b$ in 2D, $6 n_b$ in 3D) and $J$ scalar constraints:</p>
+<p>$$
+\begin{bmatrix}
+\mathbf{M} &amp; \mathbf{C_q}^T \\
+\mathbf{C_q} &amp; \mathbf{0}
+\end{bmatrix}
+\begin{bmatrix}
+\ddot{\mathbf{q}} \\
+\boldsymbol{\lambda}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf{Q_e} \\
+\boldsymbol{\gamma}^*
+\end{bmatrix}
+$$</p>
+<p>Because $\mathbf{M} = \operatorname{diag}(m_0, \dots, m_{B-1})$ is diagonal, whenever every $m_j$ is finite and nonzero, block elimination reduces the system to the $J \times J$ Schur complement:</p>
+<p>$$
+\mathbf{W}\boldsymbol{\lambda} = \mathbf{R}, \qquad
+\mathbf{W} = \mathbf{C_q}\mathbf{M}^{-1}\mathbf{C_q}^T, \qquad
+\mathbf{R} = \mathbf{C_q}\mathbf{M}^{-1}\mathbf{Q_e} - \boldsymbol{\gamma}^*
+$$</p>
+<p>For positive masses/inertias and full-row-rank $\mathbf{C_q}$, $\mathbf{W}$ is symmetric positive definite. <code>msim::schurSolve</code> dispatches statically by constraint count $J$ (measured after eliminating resting fixed bodies):</p>
+<table>
+<thead>
+<tr>
+<th>Constraint Rows $J$</th>
+<th>Assembly of $\mathbf{W}$</th>
+<th>Factorization (<code>tol = 1e-12</code>)</th>
+<th>Why This Threshold?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$J &lt; 6$ (<code>PatternFrom = 6</code>)</td>
+<td>Full dense assembly (skipping zero <code>Cq</code> entries)</td>
+<td><code>ml::LU</code> (full $\mathbf{W}$)</td>
+<td>Sparse pattern bookkeeping costs more than full scans on tiny systems</td>
+</tr>
+<tr>
+<td>$6 \le J &lt; 12$ (<code>CholeskyFrom = 12</code>)</td>
+<td>Sparsity-pattern outer loop</td>
+<td><code>ml::LU</code> (full $\mathbf{W}$)</td>
+<td>Below $J = 12$, <code>Cholesky</code>'s serial <code>std::sqrt</code> latency makes <code>LU</code> slightly faster</td>
+</tr>
+<tr>
+<td>$12 \le J &lt; 24$ (<code>PatternInnerFrom = 24</code>)</td>
+<td>Pattern outer loop, <strong>lower triangle only</strong> ($k \ge i$)</td>
+<td><code>ml::Cholesky</code> (lower triangle)</td>
+<td><code>Cholesky</code> halves both assembly and factorization flops</td>
+</tr>
+<tr>
+<td>$J \ge 24$</td>
+<td>Pattern outer &amp; inner loops, <strong>lower triangle only</strong></td>
+<td><code>ml::Cholesky</code> (lower triangle, zero-skipping &amp; column forward solve both active!)</td>
+<td>Exploits chain sparsity in $\mathbf{W}$ and hits both <code>SkipZerosFrom = 24</code> and <code>ColumnSolveFrom = 24</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="iterative-refinement-augmented-fallback">Iterative Refinement &amp; Augmented Fallback<a class="headerlink" href="#iterative-refinement-augmented-fallback" title="Permanent link">&para;</a></h3>
+<p>Because $\kappa(\mathbf{W})$ can scale as $\kappa(\mathbf{C_q})^2 \cdot (\max m / \min m)$, <code>schurSolve</code> calls <code>Solver.Solve</code> <strong>twice</strong> against the same <code>ml::LU</code> or <code>ml::Cholesky</code> factorization:</p>
+<ol>
+<li>Solve $\mathbf{W}\boldsymbol{\lambda}^{(0)} = \mathbf{R}$ and recover $\ddot{\mathbf{q}}^{(0)} = \mathbf{M}^{-1}(\mathbf{Q_e} - \mathbf{C_q}^T \boldsymbol{\lambda}^{(0)})$.</li>
+<li>Compute the full augmented residuals $\mathbf{r}_1 = \mathbf{Q_e} - \mathbf{M}\ddot{\mathbf{q}}^{(0)} - \mathbf{C_q}^T\boldsymbol{\lambda}^{(0)}$ and $\mathbf{r}_2 = \mathbf{C_q}\ddot{\mathbf{q}}^{(0)} - \boldsymbol{\gamma}^*$.</li>
+<li>Solve $\mathbf{W}\,\delta\boldsymbol{\lambda} = \mathbf{C_q}\mathbf{M}^{-1}\mathbf{r}_1 + \mathbf{r}_2$ reusing the existing factors, recover $\delta\ddot{\mathbf{q}} = \mathbf{M}^{-1}(\mathbf{r}_1 - \mathbf{C_q}^T\delta\boldsymbol{\lambda})$, and update $\ddot{\mathbf{q}} = \ddot{\mathbf{q}}^{(0)} + \delta\ddot{\mathbf{q}}$, $\boldsymbol{\lambda} = \boldsymbol{\lambda}^{(0)} + \delta\boldsymbol{\lambda}$.</li>
+</ol>
+<p>If any mass is zero/non-finite or <code>Factor</code> returns <code>err == -1</code> (singular or indefinite $\mathbf{W}$ within <code>1e-12</code>), <code>msim-core</code> falls back automatically to factoring the full $(B + J) \times (B + J)$ <code>AugMat</code> with <code>ml::LU::Factor(AugMat, 1e-12, err)</code> and <code>Solve(Qe, ANS)</code>. For 2D kinematic Newton–Raphson analysis (<code>msim::planar::SimEnvironment</code>), <code>ml::LU::Factor(Cq, 1e-12, err)</code> + <code>Solve(negC, delta)</code> solves the constraint Jacobian directly at each Newton iteration. See <a href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers &amp; Schur Reduction</a> for the complete derivation.</p>
+<hr />
+<h2 id="classical-4th-order-rungekutta-mlrk4">Classical 4th-Order Runge–Kutta (<code>ml::RK4</code>)<a class="headerlink" href="#classical-4th-order-rungekutta-mlrk4" title="Permanent link">&para;</a></h2>
+<p><code>ml::RK4</code> (<code>include/mathlib/RK4.h</code>, <code>src/RK4.cpp</code>) integrates first-order ODE systems</p>
+<p>$$
+\frac{d\mathbf{Y}}{dt} = \mathbf{f}(t, \mathbf{Y}), \qquad \mathbf{Y} \in \mathbb{R}^{n \times 1}
+$$</p>
+<p>with classical fixed-step RK4 (local truncation error $O(h^5)$, global error $O(h^4)$, four evaluations of $\mathbf{f}$ per step).</p>
+<h3 id="interface-preallocated-workspace">Interface &amp; Preallocated Workspace<a class="headerlink" href="#interface-preallocated-workspace" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">namespace ml {
+class RK4 {
+public:
+    RK4();
+    explicit RK4(uint32_t n);
+    void Resize(uint32_t n);
+
+    template &lt;typename F&gt;
+    void Step(F&amp;&amp; f, double t, double h, DynamicMatrix&lt;double&gt;&amp; Y);
+
+    template &lt;typename F&gt;
+    void Integrate(F&amp;&amp; f, double t0, double t1, double h, DynamicMatrix&lt;double&gt;&amp; Y);
+};
+}
+</code></pre>
+<ul>
+<li><strong>Zero Per-Step Allocation:</strong> <code>RK4</code> owns five $n \times 1$ scratch vectors (<code>mK1</code>, <code>mK2</code>, <code>mK3</code>, <code>mK4</code>, <code>mYTemp</code>). <code>Step()</code> resizes them only when <code>Y.getRows() * Y.getCols() != mN</code>.</li>
+<li><strong>Callable Contract:</strong> <code>f(double t, const DynamicMatrix&lt;double&gt;&amp; Yin, DynamicMatrix&lt;double&gt;&amp; dYdt)</code> must write all $n$ components of <code>dYdt</code>.</li>
+</ul>
+<h3 id="exact-step-arithmetic">Exact <code>Step</code> Arithmetic<a class="headerlink" href="#exact-step-arithmetic" title="Permanent link">&para;</a></h3>
+<p>To match <code>msim</code>'s original inline ODE4 loop bit-for-bit, <code>Step(f, t, h, Y)</code> evaluates the stages in the exact order:</p>
+<p>$$
+\begin{aligned}
+\mathbf{K}_1 &amp;= \mathbf{f}(t,\; \mathbf{Y}) \\
+\mathbf{K}_2 &amp;= \mathbf{f}\!\left(t + \tfrac{1}{2}h,\; \mathbf{Y} + \tfrac{1}{2}h\,\mathbf{K}_1\right) \\
+\mathbf{K}_3 &amp;= \mathbf{f}\!\left(t + \tfrac{1}{2}h,\; \mathbf{Y} + \tfrac{1}{2}h\,\mathbf{K}_2\right) \\
+\mathbf{K}_4 &amp;= \mathbf{f}\!\left(t + h,\; \mathbf{Y} + h\,\mathbf{K}_3\right) \\
+\mathbf{Y}_{k+1} &amp;= \mathbf{Y}_k + \frac{h}{6}\big(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4\big)
+\end{aligned}
+$$</p>
+<p>Specifically, <code>c = 0.5 * h</code> is reused for stages 2 and 3, <code>w = h / 6.0</code> multiplies the parenthesized left-to-right sum <code>mK1(i) + 2.0 * mK2(i) + 2.0 * mK3(i) + mK4(i)</code>, and <code>Y(i) += ...</code> updates <code>Y</code> in place.</p>
+<h3 id="drift-free-integratef-t0-t1-h-y">Drift-Free <code>Integrate(f, t0, t1, h, Y)</code><a class="headerlink" href="#drift-free-integratef-t0-t1-h-y" title="Permanent link">&para;</a></h3>
+<p>Long integrations that accumulate <code>t += h</code> suffer from floating-point timestamp drift and spurious tiny sliver steps at the endpoint (e.g., $(0.3 - 0.0)/0.1 = 3.0000000000000004$). <code>RK4::Integrate</code> eliminates both pitfalls cleanly:</p>
+<ol>
+<li><strong>Input Guard:</strong> Rejects <code>!(h &gt; 0.0) || !(t1 &gt;= t0)</code> (catching negative, zero, or <code>NaN</code> arguments), printing an error and leaving <code>Y</code> unchanged.</li>
+<li><strong>$2^{53}$ Exact-Integer Guard:</strong> Computes <code>steps = (t1 - t0) / h</code> and rejects <code>!(steps &lt; 9007199254740992.0)</code> ($2^{53}$). Below $2^{53}$, every <code>uint64_t</code> step index <code>k</code> converts exactly to IEEE-754 <code>double</code>, so <code>t0 + static_cast&lt;double&gt;(k) * h</code> has zero cumulative rounding drift.</li>
+<li><strong>Remainder Merge (<code>1e-9 * h</code>):</strong> Sets <code>count = static_cast&lt;uint64_t&gt;(std::ceil(steps))</code>. If <code>count &gt; 1</code> and the trailing sliver satisfies</li>
+</ol>
+<p>$$
+   t_1 - \big(t_0 + (\text{count} - 1) h\big) \le 10^{-9} h
+   $$</p>
+<p>it decrements <code>count</code> so the floating-point rounding remainder merges cleanly into the final step rather than executing a near-zero extra step.
+4. <strong>Execution:</strong> Runs <code>count - 1</code> full steps at timestamps <code>t0 + k * h</code>, followed by one final step of exact length <code>t1 - t</code> from <code>t = t0 + (count - 1) * h</code>. When <code>t1 == t0</code>, <code>count == 0</code> and <code>Integrate</code> is a no-op.</p>
+<hr />
+<h2 id="composite-numerical-quadrature-quadratureh-quadraturecpp">Composite Numerical Quadrature (<code>Quadrature.h</code> / <code>Quadrature.cpp</code>)<a class="headerlink" href="#composite-numerical-quadrature-quadratureh-quadraturecpp" title="Permanent link">&para;</a></h2>
+<p><code>include/mathlib/Quadrature.h</code> provides three composite quadrature rules over $n$ uniform panels of $[a, b]$:</p>
+<ul>
+<li><strong>Signed Intervals:</strong> $b &lt; a$ evaluates the signed integral $-\int_b^a f(x)\,dx$; $a == b$ returns <code>0.0</code> immediately without invoking <code>f</code>.</li>
+<li><strong>Error Sentinels:</strong> Invalid $n$ or $p$ print <code>"Error in ..."</code> to <code>std::cout</code> and return <code>quiet_NaN()</code> (or set <code>x = w = nullptr</code> in <code>getGaussLegendre</code>).</li>
+</ul>
+<h3 id="rule-comparison">Rule Comparison<a class="headerlink" href="#rule-comparison" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Preconditions</th>
+<th>Evaluations of $f$</th>
+<th>Exact Polynomial Degree</th>
+<th>Asymptotic Error</th>
+<th>Formula ($h = \frac{b-a}{n}$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trapezoid(f, a, b, n)</code></td>
+<td>$n \ge 1$</td>
+<td>$n + 1$</td>
+<td>$1$</td>
+<td>$O(h^2)$</td>
+<td>$h\!\left[\frac{f(a)+f(b)}{2} + \sum_{k=1}^{n-1} f(a + k h)\right]$</td>
+</tr>
+<tr>
+<td><code>simpson(f, a, b, n)</code></td>
+<td>$n \ge 2$, $n$ even</td>
+<td>$n + 1$</td>
+<td>$3$</td>
+<td>$O(h^4)$</td>
+<td>$\frac{h}{3}\!\left[f(a) + f(b) + 4\sum_{k\text{ odd}} f(a+kh) + 2\sum_{k\text{ even}} f(a+kh)\right]$</td>
+</tr>
+<tr>
+<td><code>gaussLegendre(f, a, b, n, p)</code></td>
+<td>$n \ge 1$, $p \in \{1..5\}$</td>
+<td>$n \cdot p$</td>
+<td>$2p - 1$</td>
+<td>$O(h^{2p})$</td>
+<td>$\frac{h}{2}\sum_{k=0}^{n-1}\sum_{i=0}^{p-1} w_i\, f\!\left(a + (k+\tfrac{1}{2})h + \tfrac{h}{2}x_i\right)$</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gausslegendre-reference-tables-getgausslegendre">Gauss–Legendre Reference Tables (<code>getGaussLegendre</code>)<a class="headerlink" href="#gausslegendre-reference-tables-getgausslegendre" title="Permanent link">&para;</a></h3>
+<p><code>getGaussLegendre(uint32_t p, const double*&amp; x, const double*&amp; w)</code> returns pointers to static tables of ascending nodes $x_i$ and weights $w_i$ on $[-1, 1]$, evaluated analytically to 50 digits and rounded to the nearest IEEE-754 <code>double</code> (17 significant digits):</p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>Exact Degree</th>
+<th>Analytical Nodes $x_i$ on $[-1, 1]$</th>
+<th>Analytical Weights $w_i$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1$</td>
+<td>$1$</td>
+<td>$0$</td>
+<td>$2$</td>
+</tr>
+<tr>
+<td>$2$</td>
+<td>$3$</td>
+<td>$\pm\frac{1}{\sqrt{3}}$</td>
+<td>$1,\; 1$</td>
+</tr>
+<tr>
+<td>$3$</td>
+<td>$5$</td>
+<td>$-\sqrt{\frac{3}{5}},\; 0,\; +\sqrt{\frac{3}{5}}$</td>
+<td>$\frac{5}{9},\; \frac{8}{9},\; \frac{5}{9}$</td>
+</tr>
+<tr>
+<td>$4$</td>
+<td>$7$</td>
+<td>$\pm\sqrt{\frac{3}{7} \pm \frac{2}{7}\sqrt{\frac{6}{5}}}$</td>
+<td>$\frac{18 \mp \sqrt{30}}{36}$</td>
+</tr>
+<tr>
+<td>$5$</td>
+<td>$9$</td>
+<td>$0,\; \pm\frac{1}{3}\sqrt{5 \mp 2\sqrt{\frac{10}{7}}}$</td>
+<td>$\frac{128}{225},\; \frac{322 \pm 13\sqrt{70}}{900}$</td>
+</tr>
+</tbody>
+</table>
+<p>Each panel $k \in \{0, \dots, n-1\}$ maps $[-1, 1]$ affinely onto $[a + kh, a + (k+1)h]$ using midpoint $\text{mid} = a + (k + 0.5)h$ and half-width $\text{half} = 0.5 h$, accumulating the panel sum before multiplying the total by $\text{half}$.</p>
+<hr />
+<h2 id="cross-references">Cross-References<a class="headerlink" href="#cross-references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="../"><code>msim-mathlib</code> Overview &amp; Build</a></strong> — Build flags, CMake packaging, and Python <code>mathlib_py</code> bindings.</li>
+<li><strong><a href="../matrices-and-rotations/">Matrices &amp; Rotations</a></strong> — Column-major storage layout and matrix containers underlying <code>LU</code>, <code>Cholesky</code>, and <code>RK4</code>.</li>
+<li><strong><a href="../../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis &amp; Inverse Dynamics</a></strong> — Newton–Raphson kinematics built on <code>ml::LU</code>.</li>
+<li><strong><a href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization &amp; Schur Reduction</a></strong> — Complete derivation of <code>schurSolve</code>, Baumgarte stabilization, and resting fixed-body elimination in <code>msim-core</code>.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../matrices-and-rotations/" class="btn btn-neutral float-left" title="Matrices & Rotations"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../msim-core/" class="btn btn-neutral float-right" title="Course Syllabus & Lineage">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../matrices-and-rotations/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../msim-core/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/controls/pid_pendulum_control/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>PID Pendulum Control - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "PID Pendulum Control";
+        var mkdocs_page_input_path = "user-guide\\examples\\controls\\pid_pendulum_control.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/controls/pid_pendulum_control/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Control Systems (5)</a>
+    <ul class="current">
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">PID Pendulum Control</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-engineering-objectives">1. Physical Overview &amp; Engineering Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-control-architecture-signal-block-wiring">3. Control Architecture &amp; Signal-Block Wiring</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-control-law">4. Governing Equations &amp; Control Law</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Control Systems (5)</li>
+      <li class="breadcrumb-item active">PID Pendulum Control</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/controls/pid_pendulum_control.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../../drivers/spatial_gimbal_driver/" class="btn btn-neutral float-left" title="Spatial Gimbal Driver"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../pid_position_servo/" class="btn btn-neutral float-right" title="PID Position Servo">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="pid-pendulum-control">PID Pendulum Control<a class="headerlink" href="#pid-pendulum-control" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>msim-gui/assets/examples/controls/pid_pendulum_control.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Control Systems (<code>controls</code>)</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Planar (2D XY, Z out-of-plane), Y-up</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic (closed-loop feedback control)</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>2 bodies (<code>ground</code>, <code>pendulum</code>), 1 revolute joint, 1 gravity force, 6 signal blocks, 6 coordinates, 5 constraints, <strong>1 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\text{ s}$, $\Delta t = 0.005\text{ s}$ (800 steps, 801 samples)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td>Active via <code>gravity</code> Force entity: $\mathbf{g} = [0,\; -9.81,\; 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Units &amp; Display</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in <code>degrees</code>)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>Closed-loop PID block with filtered derivative &amp; anti-windup clamp, <code>torque_z</code> actuator, live <code>scope</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-engineering-objectives">1. Physical Overview &amp; Engineering Objectives<a class="headerlink" href="#1-physical-overview-engineering-objectives" title="Permanent link">&para;</a></h2>
+<p><strong>PID Pendulum Control</strong> introduces closed-loop feedback control in <code>msim-gui</code> by regulating a nonlinear, gravity-loaded planar pendulum from rest ($\phi = 0^\circ$, hanging straight down) to a $60^\circ$ ($\pi/3 \approx 1.0472\text{ rad}$) step setpoint applied at $t = 0.3\text{ s}$.</p>
+<p>Unlike <a href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a> (which uses a 0-DOF hard kinematic constraint), the pendulum here retains its natural <strong>1 DOF</strong>. Its motion emerges purely from Newton–Euler rigid-body dynamics driven by a torque actuator computed every step by a signal-block feedback loop.</p>
+<p>This example teaches:</p>
+<ol>
+<li><strong>Closing the Sensor-Controller-Actuator Loop:</strong> Reading a body coordinate via a <code>source</code> block (<code>pendulum.position.phi</code>), subtracting from a <code>step</code> reference, computing control effort in a <code>pid</code> block, and injecting world-frame torque back into the plant via an <code>actuator</code> (<code>torque_z</code>).</li>
+<li><strong>Integral Action Under Gravity Disturbance:</strong> Why a purely proportional–derivative (PD) controller always droops below $60^\circ$ under constant gravity load $\tau_g = m g l \sin\phi$, and how integral action (<code>ki = 18</code>) builds up the steady-state holding torque ($6.37\text{ N}\cdot\text{m}$ at $60^\circ$).</li>
+<li><strong>Practical PID Protections:</strong> Observing derivative low-pass filtering (<code>time_constant = 0.03 s</code>) and output saturation with integral anti-windup (<code>lower = -25</code>, <code>upper = 25</code> N·m) when the step command first hits.</li>
+</ol>
+<p>For the full catalog of signal blocks and actuator targets, see <a href="../../../diagram-and-blocks/">Node Diagram &amp; Signal Blocks</a> and <a href="../../../../technical/msim-gui/simulation-physics-signals/">Simulation, Physics &amp; Signals Architecture</a>.</p>
+<hr />
+<h2 id="2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy<a class="headerlink" href="#2-mechanical-plant-anatomy" title="Permanent link">&para;</a></h2>
+<h3 id="rigid-bodies">Rigid Bodies<a class="headerlink" href="#rigid-bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Angle $\phi$</th>
+<th>Initial Velocity ($\mathbf{v}$, $\boldsymbol{\omega}$)</th>
+<th>Gravity Enabled</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1.0,\; 1.0,\; 1.0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0},\; \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/clevis_pedestal.glb</code></td>
+</tr>
+<tr>
+<td><code>pendulum</code></td>
+<td>No</td>
+<td>$1.5$</td>
+<td>$[1.0,\; 1.0,\; 0.18]$</td>
+<td>$[0,\; -0.5,\; 0]$</td>
+<td>$0\text{ rad}$ ($0^\circ$)</td>
+<td>$\mathbf{0},\; \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/pendulum_arm_1m.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Pivot Inertia &amp; Gravity Load:</strong> With CG $l = 0.5\text{ m}$ below <code>pivot</code>:
+- Pivot moment of inertia: $I_O = I_{zz} + m l^2 = 0.18 + 1.5(0.5)^2 = 0.555\text{ kg}\cdot\text{m}^2$.
+- Maximum gravity torque (horizontal, $90^\circ$): $m g l = 1.5 \times 9.81 \times 0.5 = 7.3575\text{ N}\cdot\text{m}$.
+- Holding torque at $60^\circ$ ($\pi/3$): $m g l \sin(\pi/3) = 7.3575 \times \frac{\sqrt{3}}{2} = 6.3718\text{ N}\cdot\text{m}$.</p>
+</blockquote>
+<h3 id="kinematic-joints-force-elements">Kinematic Joints &amp; Force Elements<a class="headerlink" href="#kinematic-joints-force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Category</th>
+<th>Type</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pivot</code></td>
+<td>Joint</td>
+<td><code>revolute</code></td>
+<td><code>ground</code> at $\mathbf{p}_i = [0, 0, 0]$ $\leftrightarrow$ <code>pendulum</code> at $\mathbf{p}_j = [0, 0.5, 0]$</td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td>Force</td>
+<td><code>gravity</code></td>
+<td>Enabled; $\mathbf{g} = [0, -9.81, 0]\text{ m/s}^2$ (<code>settings.gravity = [0, 0, 0]</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="degree-of-freedom-accounting-simvalidate">Degree-of-Freedom Accounting (<code>sim.validate</code>)<a class="headerlink" href="#degree-of-freedom-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Count</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generalized coordinates $n_c$</td>
+<td>$6$</td>
+<td>$2\text{ bodies} \times 3\text{ planar coordinates } (x, y, \phi)$</td>
+</tr>
+<tr>
+<td>Ground constraints</td>
+<td>$3$</td>
+<td>Fixes <code>ground</code></td>
+</tr>
+<tr>
+<td>Joint constraints</td>
+<td>$2$</td>
+<td><code>pivot</code> revolute joint</td>
+</tr>
+<tr>
+<td>Driver constraints</td>
+<td>$0$</td>
+<td>Free dynamic motion under gravity and actuated torque</td>
+</tr>
+<tr>
+<td><strong>Total constraints $m$</strong></td>
+<td><strong>$5$</strong></td>
+<td>$3 + 2 = 5$</td>
+</tr>
+<tr>
+<td><strong>Net DOF ($n_c - m$)</strong></td>
+<td><strong>$1$</strong></td>
+<td>Single rotational DOF $\phi(t)$ regulated by closed-loop control</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-control-architecture-signal-block-wiring">3. Control Architecture &amp; Signal-Block Wiring<a class="headerlink" href="#3-control-architecture-signal-block-wiring" title="Permanent link">&para;</a></h2>
+<h3 id="complete-signal-block-specification">Complete Signal-Block Specification<a class="headerlink" href="#complete-signal-block-specification" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Block Name</th>
+<th><code>BlockKind</code></th>
+<th>Inputs</th>
+<th>Outputs / Targets</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setpoint</code></td>
+<td><code>step</code></td>
+<td><em>(none)</em></td>
+<td>Scalar reference $\phi_{\text{ref}}(t)$</td>
+<td><code>amplitude = 1.047198</code> ($\pi/3\text{ rad} = 60^\circ$), <code>delay_time = 0.3 s</code>, <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>angle_sensor</code></td>
+<td><code>source</code></td>
+<td><em>(none)</em></td>
+<td>Scalar angle $\phi(t)$</td>
+<td><code>source = pendulum</code>, <code>quantity = position.phi</code></td>
+</tr>
+<tr>
+<td><code>angle_error</code></td>
+<td><code>sum</code></td>
+<td><code>u1 = setpoint</code>, <code>u2 = angle_sensor</code></td>
+<td>Scalar error $e(t) = u_1 - u_2$</td>
+<td><code>signs = "+-"</code></td>
+</tr>
+<tr>
+<td><code>pid_controller</code></td>
+<td><code>pid</code></td>
+<td><code>u1 = angle_error</code></td>
+<td>Saturated torque command $u(t)$</td>
+<td><code>kp = 32</code>, <code>ki = 18</code>, <code>kd = 6</code>, <code>lower = -25</code>, <code>upper = 25</code> (with anti-windup), <code>time_constant = 0.03 s</code>, <code>initial = 0</code></td>
+</tr>
+<tr>
+<td><code>torque_actuator</code></td>
+<td><code>actuator</code></td>
+<td><code>u1 = pid_controller</code></td>
+<td>Writes <code>pendulum.torque_z</code></td>
+<td><code>target = pendulum</code>, <code>target_quantity = torque_z</code></td>
+</tr>
+<tr>
+<td><code>response_scope</code></td>
+<td><code>scope</code></td>
+<td><code>u1 = setpoint</code>, <code>u2 = angle_sensor</code>, <code>u3 = pid_controller</code></td>
+<td>Live Scope plot</td>
+<td><code>span = 4.0 s</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="closed-loop-feedback-topology">Closed-Loop Feedback Topology<a class="headerlink" href="#closed-loop-feedback-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    SP[&quot;setpoint (step)&lt;br/&gt;0 -&gt; 1.0472 rad at 0.3 s&quot;] --&gt;|u1 +| SUM((&quot;angle_error&lt;br/&gt;sum +-&quot;))
+    SUM --&gt;|e| PID[&quot;pid_controller (pid)&lt;br/&gt;kp=32, ki=18, kd=6&lt;br/&gt;clamp [-25, 25], tau_d=0.03 s&quot;]
+    PID --&gt;|tau_z| ACT[&quot;torque_actuator&lt;br/&gt;target: pendulum.torque_z&quot;]
+    ACT ==&gt; PLANT[&quot;Pendulum Plant (1 DOF)&lt;br/&gt;m=1.5 kg, I_O=0.555 kg*m^2&lt;br/&gt;gravity [0, -9.81, 0]&quot;]
+    PLANT ==&gt; SENS[&quot;angle_sensor (source)&lt;br/&gt;pendulum.position.phi&quot;]
+    SENS --&gt;|u2 -| SUM
+
+    SP -.-&gt;|u1| SCOPE[&quot;response_scope (scope)&lt;br/&gt;span = 4 s&quot;]
+    SENS -.-&gt;|u2| SCOPE
+    PID -.-&gt;|u3| SCOPE
+</code></pre>
+<blockquote>
+<p><strong>Zero-Order Hold Execution:</strong> <code>msim-gui</code> evaluates the signal graph after each fixed integration step ($\Delta t = 0.005\text{ s}$, i.e., $200\text{ Hz}$ control update rate) and holds <code>torque_z</code> constant across the next physics step. Because the feedback loop closes through the physical rigid body, it naturally breaks algebraic cycles without requiring an explicit delay block.</p>
+</blockquote>
+<hr />
+<h2 id="4-governing-equations-control-law">4. Governing Equations &amp; Control Law<a class="headerlink" href="#4-governing-equations-control-law" title="Permanent link">&para;</a></h2>
+<h3 id="nonlinear-pendulum-dynamics">Nonlinear Pendulum Dynamics<a class="headerlink" href="#nonlinear-pendulum-dynamics" title="Permanent link">&para;</a></h3>
+<p>About <code>pivot</code>, the closed-loop equation of motion for the 1-DOF pendulum is:</p>
+<p>$$
+I_O\,\ddot{\phi} + m g l \sin\phi = \tau_z(t)
+$$</p>
+<p>with $I_O = 0.555\text{ kg}\cdot\text{m}^2$ and $m g l = 7.3575\text{ N}\cdot\text{m}$.</p>
+<h3 id="filtered-pid-control-law-with-anti-windup">Filtered PID Control Law with Anti-Windup<a class="headerlink" href="#filtered-pid-control-law-with-anti-windup" title="Permanent link">&para;</a></h3>
+<p>Defining the tracking error $e(t) = \phi_{\text{ref}}(t) - \phi(t)$, the continuous-time counterpart of the <code>pid_controller</code> block with derivative filter time constant $\tau_d = 0.03\text{ s}$ is:</p>
+<p>$$
+\tau_{\text{raw}}(t) = K_p\,e(t) + K_i \int_0^t e(\sigma)\,d\sigma + K_d\,d_f(t), \qquad \tau_d\,\dot{d}_f + d_f = \dot{e}
+$$</p>
+<p>$$
+\tau_z(t) = \operatorname{clamp}\!\left(\tau_{\text{raw}}(t),\; -25,\; +25\right)
+$$</p>
+<p>with $K_p = 32\text{ N}\cdot\text{m/rad}$, $K_i = 18\text{ N}\cdot\text{m/(rad}\cdot\text{s)}$, and $K_d = 6\text{ N}\cdot\text{m}\cdot\text{s/rad}$. When the raw output exceeds $\pm 25\text{ N}\cdot\text{m}$—which occurs immediately at the $t = 0.3\text{ s}$ step onset because $K_p e + K_d d_f$ jumps well above $25\text{ N}\cdot\text{m}$—the PID block's built-in anti-windup clamps integral growth to prevent excessive overshoot.</p>
+<p>Linearizing about $\phi_0 = 60^\circ$ ($\cos\phi_0 = 0.5$), the proportional stiffness + gravity restoring stiffness yields an approximate closed-loop undamped frequency and damping ratio:</p>
+<p>$$
+\omega_n \approx \sqrt{\frac{K_p + m g l\cos\phi_0}{I_O}} = \sqrt{\frac{32 + 3.68}{0.555}} \approx 8.02\text{ rad/s}, \qquad \zeta \approx \frac{K_d}{2\sqrt{I_O(K_p + m g l\cos\phi_0)}} \approx 0.67
+$$</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> Choose <strong>File &gt; Examples &gt; Controls &gt; PID Pendulum Control</strong> (<code>controls/pid_pendulum_control.msim</code>).</li>
+<li><strong>Inspect the Diagram:</strong> Switch to the <strong>Diagram</strong> tab to examine the full closed-loop signal chain (<code>setpoint</code>, <code>angle_sensor</code>, <code>angle_error</code>, <code>pid_controller</code>, <code>torque_actuator</code>, <code>response_scope</code>).</li>
+<li><strong>Open the Live Scope Tab:</strong> Double-click <code>response_scope</code> in the Diagram (or toggle <strong>Open Scope</strong> in Properties) to dock the live 3-channel Scope at the bottom of the window.</li>
+<li><strong>Inspect PID Gains:</strong> Select <code>pid_controller</code> in the Diagram or Model tree and check <strong>Properties</strong>: <code>kp = 32</code>, <code>ki = 18</code>, <code>kd = 6</code>, <code>lower = -25</code>, <code>upper = 25</code>, <code>time_constant = 0.03 s</code>.</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> (confirm <strong>1 DOF</strong>, 0 errors) and press <strong>Play</strong> (<code>Space</code>). Watch the pendulum hold vertical for $0.3\text{ s}$, then swing briskly upward without overshoot toward $60^\circ$ while the Scope plots setpoint, measured angle, and control torque in real time.</li>
+<li><strong>Compare Signals in the Plot Panel:</strong> Plot <code>block.setpoint.value</code> vs. <code>pendulum.position.phi</code> (tracking accuracy), <code>block.angle_error.value</code> (error decay), and <code>block.pid_controller.value</code> (initial $25\text{ N}\cdot\text{m}$ saturation pulse followed by braking dip to $-10.51\text{ N}\cdot\text{m}$ and steady holding torque near $6.28\text{ N}\cdot\text{m}$).</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless execution (<code>msim-editor --headless</code>) with <code>dt = 0.005 s</code>, <code>end_time = 4.0 s</code>, Baumgarte <code>alpha = 10</code>, <code>beta = 10</code>:</p>
+<ul>
+<li><strong>Run Status:</strong> <code>finished</code>, <code>800 / 800</code> steps (<code>801</code> samples, <code>0</code> invalid samples, <code>66</code> signals recorded).</li>
+<li><strong>Final-Step Max Constraint Residual:</strong> position $= 1.6653 \times 10^{-16}$, velocity $= 1.2421 \times 10^{-15}$.</li>
+<li><strong>Closed-Loop Performance:</strong></li>
+<li><strong>Setpoint:</strong> $1.0472\text{ rad}$ ($60.00^\circ$) applied at $t = 0.3\text{ s}$.</li>
+<li><strong>Zero Overshoot:</strong> <code>pendulum.position.phi</code> climbs smoothly to a maximum (and final) value of $1.0250\text{ rad}$ ($58.73^\circ$) at $t = 4.0\text{ s}$—remaining error $0.0222\text{ rad}$ ($1.27^\circ$) continues decaying toward zero via integral action.</li>
+<li><strong>Peak Angular Speed:</strong> $4.7511\text{ rad/s}$, settling to $0.0123\text{ rad/s}$ by $t = 4.0\text{ s}$.</li>
+<li><strong>Actuator Effort:</strong> Hits the upper clamp ($+25.0\text{ N}\cdot\text{m}$) at step onset, dips to $-10.5075\text{ N}\cdot\text{m}$ while braking, and settles to $6.2849\text{ N}\cdot\text{m}$ (closely matching the exact static gravity torque $7.3575\sin(1.0250) = 6.2877\text{ N}\cdot\text{m}$).</li>
+<li><strong>Energy Summary:</strong></li>
+<li>Kinetic Energy: $0 \to 4.1751 \times 10^{-5}\text{ J}$</li>
+<li>Potential Energy: $-7.3575 \to -3.8193\text{ J}$ ($\Delta V = +3.5382\text{ J}$ lifted against gravity)</li>
+<li>Total Mechanical Energy: $-7.3575 \to -3.8192\text{ J}$</li>
+<li><em>Note on <code>balance_drift = 6.778576 J</code>:</em> Signal-block <code>actuator</code> torques inject energy directly into body external forces rather than through kinematic driver constraints, so <code>External Work</code> reports <code>6.78e-10 J</code> while <code>balance_drift</code> reflects the cumulative mechanical work performed by the closed-loop PID motor.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End ($t = 4.0\text{ s}$)</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pendulum.position.x</code></td>
+<td><code>length</code> (m)</td>
+<td>$0$</td>
+<td>$0.4274$</td>
+<td>$0$</td>
+<td>$0.4274$</td>
+<td>$0.3685$</td>
+<td>$0.3892$</td>
+</tr>
+<tr>
+<td><code>pendulum.position.y</code></td>
+<td><code>length</code> (m)</td>
+<td>$-0.5$</td>
+<td>$-0.2596$</td>
+<td>$-0.5$</td>
+<td>$-0.2596$</td>
+<td>$-0.3055$</td>
+<td>$0.3139$</td>
+</tr>
+<tr>
+<td><code>pendulum.position.phi</code></td>
+<td><code>angle</code> (rad)</td>
+<td>$0$</td>
+<td>$1.0250$</td>
+<td>$0$</td>
+<td>$1.0250$</td>
+<td>$0.8681$</td>
+<td>$0.9184$</td>
+</tr>
+<tr>
+<td><code>pendulum.velocity.phi</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td>$0$</td>
+<td>$0.0123$</td>
+<td>$-0.0687$</td>
+<td>$4.7511$</td>
+<td>$0.2559$</td>
+<td>$0.8919$</td>
+</tr>
+<tr>
+<td><code>block.setpoint.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$1.0472$</td>
+<td>$0$</td>
+<td>$1.0472$</td>
+<td>$0.9688$</td>
+<td>$1.0072$</td>
+</tr>
+<tr>
+<td><code>block.angle_sensor.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$1.0250$</td>
+<td>$0$</td>
+<td>$1.0250$</td>
+<td>$0.8681$</td>
+<td>$0.9184$</td>
+</tr>
+<tr>
+<td><code>block.angle_error.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$0.0222$</td>
+<td>$0$</td>
+<td>$1.0472$</td>
+<td>$0.1007$</td>
+<td>$0.1996$</td>
+</tr>
+<tr>
+<td><code>block.pid_controller.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$6.2849$</td>
+<td>$-10.5075$</td>
+<td>$25.0$</td>
+<td>$5.4283$</td>
+<td>$7.0560$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Observe Steady-State Gravity Droop (PD Only):</strong> Set <code>ki = 0</code> on <code>pid_controller</code> and re-run. Without integral action, the pendulum stalls permanently below $60^\circ$ where $K_p(\phi_{\text{ref}} - \phi_{\text{ss}}) = m g l \sin\phi_{\text{ss}}$ (around $\phi_{\text{ss}} \approx 0.87\text{ rad} \approx 50^\circ$, a $10^\circ$ droop error!).</li>
+<li><strong>Faster Integral Elimination vs. Overshoot:</strong> Increase <code>ki</code> from <code>18</code> to <code>45</code> (keeping <code>kp = 32</code>, <code>kd = 6</code>) or raise <code>end_time</code> to <code>8.0 s</code>. Compare how quickly <code>block.angle_error.value</code> reaches zero versus how much overshoot appears above $1.0472\text{ rad}$.</li>
+<li><strong>Compare Linear PID Against Nonlinear Gravity Compensation:</strong> Open <a href="../lua_script_controller/">Lua Script Controller</a>, which controls the exact same pendulum plant (<code>m = 1.5 kg</code>, <code>Izz = 0.18 kg·m²</code>) using an inline Lua feedforward term $m g l\sin\phi$, and compare rise time and steady-state error against pure linear PID.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../../drivers/spatial_gimbal_driver/" class="btn btn-neutral float-left" title="Spatial Gimbal Driver"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../pid_position_servo/" class="btn btn-neutral float-right" title="PID Position Servo">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../../drivers/spatial_gimbal_driver/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../pid_position_servo/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

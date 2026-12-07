@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/models/spatial_rssr/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Spatial RSSR Linkage - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Spatial RSSR Linkage";
+        var mkdocs_page_input_path = "user-guide\\examples\\models\\spatial_rssr.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/models/spatial_rssr/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Mechanism Models (13)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Spatial RSSR Linkage</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Mechanism Models (13)</li>
+      <li class="breadcrumb-item active">Spatial RSSR Linkage</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/models/spatial_rssr.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../cart_pole/" class="btn btn-neutral float-left" title="Cart-Pole"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../joints/revolute_joint/" class="btn btn-neutral float-right" title="Revolute Joint">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="spatial-rssr-linkage">Spatial RSSR Linkage<a class="headerlink" href="#spatial-rssr-linkage" title="Permanent link">&para;</a></h1>
+<p>A three-dimensional dynamic <strong>Revolute–Spherical–Spherical–Revolute (RSSR)</strong> spatial four-bar linkage coupling two <strong>orthogonal</strong> ground shafts ($Z$-axis input crank to $Y$-axis output rocker), driven by an applied world-frame motor torque and stabilized with rotational viscous drag.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>assets/examples/models/spatial_rssr.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Mechanism Models</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Spatial 3D (<code>Y-up</code>)</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>4 bodies (1 ground, 3 moving) · 4 joints (2 revolute, 2 spherical) · 22 constraints · <strong>2 DOF</strong> (1 gross + 1 coupler spin)</td>
+</tr>
+<tr>
+<td><strong>Force Elements</strong></td>
+<td>4 total (<code>gravity</code>, <code>crank_motor</code> applied torque, <code>crank_damping</code> &amp; <code>coupler_damping</code> rotational drag)</td>
+</tr>
+<tr>
+<td><strong>Time Settings</strong></td>
+<td>Duration $t_{\text{end}} = 3.0\text{ s}$ · Step size $\Delta t = 0.005\text{ s}$ (600 steps)</td>
+</tr>
+<tr>
+<td><strong>Solver &amp; Stabilization</strong></td>
+<td>Baumgarte stabilization enabled ($\alpha = 1$, $\beta = 1$), <code>kinematic_tolerance = 0.0001</code></td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in degrees)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>3D skew/orthogonal shaft coupling, spatial RSSR loop with passive coupler spin DOF, world-frame <code>applied_torque</code> motor + rotational <code>drag</code> damping</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-learning-objectives">1. Physical Overview &amp; Learning Objectives<a class="headerlink" href="#1-physical-overview-learning-objectives" title="Permanent link">&para;</a></h2>
+<p>The <strong>spatial RSSR linkage</strong> is the fundamental 3D generalization of the planar four-bar linkage. It transmits rotary motion between two non-parallel (here, <strong>orthogonal</strong>) axes fixed in ground:</p>
+<ul>
+<li>The input <code>crank</code> ($r_c = 0.25\text{ m}$) pivots about the world <strong>$Z$-axis</strong> at $[0, 0, 0]$ (<code>crank_revolute</code>).</li>
+<li>The output <code>rocker</code> ($r_r = 0.50\text{ m}$) pivots about a vertical axis parallel to the world <strong>$Y$-axis</strong> at $[1, 0, 0]$ (<code>rocker_revolute</code>).</li>
+<li>A spatial <code>coupler</code> link ($L = 1.0\text{ m}$) bridges the two moving arms via two spherical (ball-and-socket) joints (<code>crank_ball</code> and <code>rocker_ball</code>).</li>
+</ul>
+<p>A constant world-frame motor torque (<code>crank_motor</code>, $1.4\text{ N·m}$ about $+Z$) drives the crank against gravity and rotational drag (<code>crank_damping</code> and <code>coupler_damping</code>). Because both ends of the coupler are spherical joints, the linkage possesses <strong>2 degrees of freedom</strong>: 1 functional input–output mechanism DOF plus 1 classic <strong>passive (idle) spin DOF</strong> of the coupler about the line joining its two ball centers.</p>
+<h3 id="learning-objectives">Learning Objectives<a class="headerlink" href="#learning-objectives" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Understand spatial closed-loop mobility and why an RSSR linkage has <strong>2 DOF</strong> (1 functional DOF + 1 passive coupler-axis spin DOF; see <a href="../../../../technical/msim-core/03-spatial-constraints/">Spatial Constraints</a>).</li>
+<li>Combine spatial <code>revolute</code> (5 constraints) and <code>spherical</code> (3 constraints) joints with Euler-parameter (quaternion) body orientations (see <a href="../../../../technical/msim-core/01-rigid-body-kinematics/">Rigid-Body Kinematics</a>).</li>
+<li>Apply non-conservative force elements (<code>applied_torque</code> and rotational <code>drag</code>) in a dynamic spatial DAE simulation (see <a href="../../../../technical/msim-core/05-dynamics-and-forces/">Dynamics and Applied Forces</a> and <a href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">DAE Solvers and Stabilization</a>).</li>
+</ul>
+<hr />
+<h2 id="2-model-anatomy-bodies-attachment-points-joints">2. Model Anatomy (Bodies, Attachment Points &amp; Joints)<a class="headerlink" href="#2-model-anatomy-bodies-attachment-points-joints" title="Permanent link">&para;</a></h2>
+<h3 id="bodies">Bodies<a class="headerlink" href="#bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ (kg·m²)</th>
+<th>Initial Position $[x, y, z]$ (m)</th>
+<th>Initial Orientation Quat $[w, x, y, z]$</th>
+<th>Initial Vel $\mathbf{v}$ / $\boldsymbol{\omega}$</th>
+<th>Gravity</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1, 1, 1]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[1, 0, 0, 0]$ ($0^\circ$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spatial_rssr/ground.glb</code></td>
+</tr>
+<tr>
+<td><code>crank</code></td>
+<td>No</td>
+<td>$1.0$</td>
+<td>$[0.02, 0.04, 0.04]$</td>
+<td>$[0, 0.125, 0]$</td>
+<td>$[0.7071, 0, 0, 0.7071]$ ($90.00^\circ$ about $[0, 0, 1]$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spatial_rssr/crank.glb</code></td>
+</tr>
+<tr>
+<td><code>coupler</code></td>
+<td>No</td>
+<td>$1.2$</td>
+<td>$[0.02, 0.12, 0.12]$</td>
+<td>$[0.4219, 0.125, 0.2375]$</td>
+<td>$[0.7011, -0.656, -0.0917, -0.264]$ ($90.96^\circ$ about $[-0.92, -0.129, -0.37]$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spatial_rssr/coupler.glb</code></td>
+</tr>
+<tr>
+<td><code>rocker</code></td>
+<td>No</td>
+<td>$1.0$</td>
+<td>$[0.03, 0.05, 0.03]$</td>
+<td>$[0.9219, 0, 0.2375]$</td>
+<td>$[0.5863, 0, -0.8101, 0]$ ($108.21^\circ$ about $[0, -1, 0]$)</td>
+<td>$\mathbf{0}$ / $\mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spatial_rssr/rocker.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> At $t = 0$, the crank is rotated $+90^\circ$ about $+Z$ so its local $+x$ axis points vertically upward ($+Y$), placing <code>crank_ball</code> at $[0, 0.25, 0]$ and <code>rocker_ball</code> at $[0.8438, 0, 0.4750]$ (distance $\| [0.8438, -0.25, 0.4750] \| = 1.000\text{ m}$). This model defines <strong>0 attachment points</strong>.</p>
+</blockquote>
+<h3 id="joints">Joints<a class="headerlink" href="#joints" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Body $i$</th>
+<th>Body $j$</th>
+<th>$\mathbf{p}_i$ (local $i$)</th>
+<th>$\mathbf{q}_i$ (local $i$)</th>
+<th>$\mathbf{p}_j$ (local $j$)</th>
+<th>$\mathbf{q}_j$ (local $j$)</th>
+<th>Constraints Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank_revolute</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>crank</code></td>
+<td>$[0, 0, 0]$</td>
+<td>$[0, 0, 1]$</td>
+<td>$[-0.125, 0, 0]$</td>
+<td>$[-0.125, 0, 1]$</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>crank_ball</code></td>
+<td><code>spherical</code></td>
+<td><code>crank</code></td>
+<td><code>coupler</code></td>
+<td>$[0.125, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[-0.5, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>rocker_ball</code></td>
+<td><code>spherical</code></td>
+<td><code>coupler</code></td>
+<td><code>rocker</code></td>
+<td>$[0.5, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>$[0.25, 0, 0]$</td>
+<td>$[0, 0, 0]$</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>rocker_revolute</code></td>
+<td><code>revolute</code></td>
+<td><code>ground</code></td>
+<td><code>rocker</code></td>
+<td>$[1, 0, 0]$</td>
+<td>$[1, 1, 0]$</td>
+<td>$[-0.25, 0, 0]$</td>
+<td>$[-0.25, 1, 0]$</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>The joint anchors directly establish the mechanism dimensions:</p>
+<ul>
+<li><strong>Ground axis offset:</strong> $d = 1.0\text{ m}$ along $+X$, orthogonal axes ($Z$ at origin vs. $Y$ at $x = 1\text{ m}$).</li>
+<li><strong>Crank length:</strong> $r_c = 0.25\text{ m}$ (<code>[-0.125, 0, 0]</code> to <code>[0.125, 0, 0]</code>).</li>
+<li><strong>Coupler length:</strong> $L = 1.00\text{ m}$ (<code>[-0.5, 0, 0]</code> to <code>[0.5, 0, 0]</code>).</li>
+<li><strong>Rocker length:</strong> $r_r = 0.50\text{ m}$ (<code>[-0.25, 0, 0]</code> to <code>[0.25, 0, 0]</code>).</li>
+</ul>
+<h3 id="degrees-of-freedom-accounting">Degrees-of-Freedom Accounting<a class="headerlink" href="#degrees-of-freedom-accounting" title="Permanent link">&para;</a></h3>
+<p>Matches <code>sim.validate</code> (<code>valid = True</code>, 0 errors, 0 warnings):</p>
+<table>
+<thead>
+<tr>
+<th>Contribution</th>
+<th>Count</th>
+<th>Calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spatial generalized coordinates</td>
+<td>$+24$</td>
+<td>$4\text{ bodies} \times 6\text{ spatial DOF}$</td>
+</tr>
+<tr>
+<td>Ground lock constraints</td>
+<td>$-6$</td>
+<td>$1\text{ fixed body} \times 6$</td>
+</tr>
+<tr>
+<td>Revolute joint constraints</td>
+<td>$-10$</td>
+<td>$2\text{ spatial revolute} \times 5\text{ equations}$</td>
+</tr>
+<tr>
+<td>Spherical joint constraints</td>
+<td>$-6$</td>
+<td>$2\text{ spherical} \times 3\text{ equations}$</td>
+</tr>
+<tr>
+<td>Motion drivers</td>
+<td>$0$</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Net Degrees of Freedom</strong></td>
+<td><strong>$2$</strong></td>
+<td>$24 - 22 = 2$ (1 functional mechanism DOF + 1 coupler axial spin DOF)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="kinematic-force-topology">Kinematic &amp; Force Topology<a class="headerlink" href="#kinematic-force-topology" title="Permanent link">&para;</a></h3>
+<pre><code class="language-mermaid">flowchart LR
+    G[&quot;ground (fixed)&lt;br/&gt;Crank axis: Z at [0,0,0]&lt;br/&gt;Rocker axis: Y at [1,0,0]&quot;]
+    C[&quot;crank&lt;br/&gt;r_c = 0.25 m&lt;br/&gt;Motor: +1.4 N·m (Z)&lt;br/&gt;Rot. drag: 0.25&quot;]
+    P[&quot;coupler&lt;br/&gt;L = 1.0 m&lt;br/&gt;Rot. drag: 0.12&lt;br/&gt;(+1 passive spin DOF)&quot;]
+    R[&quot;rocker&lt;br/&gt;r_r = 0.50 m&lt;br/&gt;(swings in XZ plane)&quot;]
+
+    G -- &quot;crank_revolute (Revolute, Z-axis, -5)&quot; --&gt; C
+    C -- &quot;crank_ball (Spherical, -3)&quot; --&gt; P
+    P -- &quot;rocker_ball (Spherical, -3)&quot; --&gt; R
+    R -- &quot;rocker_revolute (Revolute, Y-axis, -5)&quot; --&gt; G
+</code></pre>
+<hr />
+<h2 id="3-forces-drivers-sensors-plots-analysis-elements">3. Forces, Drivers, Sensors, Plots &amp; Analysis Elements<a class="headerlink" href="#3-forces-drivers-sensors-plots-analysis-elements" title="Permanent link">&para;</a></h2>
+<h3 id="force-elements">Force Elements<a class="headerlink" href="#force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Target Body</th>
+<th>Frame / Scope</th>
+<th>Parameters</th>
+<th>Enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gravity</code></td>
+<td><code>gravity</code></td>
+<td>All bodies</td>
+<td>World</td>
+<td>$\mathbf{g} = [0, -9.81, 0]\text{ m/s}^2$</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>crank_motor</code></td>
+<td><code>applied_torque</code></td>
+<td><code>crank</code></td>
+<td>World</td>
+<td>$\boldsymbol{\tau} = [0, 0, 1.4]\text{ N}\cdot\text{m}$</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>crank_damping</code></td>
+<td><code>drag</code></td>
+<td><code>crank</code></td>
+<td>World (<code>fluid_velocity = [0,0,0]</code>)</td>
+<td><code>rotational_linear_drag</code> $= 0.25\text{ N}\cdot\text{m}\cdot\text{s/rad}$ (all other drag coeffs $= 0$)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>coupler_damping</code></td>
+<td><code>drag</code></td>
+<td><code>coupler</code></td>
+<td>World (<code>fluid_velocity = [0,0,0]</code>)</td>
+<td><code>rotational_linear_drag</code> $= 0.12\text{ N}\cdot\text{m}\cdot\text{s/rad}$ (all other drag coeffs $= 0$)</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Motion Drivers / Spring-Dampers / POIs / Colliders / Signal Blocks / Scripts:</strong> None (273 spatial body signals recorded automatically).</li>
+</ul>
+<hr />
+<h2 id="4-governing-equations-mechanics">4. Governing Equations &amp; Mechanics<a class="headerlink" href="#4-governing-equations-mechanics" title="Permanent link">&para;</a></h2>
+<h3 id="spatial-rssr-inputoutput-closure-equation">Spatial RSSR Input–Output Closure Equation<a class="headerlink" href="#spatial-rssr-inputoutput-closure-equation" title="Permanent link">&para;</a></h3>
+<p>Because <code>crank_revolute</code> restricts the crank pin $A$ to a circle of radius $r_c = 0.25\text{ m}$ in the $XY$ plane, and <code>rocker_revolute</code> restricts the rocker ball $B$ to a circle of radius $r_r = 0.50\text{ m}$ in the $XZ$ plane centered at $[d, 0, 0]$ ($d = 1.0\text{ m}$):</p>
+<p>$$
+\mathbf{r}_A(\theta_c) = \begin{bmatrix} r_c \cos\theta_c \\ r_c \sin\theta_c \\ 0 \end{bmatrix}, \qquad
+\mathbf{r}_B(\theta_r) = \begin{bmatrix} d + r_r \cos\theta_r \\ 0 \\ r_r \sin\theta_r \end{bmatrix}
+$$</p>
+<p>The rigid coupler of length $L = 1.0\text{ m}$ connecting spherical joints $A$ and $B$ enforces the exact spatial distance identity $\|\mathbf{r}_B(\theta_r) - \mathbf{r}_A(\theta_c)\|^2 = L^2$. Expanding this yields the classical <strong>Freudenstein-type spatial RSSR input–output relation</strong>:</p>
+<p>$$
+(d + r_r\cos\theta_r - r_c\cos\theta_c)^2 + (r_c\sin\theta_c)^2 + (r_r\sin\theta_r)^2 = L^2
+$$</p>
+<p>Simplifying using $\cos^2 + \sin^2 = 1$:</p>
+<p>$$
+d^2 + r_c^2 + r_r^2 - L^2 + 2 d r_r \cos\theta_r - 2 d r_c \cos\theta_c - 2 r_c r_r \cos\theta_c \cos\theta_r = 0
+$$</p>
+<p>Substituting $d = 1.0$, $r_c = 0.25$, $r_r = 0.50$, and $L = 1.0$ gives $d^2 + r_c^2 + r_r^2 - L^2 = 0.3125$, so:</p>
+<p>$$
+\cos\theta_r = \frac{0.50 \cos\theta_c - 0.3125}{1.0 - 0.25 \cos\theta_c}
+$$</p>
+<ul>
+<li>At $\theta_c = 0$ ($x_A = +0.25$): $\cos\theta_r = \frac{0.1875}{0.75} = +0.25 \implies \theta_r \approx 75.5^\circ$ (rocker CM $x = 1 + 0.25(0.25) = 1.0625\text{ m}$).</li>
+<li>At $\theta_c = \pi$ ($x_A = -0.25$): $\cos\theta_r = \frac{-0.8125}{1.25} = -0.65 \implies \theta_r \approx 130.5^\circ$ (rocker CM $x = 1 + 0.25(-0.65) = 0.8375\text{ m}$).</li>
+</ul>
+<p>Both limits match the simulated <code>rocker.position.x</code> range (<code>0.8375 m</code> to <code>1.0625 m</code>) to four significant figures!</p>
+<h3 id="spatial-dae-dynamics-passive-spin-damping">Spatial DAE Dynamics &amp; Passive Spin Damping<a class="headerlink" href="#spatial-dae-dynamics-passive-spin-damping" title="Permanent link">&para;</a></h3>
+<p>In <code>msim-core</code>, the 3D bodies are integrated in Cartesian position + Euler-parameter coordinates via the constrained Newton-Euler index-1 DAE with Baumgarte stabilization ($\alpha = \beta = 1$):</p>
+<p>$$
+\begin{bmatrix} \mathbf{M} &amp; \mathbf{\Phi}_{\mathbf{q}}^T \\ \mathbf{\Phi}_{\mathbf{q}} &amp; \mathbf{0} \end{bmatrix}
+\begin{bmatrix} \ddot{\mathbf{q}} \\ \boldsymbol{\lambda} \end{bmatrix}
+=
+\begin{bmatrix} \mathbf{Q}_e(\mathbf{q}, \dot{\mathbf{q}}) \\ \boldsymbol{\gamma} - 2\alpha\dot{\mathbf{\Phi}} - \beta^2\mathbf{\Phi} \end{bmatrix}
+$$</p>
+<p>Here $\mathbf{Q}_e$ combines gravity ($-9.81\text{ m/s}^2$ along $Y$), the constant world-frame motor torque $\boldsymbol{\tau}_{\text{motor}} = [0, 0, 1.4]^T\text{ N}\cdot\text{m}$ on <code>crank</code>, and linear rotational viscous drag torques $\boldsymbol{\tau}_{\text{drag}} = -c_{\text{rot}} \boldsymbol{\omega}$ on both <code>crank</code> ($c_{\text{rot}} = 0.25$) and <code>coupler</code> ($c_{\text{rot}} = 0.12$). Damping the coupler is practical modeling hygiene for spatial RSSR linkages: it suppresses free spinning along the coupler's idle longitudinal axis (<code>coupler.velocity.wx</code> remains bounded around $10^{-5}\text{ rad/s}$).</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> Load <code>assets/examples/models/spatial_rssr.msim</code> via <strong>File → Open Example → Models → Spatial RSSR Linkage</strong>.</li>
+<li><strong>Orbit the 3D Viewport:</strong> Rotate the camera in 3D to see the two orthogonal revolute axes: <code>crank</code> rotates in the vertical $XY$ plane around the world $Z$-axis, while <code>rocker</code> swings horizontally in the $XZ$ plane around the vertical $Y$-axis at $x = 1\text{ m}$.</li>
+<li><strong>Inspect Diagram &amp; Force Elements:</strong></li>
+<li>Open the <strong>Diagram</strong> panel to see the closed four-body spatial loop plus the four force elements (<code>gravity</code>, <code>crank_motor</code>, <code>crank_damping</code>, <code>coupler_damping</code>).</li>
+<li>Select <code>crank_motor</code> and <code>coupler_damping</code> in <strong>Properties</strong> to inspect the world-frame torque vector <code>[0, 0, 1.4]</code> and rotational drag coefficients.</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> to verify <code>DOF = 2</code> (24 coordinates minus 22 constraints) and near-zero assembly error (<code>5.55e-17</code>). Click <strong>Run</strong> (<code>3.0 s</code>, $\Delta t = 0.005\text{ s}$).</li>
+<li><strong>Inspect Spatial Coupling in Plots:</strong></li>
+<li>Plot <code>crank.velocity.wz</code> (input shaft spin about $Z$) alongside <code>rocker.velocity.wy</code> (output shaft oscillation about $Y$) to observe orthogonal-axis motion transmission.</li>
+<li>Plot <code>rocker.position.x</code> and <code>rocker.position.z</code> to verify the rocker sweeps strictly in the horizontal plane (<code>rocker.position.y = 0</code>) between $x = 0.8375\text{ m}$ and $x = 1.0625\text{ m}$.</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless <code>msim-editor</code> execution (<code>state = finished</code>, <code>600/600</code> steps, <code>601</code> samples, <code>0</code> invalid samples, <code>273</code> recorded signals, <code>0</code> failures/warnings).</p>
+<h3 id="constraint-energy-verification">Constraint &amp; Energy Verification<a class="headerlink" href="#constraint-energy-verification" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Initial constraint residual:</strong> position $= 5.5511 \times 10^{-17}$, velocity $= 0$.</li>
+<li><strong>Final-step max constraint residual:</strong> position $= 2.8500 \times 10^{-11}$, velocity $= 1.6374 \times 10^{-11}$.</li>
+<li><strong>Energy ledger:</strong></li>
+<li>Kinetic energy: $0 \to 0.0150\text{ J}$.</li>
+<li>Gravitational PE: $2.6978 \to -1.9500\text{ J}$ (as the crank and coupler descend from their elevated initial pose under gravity).</li>
+<li>Total Mechanical Energy: $2.6978 \to -1.9350\text{ J}$.</li>
+<li>
+<blockquote>
+<p><strong>Note on Energy Accounting:</strong> The energy analyzer's <code>Dissipated</code> (<code>0 J</code>) and <code>External Work</code> (<code>2.35e-10 J</code>) channels tally spring-damper dissipation and kinematic driver work, whereas this model applies external work and dissipation through general <code>applied_torque</code> (<code>crank_motor</code>) and <code>drag</code> (<code>crank_damping</code>, <code>coupler_damping</code>) force elements. Consequently, the net non-conservative work of the motor and rotational drag appears directly as the mechanical energy change and <code>balance_drift = 5.384086 J</code>.</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="verified-signal-summary">Verified Signal Summary<a class="headerlink" href="#verified-signal-summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crank.position.x</code></td>
+<td>m</td>
+<td>$0$</td>
+<td>$0.0864$</td>
+<td>$-0.1250$</td>
+<td>$0.1250$</td>
+<td>$0.0472$</td>
+<td>$0.0833$</td>
+</tr>
+<tr>
+<td><code>crank.position.y</code></td>
+<td>m</td>
+<td>$0.1250$</td>
+<td>$-0.0904$</td>
+<td>$-0.1250$</td>
+<td>$0.1250$</td>
+<td>$-0.0278$</td>
+<td>$0.0932$</td>
+</tr>
+<tr>
+<td><code>crank.velocity.wz</code></td>
+<td>rad/s</td>
+<td>$0$</td>
+<td>$0.4628$</td>
+<td>$-3.2707$</td>
+<td>$9.1122$</td>
+<td>$1.2997$</td>
+<td>$3.6320$</td>
+</tr>
+<tr>
+<td><code>coupler.position.x</code></td>
+<td>m</td>
+<td>$0.4219$</td>
+<td>$0.5964$</td>
+<td>$0.2125$</td>
+<td>$0.6875$</td>
+<td>$0.5229$</td>
+<td>$0.5398$</td>
+</tr>
+<tr>
+<td><code>coupler.position.y</code></td>
+<td>m</td>
+<td>$0.1250$</td>
+<td>$-0.0904$</td>
+<td>$-0.1250$</td>
+<td>$0.1250$</td>
+<td>$-0.0278$</td>
+<td>$0.0932$</td>
+</tr>
+<tr>
+<td><code>coupler.position.z</code></td>
+<td>m</td>
+<td>$0.2375$</td>
+<td>$0.2498$</td>
+<td>$0.1900$</td>
+<td>$0.2500$</td>
+<td>$0.2395$</td>
+<td>$0.2399$</td>
+</tr>
+<tr>
+<td><code>coupler.velocity.wx</code></td>
+<td>rad/s</td>
+<td>$0$</td>
+<td>$-7.57 \times 10^{-8}$</td>
+<td>$-6.12 \times 10^{-5}$</td>
+<td>$3.97 \times 10^{-7}$</td>
+<td>$-7.43 \times 10^{-6}$</td>
+<td>$1.79 \times 10^{-5}$</td>
+</tr>
+<tr>
+<td><code>coupler.velocity.wy</code></td>
+<td>rad/s</td>
+<td>$0$</td>
+<td>$0.0819$</td>
+<td>$-2.1898$</td>
+<td>$1.5498$</td>
+<td>$-0.1456$</td>
+<td>$0.6892$</td>
+</tr>
+<tr>
+<td><code>coupler.velocity.wz</code></td>
+<td>rad/s</td>
+<td>$0$</td>
+<td>$0.0092$</td>
+<td>$-0.8813$</td>
+<td>$0.5102$</td>
+<td>$-0.0038$</td>
+<td>$0.2250$</td>
+</tr>
+<tr>
+<td><code>rocker.position.x</code></td>
+<td>m</td>
+<td>$0.9219$</td>
+<td>$1.0100$</td>
+<td>$0.8375$</td>
+<td>$1.0625$</td>
+<td>$0.9757$</td>
+<td>$0.9779$</td>
+</tr>
+<tr>
+<td><code>rocker.position.z</code></td>
+<td>m</td>
+<td>$0.2375$</td>
+<td>$0.2498$</td>
+<td>$0.1900$</td>
+<td>$0.2500$</td>
+<td>$0.2395$</td>
+<td>$0.2399$</td>
+</tr>
+<tr>
+<td><code>rocker.velocity.wy</code></td>
+<td>rad/s</td>
+<td>$0$</td>
+<td>$0.2064$</td>
+<td>$-1.3160$</td>
+<td>$3.5152$</td>
+<td>$0.1192$</td>
+<td>$1.1396$</td>
+</tr>
+</tbody>
+</table>
+<p>Confirm the exact spatial constraints: <code>crank.position.z</code>, <code>crank.velocity.wx</code>, and <code>crank.velocity.wy</code> stay at machine zero ($\sim 10^{-32}$), while <code>rocker.position.y</code>, <code>rocker.velocity.wx</code>, and <code>rocker.velocity.wz</code> remain at machine zero ($\sim 10^{-30}$). At the default motor torque of $1.4\text{ N·m}$, gravity pulls the elevated crank–coupler assembly downward (peaking <code>crank.velocity.wz</code> at $+9.11\text{ rad/s}$) before the torque balances gravitational load and drag into a damped rocking/settling response.</p>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Continuous Full-Rotation Crank Drive:</strong> Increase <code>crank_motor</code> torque from <code>[0, 0, 1.4]</code> to <code>[0, 0, 4.0]</code> N·m and run for $5.0\text{ s}$. Verify that the motor overcomes the peak gravitational torque of the crank and coupler ($\approx 2.7\text{ N·m}$), driving <code>crank</code> into continuous rotation while <code>rocker</code> oscillates periodically back and forth between $x = 0.8375\text{ m}$ and $x = 1.0625\text{ m}$.</li>
+<li><strong>Observe the Passive Coupler Spin DOF:</strong> Disable <code>coupler_damping</code> and assign an initial axial spin to <code>coupler</code> along its centerline (or replace <code>crank_ball</code> with a <code>universal</code> joint to eliminate the passive spin DOF altogether—dropping <code>DOF</code> from $2$ to $1$). Compare <code>coupler.velocity.wx</code> before and after.</li>
+<li><strong>Zero-Gravity Pure Kinematic-Like Power Transmission:</strong> Disable <code>gravity</code> while keeping <code>crank_motor = [0, 0, 1.4]</code> and <code>crank_damping = 0.25</code>. Observe <code>crank.velocity.wz</code> converge toward the steady-state terminal speed $\omega_{\text{ss}} \approx \tau / c_{\text{rot}} = 1.4 / 0.25 = 5.6\text{ rad/s}$ modulated slightly by the periodic inertia of the oscillating rocker.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../cart_pole/" class="btn btn-neutral float-left" title="Cart-Pole"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../joints/revolute_joint/" class="btn btn-neutral float-right" title="Revolute Joint">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../cart_pole/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../joints/revolute_joint/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

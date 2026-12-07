@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/user-guide/examples/drivers/spatial_gimbal_driver/" />
+      <link rel="shortcut icon" href="../../../../img/favicon.ico" />
+    <title>Spatial Gimbal Driver - msim Documentation</title>
+    <link rel="stylesheet" href="../../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Spatial Gimbal Driver";
+        var mkdocs_page_input_path = "user-guide\\examples\\drivers\\spatial_gimbal_driver.md";
+        var mkdocs_page_url = "/msim-docs/user-guide/examples/drivers/spatial_gimbal_driver/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../../technical/">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-gui Architecture</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Example Library (43 Models)</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../../">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Motion Drivers (4)</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Spatial Gimbal Driver</a>
+    <ul class="current">
+    <li class="toctree-l4"><a class="reference internal" href="#1-physical-overview-engineering-objectives">1. Physical Overview &amp; Engineering Objectives</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#3-motion-profile-euler-parameter-kinematics">3. Motion Profile &amp; Euler-Parameter Kinematics</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#4-governing-equations-generalized-effort">4. Governing Equations &amp; Generalized Effort</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#6-verified-simulation-results">6. Verified Simulation Results</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#7-experiments-to-try">7. Experiments to Try</a>
+    </li>
+    </ul>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part II — GUI User Guide</li>
+          <li class="breadcrumb-item">Example Library (43 Models)</li>
+          <li class="breadcrumb-item">Motion Drivers (4)</li>
+      <li class="breadcrumb-item active">Spatial Gimbal Driver</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/user-guide/examples/drivers/spatial_gimbal_driver.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../smooth_step_positioning/" class="btn btn-neutral float-left" title="Smooth Step Positioning"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../controls/pid_pendulum_control/" class="btn btn-neutral float-right" title="PID Pendulum Control">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="spatial-gimbal-driver">Spatial Gimbal Driver<a class="headerlink" href="#spatial-gimbal-driver" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example File</strong></td>
+<td><code>msim-gui/assets/examples/drivers/spatial_gimbal_driver.msim</code></td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>Motion Drivers (<code>drivers</code>)</td>
+</tr>
+<tr>
+<td><strong>Mode &amp; Up-Axis</strong></td>
+<td>Spatial (3D), Y-up</td>
+</tr>
+<tr>
+<td><strong>Analysis Type</strong></td>
+<td>Dynamic (0-DOF 3D inverse dynamics)</td>
+</tr>
+<tr>
+<td><strong>Verified Topology</strong></td>
+<td>2 bodies (<code>ground</code>, <code>gimbal_rotor</code>), 1 spatial revolute joint, 1 gravity force, 1 Euler-parameter driver, 12 coordinates, 12 constraints, <strong>0 DOF</strong></td>
+</tr>
+<tr>
+<td><strong>Duration &amp; Step Size</strong></td>
+<td>$t_{\text{end}} = 4.0\text{ s}$, $\Delta t = 0.01\text{ s}$ (400 steps, 401 samples)</td>
+</tr>
+<tr>
+<td><strong>Gravity</strong></td>
+<td>Active via <code>gravity</code> Force entity: $\mathbf{g} = [0,\; -9.81,\; 0]\text{ m/s}^2$</td>
+</tr>
+<tr>
+<td><strong>Units &amp; Display</strong></td>
+<td>MKS (<code>m</code>, <code>s</code>, <code>N</code>; angles displayed in <code>degrees</code>)</td>
+</tr>
+<tr>
+<td><strong>Key Features</strong></td>
+<td>3D Euler-parameter (<code>e1</code>) motion driver, unit-quaternion kinematics, generalized effort vs. physical torque</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-physical-overview-engineering-objectives">1. Physical Overview &amp; Engineering Objectives<a class="headerlink" href="#1-physical-overview-engineering-objectives" title="Permanent link">&para;</a></h2>
+<p>In 3D spatial multibody dynamics, <code>msim-core</code> represents every rigid body's orientation with singularity-free <strong>Euler parameters</strong> (a unit quaternion $\mathbf{p} = [e_0, e_1, e_2, e_3]^T$) rather than Euler angles. The <strong>Spatial Gimbal Driver</strong> demonstrates how to drive a 3D revolute gimbal directly through one of its Euler parameter coordinates (<code>e1</code>) along a smooth oscillatory trajectory.</p>
+<p>This example teaches:</p>
+<ol>
+<li><strong>Euler-Parameter Kinematics ($e_1 = u_x\sin(\theta/2)$):</strong> How to translate any desired physical rotation profile $\theta(t)$ about a known unit axis $\mathbf{u}$ into an exact Euler-parameter driver expression.</li>
+<li><strong>Spatial 0-DOF Closure:</strong> Combining a 3D ground constraint (6 equations), a 3D revolute joint (5 equations), and 1 Euler-parameter driver (1 equation) yields $12 - 12 = 0\text{ DOF}$ in <code>msim-core</code>'s 6-quasi-velocity-per-body spatial formulation (where $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'$ preserves unit quaternion norm kinematically without adding an explicit $\mathbf{p}^T\mathbf{p} - 1 = 0$ constraint row).</li>
+<li><strong>Interpreting Generalized Euler-Parameter Effort:</strong> Understanding why <code>gimbal_e1_drive.driver_effort.value</code> is a dimensionless generalized driver effort $Q_{e_1} = -\lambda_{e_1}$ conjugate to $e_1$ rather than physical torque in $\text{N}\cdot\text{m}$, and how to convert between them via $\tau_x = \frac{1}{2}e_0\,Q_{e_1} = -\frac{1}{2}e_0\,\lambda_{e_1}$.</li>
+</ol>
+<p>For the full 3D quaternion kinematics and spatial revolute constraint equations, see <a href="../../../../technical/msim-core/01-rigid-body-kinematics/">Rigid Body Kinematics</a> and <a href="../../../../technical/msim-core/03-spatial-constraints/">Spatial Constraints</a>.</p>
+<hr />
+<h2 id="2-mechanical-plant-anatomy">2. Mechanical Plant Anatomy<a class="headerlink" href="#2-mechanical-plant-anatomy" title="Permanent link">&para;</a></h2>
+<h3 id="rigid-bodies">Rigid Bodies<a class="headerlink" href="#rigid-bodies" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Ground</th>
+<th>Mass (kg)</th>
+<th>Inertia $[I_{xx}, I_{yy}, I_{zz}]$ ($\text{kg}\cdot\text{m}^2$)</th>
+<th>Initial Pos $[x, y, z]$ (m)</th>
+<th>Initial Orientation Quat $[e_0, e_1, e_2, e_3]$</th>
+<th>Initial Velocity ($\mathbf{v}$, $\boldsymbol{\omega}$)</th>
+<th>Gravity Enabled</th>
+<th>Visual Mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground</code></td>
+<td>Yes</td>
+<td>$1.0$</td>
+<td>$[1.0,\; 1.0,\; 1.0]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[1,\; 0,\; 0,\; 0]$ (identity)</td>
+<td>$\mathbf{0},\; \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spatial_gimbal_base.glb</code></td>
+</tr>
+<tr>
+<td><code>gimbal_rotor</code></td>
+<td>No</td>
+<td>$1.2$</td>
+<td>$[0.04,\; 0.03,\; 0.05]$</td>
+<td>$[0,\; 0,\; 0]$</td>
+<td>$[1,\; 0,\; 0,\; 0]$ (identity)</td>
+<td>$\mathbf{0},\; \mathbf{0}$</td>
+<td>Yes</td>
+<td><code>meshes/spatial_gimbal_rotor.glb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Balanced Rotor:</strong> Because the rotor's center of mass coincides with the trunnion axis at $[0, 0, 0]$, gravity exerts zero moment on <code>gimbal_rotor</code> (potential energy remains identically $0\text{ J}$ throughout the run). Only the principal inertia about the $+X$ trunnion axis, $I_{xx} = 0.04\text{ kg}\cdot\text{m}^2$, resists rotation.</p>
+</blockquote>
+<h3 id="kinematic-joints-force-elements">Kinematic Joints &amp; Force Elements<a class="headerlink" href="#kinematic-joints-force-elements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Category</th>
+<th>Type</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trunnion_axis</code></td>
+<td>Joint</td>
+<td><code>revolute</code> (spatial)</td>
+<td><code>ground</code> $\leftrightarrow$ <code>gimbal_rotor</code>, $\mathbf{p}_i = \mathbf{p}_j = [0, 0, 0]$, axis $\mathbf{q}_i = \mathbf{q}_j = [1, 0, 0]$ ($+X$ axis)</td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td>Force</td>
+<td><code>gravity</code></td>
+<td>Enabled; $\mathbf{g} = [0, -9.81, 0]\text{ m/s}^2$ (<code>settings.gravity = [0, 0, 0]</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="degree-of-freedom-accounting-simvalidate">Degree-of-Freedom Accounting (<code>sim.validate</code>)<a class="headerlink" href="#degree-of-freedom-accounting-simvalidate" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Count</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent spatial coordinates</td>
+<td>$12$</td>
+<td>$2\text{ bodies} \times 6\text{ spatial DOF}$ (3 translation + 3 independent orientation)</td>
+</tr>
+<tr>
+<td>Ground constraints</td>
+<td>$6$</td>
+<td>Fixes <code>ground</code> in 3D space</td>
+</tr>
+<tr>
+<td>Joint constraints</td>
+<td>$5$</td>
+<td>Spatial <code>trunnion_axis</code> revolute joint removes 3 translational + 2 rotational DOF</td>
+</tr>
+<tr>
+<td>Driver constraints</td>
+<td>$1$</td>
+<td><code>gimbal_e1_drive</code> prescribes <code>gimbal_rotor.e1</code></td>
+</tr>
+<tr>
+<td><strong>Total constraints</strong></td>
+<td><strong>$12$</strong></td>
+<td>$6 + 5 + 1 = 12$</td>
+</tr>
+<tr>
+<td><strong>Net DOF</strong></td>
+<td><strong>$0$</strong></td>
+<td>Motion fully determined; dynamic solver computes generalized constraint forces</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Internally, <code>msim-core</code> stores 7 position coordinates $[x, y, z, e_0, e_1, e_2, e_3]^T$ and </em><em>6 body-frame quasi-velocities</em><em> $[\dot{x}, \dot{y}, \dot{z}, \omega'_x, \omega'_y, \omega'_z]^T$ per spatial body—with 6 columns per body in $\mathbf{C}_{\mathbf{q}}$—and integrates $\dot{\mathbf{p}} = \frac{1}{2}\mathbf{L}^T\boldsymbol{\omega}'$ directly so unit quaternion norm is preserved kinematically without adding an explicit $\mathbf{p}^T\mathbf{p} - 1 = 0$ constraint row.)</em></p>
+<hr />
+<h2 id="3-motion-profile-euler-parameter-kinematics">3. Motion Profile &amp; Euler-Parameter Kinematics<a class="headerlink" href="#3-motion-profile-euler-parameter-kinematics" title="Permanent link">&para;</a></h2>
+<h3 id="motion-driver-specification">Motion Driver Specification<a class="headerlink" href="#motion-driver-specification" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Driver Name</th>
+<th>Target Body</th>
+<th>Driven Coordinate</th>
+<th>Symbolic Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gimbal_e1_drive</code></td>
+<td><code>gimbal_rotor</code></td>
+<td><code>e1</code></td>
+<td><code>sin(0.5*(0.75*(1 - cos(2.0*t))))</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="understanding-e_1-u_x-sintheta2">Understanding $e_1 = u_x \sin(\theta/2)$<a class="headerlink" href="#understanding-e_1-u_x-sintheta2" title="Permanent link">&para;</a></h3>
+<p>For a rigid body rotating by angle $\theta(t)$ about a fixed unit axis $\mathbf{u} = [u_x, u_y, u_z]^T$, its unit quaternion (Euler parameters) is:</p>
+<p>$$
+\mathbf{p}(t) = \begin{bmatrix} e_0 \\ e_1 \\ e_2 \\ e_3 \end{bmatrix} = \begin{bmatrix} \cos(\theta/2) \\ u_x \sin(\theta/2) \\ u_y \sin(\theta/2) \\ u_z \sin(\theta/2) \end{bmatrix}
+$$</p>
+<p>Because <code>trunnion_axis</code> aligns the rotation axis strictly along $+X$ ($\mathbf{u} = [1, 0, 0]^T$), we have $e_2(t) = e_3(t) = 0$, $e_0(t) = \cos(\theta(t)/2)$, and:</p>
+<p>$$
+e_1(t) = \sin\!\left(\frac{\theta(t)}{2}\right)
+$$</p>
+<p>Comparing directly against the driver expression reveals the underlying physical gimbal angle profile:</p>
+<p>$$
+\theta(t) = 0.75\left(1 - \cos(2.0\,t)\right) \in [0,\; 1.5]\text{ rad} \quad \left(0^\circ \text{ to } 85.94^\circ\right)
+$$</p>
+<h3 id="analytical-1st-2nd-derivatives">Analytical 1st &amp; 2nd Derivatives<a class="headerlink" href="#analytical-1st-2nd-derivatives" title="Permanent link">&para;</a></h3>
+<p>For the physical angle $\theta(t)$:</p>
+<p>$$
+\omega_x(t) = \dot{\theta}(t) = 1.5\sin(2t) \in [-1.5,\; +1.5]\text{ rad/s}, \qquad \alpha_x(t) = \ddot{\theta}(t) = 3.0\cos(2t) \in [-3.0,\; +3.0]\text{ rad/s}^2
+$$</p>
+<p>And for the driven Euler parameter $e_1(t) = \sin(\theta(t)/2)$:</p>
+<p>$$
+\dot{e}_1(t) = \frac{1}{2}\cos\!\left(\frac{\theta(t)}{2}\right)\dot{\theta}(t) = \frac{3}{4}\sin(2t)\cos\!\left(0.375(1 - \cos 2t)\right)
+$$</p>
+<p>$$
+\ddot{e}_1(t) = \frac{1}{2}\cos\!\left(\frac{\theta(t)}{2}\right)\ddot{\theta}(t) - \frac{1}{4}\sin\!\left(\frac{\theta(t)}{2}\right)\dot{\theta}(t)^2
+$$</p>
+<p>Because $\theta(0) = 0$ and $\dot{\theta}(0) = 0$, both $e_1(0) = 0$ and $\dot{e}_1(0) = 0$, guaranteeing zero initial position and velocity constraint error. Moreover, because $|\theta(t)| \le 1.5\text{ rad} &lt; \pi$, $\cos(\theta/2) \ge \cos(0.75) \approx 0.7317 &gt; 0$ everywhere—keeping the driver Jacobian $\partial e_1/\partial\theta = \frac{1}{2}\cos(\theta/2)$ strictly bounded away from zero!</p>
+<blockquote>
+<p><strong>Caution on Driving Single Euler Parameters:</strong> Driving $e_1 = \sin(\theta/2)$ becomes singular if $\theta$ reaches $\pm \pi$ ($180^\circ$), where $\cos(\theta/2) = 0$ and $\partial e_1/\partial\theta = 0$. Keep single-component quaternion drives strictly within $|\theta| &lt; \pi$.</p>
+</blockquote>
+<hr />
+<h2 id="4-governing-equations-generalized-effort">4. Governing Equations &amp; Generalized Effort<a class="headerlink" href="#4-governing-equations-generalized-effort" title="Permanent link">&para;</a></h2>
+<p>For pure rotation about the body/world $+X$ axis with CG at the trunnion pivot, Euler's rotational equation of motion is:</p>
+<p>$$
+\tau_x(t) = I_{xx}\ddot{\theta}(t) = 0.04 \times 3.0\cos(2t) = 0.12\cos(2t)\text{ N}\cdot\text{m}
+$$</p>
+<p>How does this physical torque relate to the reported generalized driver effort $Q_{e_1} = -\lambda_{e_1}$ (<code>gimbal_e1_drive.driver_effort.value</code>, matching <code>msim-core</code>'s $+\mathbf{\Phi}_{\mathbf{q}}^T\boldsymbol{\lambda}$ sign convention)? By the principle of virtual work:</p>
+<p>$$
+\delta W = \tau_x\,\delta\theta = Q_{e_1}\,\delta e_1 = -\lambda_{e_1}\,\delta e_1
+$$</p>
+<p>Substituting $\delta e_1 = \frac{1}{2}\cos(\theta/2)\,\delta\theta = \frac{1}{2}e_0\,\delta\theta$ yields $\tau_x = \frac{1}{2}e_0\,Q_{e_1} = -\frac{1}{2}e_0\,\lambda_{e_1}$, or inversely:</p>
+<p>$$
+Q_{e_1}(t) = -\lambda_{e_1}(t) = \frac{2\,\tau_x(t)}{e_0(t)} = \frac{2\,I_{xx}\,\ddot{\theta}(t)}{\cos(\theta(t)/2)}
+$$</p>
+<p>Checking two exact instants against the verified simulation:</p>
+<ul>
+<li><strong>At $t = 0\text{ s}$:</strong> $\theta = 0$, $\cos(0) = 1$, $\ddot{\theta}(0) = +3.0\text{ rad/s}^2$:
+  $$Q_{e_1}(0) = \frac{2(0.04)(3.0)}{1.0} = +0.24$$</li>
+<li><strong>At $t = \pi/2 \approx 1.571\text{ s}$:</strong> $\theta = 1.5\text{ rad}$, $\cos(0.75) = 0.73169$, $\ddot{\theta}(\pi/2) = -3.0\text{ rad/s}^2$:
+  $$Q_{e_1}(\pi/2) = \frac{2(0.04)(-3.0)}{0.73169} = -0.3280$$</li>
+</ul>
+<p>Notice why $|Q_{e_1}|$ is larger at peak deflection ($0.328$) than at $\theta = 0$ ($0.24$) even though the physical torque amplitude $|\tau_x| = 0.12\text{ N}\cdot\text{m}$ is symmetric: the $1/\cos(\theta/2)$ Jacobian factor amplifies the generalized coordinate effort as $\theta$ increases!</p>
+<p>The instantaneous rotational kinetic energy equals the cumulative external work done by the gimbal drive:</p>
+<p>$$
+T(t) = \frac{1}{2}I_{xx}\omega_x(t)^2 = 0.02\left(1.5\sin 2t\right)^2 = 0.045\sin^2(2t)\text{ J}
+$$</p>
+<p>At $t = 4.0\text{ s}$, $\omega_x(4) = 1.5\sin(8) = 1.4840\text{ rad/s}$, giving $T(4) = 0.02(1.4840)^2 = 0.0440\text{ J}$.</p>
+<hr />
+<h2 id="5-gui-inspection-simulation-walkthrough">5. GUI Inspection &amp; Simulation Walkthrough<a class="headerlink" href="#5-gui-inspection-simulation-walkthrough" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Open the Example:</strong> Choose <strong>File &gt; Examples &gt; Drivers &gt; Spatial Gimbal Driver</strong> (<code>drivers/spatial_gimbal_driver.msim</code>).</li>
+<li><strong>Inspect 3D Settings:</strong> In <strong>Simulation Settings</strong>, verify <code>dimension = spatial</code>, <code>analysis = dynamic</code>, <code>dt = 0.01 s</code>, <code>end_time = 4.0 s</code>, and gentler spatial Baumgarte gains (<code>alpha = 1</code>, <code>beta = 1</code>).</li>
+<li><strong>Inspect Joint &amp; Quaternion Driver:</strong></li>
+<li>Select <code>trunnion_axis</code> and confirm $\mathbf{q}_i = \mathbf{q}_j = [1, 0, 0]$.</li>
+<li>Select <code>gimbal_e1_drive</code> and confirm <strong>Coordinate</strong> is <code>e1</code> with <strong>Expression</strong> <code>sin(0.5*(0.75*(1 - cos(2.0*t))))</code>.</li>
+<li><strong>Validate &amp; Run:</strong> Click <strong>Validate</strong> (confirm <strong>0 DOF</strong>, 12 coordinates, 12 constraints) and press <strong>Play</strong> (<code>Space</code>). Orbit the 3D viewport to see the rotor smoothly pitch between $0^\circ$ and $85.94^\circ$ about the $+X$ trunnion axis.</li>
+<li><strong>Inspect Quaternion &amp; Angular Velocity Plots:</strong> Plot:</li>
+<li><code>gimbal_rotor.position.e1</code> vs. <code>gimbal_e1_drive.driver_target.value</code> (exact overlap over $[0, 0.6816]$),</li>
+<li><code>gimbal_rotor.velocity.wx</code> (clean sinusoid $\pm 1.5\text{ rad/s}$, with <code>wy</code> and <code>wz</code> identically $0$),</li>
+<li><code>gimbal_e1_drive.driver_effort.value</code> (asymmetric generalized effort ranging from $-0.328$ to $+0.24$).</li>
+</ol>
+<hr />
+<h2 id="6-verified-simulation-results">6. Verified Simulation Results<a class="headerlink" href="#6-verified-simulation-results" title="Permanent link">&para;</a></h2>
+<p>Verified via headless execution (<code>msim-editor --headless</code>) with <code>dt = 0.01 s</code>, <code>end_time = 4.0 s</code>, Baumgarte <code>alpha = 1</code>, <code>beta = 1</code>:</p>
+<ul>
+<li><strong>Run Status:</strong> <code>finished</code>, <code>400 / 400</code> steps (<code>401</code> samples, <code>0</code> invalid samples, <code>128</code> signals recorded).</li>
+<li><strong>Final-Step Max Constraint Residual:</strong> position $= 4.6851 \times 10^{-14}$, velocity $= 4.2188 \times 10^{-15}$.</li>
+<li><strong>Energy Summary:</strong></li>
+<li>Kinetic Energy: $0 \to 0.0440\text{ J}$ (matches exact $0.04404\text{ J}$)</li>
+<li>Potential / Elastic / Dissipated Energy: $0\text{ J}$</li>
+<li>External Work: $0 \to 0.0440\text{ J}$</li>
+<li>Energy Balance Drift: $5.9999 \times 10^{-6}\text{ J}$</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Unit</th>
+<th>Start</th>
+<th>End ($t = 4.0\text{ s}$)</th>
+<th>Min</th>
+<th>Max</th>
+<th>Mean</th>
+<th>RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gimbal_rotor.position.x, y, z</code></td>
+<td><code>length</code> (m)</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td><code>gimbal_rotor.position.e1</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$0.4165$</td>
+<td>$0$</td>
+<td>$0.6816$</td>
+<td>$0.3110$</td>
+<td>$0.3913$</td>
+</tr>
+<tr>
+<td><code>gimbal_rotor.velocity.wx</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td>$0$</td>
+<td>$1.4840$</td>
+<td>$-1.5$</td>
+<td>$1.5$</td>
+<td>$0.2161$</td>
+<td>$1.0701$</td>
+</tr>
+<tr>
+<td><code>gimbal_rotor.velocity.wy, wz</code></td>
+<td><code>angular_velocity</code> (rad/s)</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td><code>gimbal_e1_drive.driver_target.value</code></td>
+<td><code>none</code></td>
+<td>$0$</td>
+<td>$0.4165$</td>
+<td>$0$</td>
+<td>$0.6816$</td>
+<td>$0.3110$</td>
+<td>$0.3913$</td>
+</tr>
+<tr>
+<td><code>gimbal_e1_drive.driver_effort.value</code></td>
+<td><code>none</code></td>
+<td>$0.24$</td>
+<td>$-0.0384$</td>
+<td>$-0.3280$</td>
+<td>$0.24$</td>
+<td>$0.0134$</td>
+<td>$0.1908$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-experiments-to-try">7. Experiments to Try<a class="headerlink" href="#7-experiments-to-try" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Recover Physical Torque Using an Expression Signal Block:</strong> In the <strong>Diagram</strong> tab, tap <code>gimbal_rotor.position.e0</code> (<code>u1</code>) and <code>gimbal_e1_drive.driver_effort.value</code> (<code>u2</code>) into an <code>expression</code> block with formula <code>0.5*u1*u2</code>. Run and plot the block output—the asymmetric generalized effort $[-0.328, +0.24]$ collapses into the exact symmetric physical torque $0.12\cos(2t)\text{ N}\cdot\text{m}$!</li>
+<li><strong>Test Near the Quaternion Singularity ($\theta \to \pi$):</strong> Increase the amplitude factor <code>0.75</code> to <code>1.4</code> (so $\theta_{\max} = 2.8\text{ rad} \approx 160.4^\circ$ and $e_{1,\max} = \sin(1.4) \approx 0.985$). Observe how $Q_{e_1}$ grows steeply near peak deflection because $\cos(1.4) \approx 0.170$ becomes small.</li>
+<li><strong>Introduce Mass Imbalance Under Gravity:</strong> Offset <code>gimbal_rotor</code> initial position to <code>[0, -0.1, 0]</code> and shift <code>trunnion_axis</code> local <code>pj</code> to <code>[0, 0.1, 0]</code> (keeping the pivot at the world origin). Re-run and observe the gravitational pendulum torque superimposed onto the inertial gimbal effort, along with oscillating potential energy.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../smooth_step_positioning/" class="btn btn-neutral float-left" title="Smooth Step Positioning"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../controls/pid_pendulum_control/" class="btn btn-neutral float-right" title="PID Pendulum Control">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../smooth_step_positioning/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../controls/pid_pendulum_control/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../../..";</script>
+    <script src="../../../../js/theme_extra.js"></script>
+    <script src="../../../../js/theme.js"></script>
+      <script src="../../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../../javascripts/mermaid.js"></script>
+      <script src="../../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
