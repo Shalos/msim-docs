@@ -121,6 +121,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -297,7 +299,7 @@
 <ol>
 <li><strong><a href="mathlib/"><code>msim-mathlib</code></a></strong> (<code>v0.6.1</code>) — zero-dependency, column-major linear algebra, 2D/3D rotation conversions, dense direct solvers, fixed-step RK4 integration, and composite quadrature (<code>namespace ml</code>).</li>
 <li><strong><a href="msim-core/"><code>msim-core</code></a></strong> (<code>v0.7.1</code>) — headless 2D planar and 3D spatial constrained multibody dynamics and kinematics kernel built directly on <code>msim-mathlib</code> (<code>namespace msim</code>, <code>msim::planar</code>, <code>msim::spatial</code>).</li>
-<li><strong><a href="msim-gui/"><code>msim-gui</code></a></strong> (<code>v0.1.0</code>) — interactive Vulkan PBR desktop editor, ECS scene and file formats, Jolt narrow-phase penalty collision, signal-block dataflow engine, deterministic Lua 5.4 sandbox, JSON-RPC / MCP agent interface, and self-contained standalone simulator runtime (<code>namespace mse</code>, <code>mse::protocol</code>, <code>mse::editor</code>, <code>mse::runtime</code>).</li>
+<li><strong><a href="msim-gui/"><code>msim-gui</code></a></strong> (<code>v0.1.0</code>) — interactive Vulkan PBR desktop editor, ECS scene and file formats, Jolt narrow-phase penalty collision, signal-block dataflow engine with external I/O sinks, deterministic Lua 5.4 sandbox, JSON-RPC / MCP agent interface, self-contained standalone simulator runtime, and embeddable C99/C++ <code>msim_sdk</code> shared library (<code>namespace mse</code>, <code>mse::protocol</code>, <code>mse::editor</code>, <code>mse::runtime</code>, <code>msim</code>).</li>
 </ol>
 <p>Each layer can be built, tested, and consumed independently, while sharing a unified <strong>bit-for-bit IEEE-754 determinism</strong> and <strong>zero-allocation hot-path</strong> engineering contract.</p>
 <hr />
@@ -333,10 +335,10 @@
 <tr>
 <td><code>msim-gui</code></td>
 <td><code>v0.1.0</code></td>
-<td><code>mse_engine</code>, <code>mse_protocol</code>, <code>mse_corejson</code>, <code>mse_editorlib</code>, <code>mse_runtimelib</code> (<code>STATIC</code>); <code>msim-editor</code>, <code>msim-runtime</code>, <code>msimctl</code> (<code>EXECUTABLE</code>)</td>
-<td><code>mse</code>, <code>mse::protocol</code>, <code>mse::editor</code>, <code>mse::runtime</code></td>
+<td><code>mse_engine</code>, <code>mse_protocol</code>, <code>mse_corejson</code>, <code>mse_editorlib</code>, <code>mse_runtimelib</code> (<code>STATIC</code>); <code>msim_sdk</code> (<code>SHARED</code>); <code>msim-editor</code>, <code>msim-runtime</code>, <code>msimctl</code> (<code>EXECUTABLE</code>)</td>
+<td><code>mse</code>, <code>mse::protocol</code>, <code>mse::editor</code>, <code>mse::runtime</code>, <code>msim</code></td>
 <td>—</td>
-<td>EnTT scene &amp; reflection, <code>.msim</code>/<code>.msimb</code>/<code>.msimres</code>/<code>.msimpak</code> formats, Jolt contact, <code>ForceSystem</code>, 33 signal blocks, Lua 5.4 sandbox, Vulkan/NVRHI PBR renderer, 18-panel editor, JSON-RPC/MCP server, standalone exporter</td>
+<td>EnTT scene &amp; reflection, <code>.msim</code>/<code>.msimb</code>/<code>.msimres</code>/<code>.msimpak</code> formats, Jolt contact, 5-layer external forces &amp; <code>ForceSystem</code>, 37 signal blocks (incl. File/Socket/MQTT/ROS 2 sinks &amp; live <code>ScopeRing</code>), Lua 5.4 sandbox, Vulkan/NVRHI PBR renderer, 19-panel editor (190 commands, docked Export tab), JSON-RPC/MCP server, standalone &amp; C/C++ SDK exporter</td>
 </tr>
 </tbody>
 </table>
@@ -361,15 +363,16 @@
     subgraph L3[&quot;Repository 3: msim-gui (v0.1.0)&quot;]
         subgraph ENG[&quot;mse_engine (namespace mse)&quot;]
             direction TB
-            DATA[&quot;Data &amp; Simulation Branch\ncore -&gt; scene -&gt; asset -&gt; physics (Jolt)\n-&gt; sim (modelbuild, jacobian, ForceSystem)\n-&gt; analysis (signals, FFT, BlockRun)\n-&gt; script (Lua 5.4 sandbox)&quot;]
+            DATA[&quot;Data &amp; Simulation Branch\ncore (incl. NetSocket) -&gt; scene -&gt; asset -&gt; physics (Jolt)\n-&gt; sim (modelbuild, jacobian, ForceSystem, 5 force layers)\n-&gt; analysis (signals, FFT, BlockRun: 37 blocks, ScopeRing, I/O sinks)\n-&gt; script (Lua 5.4 sandbox)&quot;]
             REND[&quot;Rendering &amp; App Branch\ncore -&gt; scene -&gt; asset\n-&gt; render (Vulkan / NVRHI PBR, FrameGraph)\n-&gt; app (GLFW, Dear ImGui, Theme)&quot;]
         end
 
         PROTO[&quot;mse_protocol (namespace mse::protocol)\nLineFramer, Base64, AF_UNIX sockets&quot;]
         CJSON[&quot;mse_corejson (namespace mse)\nStandalone JSON helpers&quot;]
 
-        EDLIB[&quot;mse_editorlib (namespace mse::editor)\nEditorSession, CommandRegistry, UndoStack,\n18 Panels, Diagram, ImPlot, RpcServer,\nMcpServer, TransportHub, Exporter&quot;]
-        RTLIB[&quot;mse_runtimelib (namespace mse::runtime)\nRuntimePlayer, PlayerLayer,\nPackReader / PackFileSource&quot;]
+        EDLIB[&quot;mse_editorlib (namespace mse::editor)\nEditorSession, 190 Commands, UndoStack,\n19 Panels (incl. Export), Diagram, ImPlot,\nRpcServer, McpServer, TransportHub, Exporters&quot;]
+        RTLIB[&quot;mse_runtimelib (namespace mse::runtime)\nRuntimePlayer, PlayerLayer (HUD &amp; Scrub),\nHeadless Real-Time, PackReader / PackFileSource&quot;]
+        SDKLIB[&quot;msim_sdk (SHARED, -fPIC, hidden visibility)\nPure C99 ABI (46 functions) + C++17+ msim::Model&quot;]
 
         EDBIN[&quot;msim-editor\n(Desktop &amp; Headless GUI)&quot;]
         RTBIN[&quot;msim-runtime\n(Standalone Exported Player)&quot;]
@@ -377,6 +380,7 @@
     end
 
     CLIENTS[&quot;External Automation\nAI Agents (MCP 2025-06-18)\nJSON-RPC 2.0 Scripts (stdio / AF_UNIX)&quot;]
+    HOSTAPP[&quot;Host C / C++ Applications\n(msim_sdk.h / msim_sdk.hpp &amp;\nexport.library CMake projects)&quot;]
 
     CORE --&gt;|&quot;FetchContent (v0.7.1)\nPRIVATE link (only modelbuild.cpp &amp; jacobian.cpp)&quot;| DATA
     DATA --&gt; EDLIB
@@ -388,13 +392,16 @@
     DATA --&gt; RTLIB
     REND --&gt; RTLIB
     RTLIB --&gt; RTBIN
+    RTLIB --&gt; SDKLIB
 
     PROTO --&gt; CTLBIN
     CJSON --&gt; CTLBIN
 
     CTLBIN --&gt;|&quot;AF_UNIX JSON-RPC&quot;| EDBIN
     CLIENTS --&gt;|&quot;stdio / MCP / AF_UNIX&quot;| EDBIN
+    HOSTAPP --&gt;|&quot;C99 / C++17+ ABI&quot;| SDKLIB
     EDBIN -.-&gt;|&quot;Byte-for-byte copy +\n[.msimpak][32B trailer]&quot;| RTBIN
+    EDBIN -.-&gt;|&quot;export.library bundles\nsdk/ + typed wrappers&quot;| SDKLIB
 </code></pre>
 <hr />
 <h2 id="cmake-fetchcontent-wiring-build-time-contracts">CMake <code>FetchContent</code> Wiring &amp; Build-Time Contracts<a class="headerlink" href="#cmake-fetchcontent-wiring-build-time-contracts" title="Permanent link">&para;</a></h2>
@@ -453,8 +460,8 @@
 </tr>
 <tr>
 <td><strong>Runtime vs. Editor firewall</strong></td>
-<td><code>mse_runtimelib</code> links <code>mse_engine</code> only — no <code>editor/</code>, no <code>mse_protocol</code>, no <code>implot</code>, no Lucide icons, and zero filesystem scene reads (all assets come exclusively through <code>PackFileSource</code>).</td>
-<td>Exported standalone simulators remain compact (~8.33 MB stripped on Linux GCC 15 Release) and execute bit-for-bit identically to <code>msim-editor</code>.</td>
+<td><code>mse_runtimelib</code> links <code>mse_engine</code> only — no <code>editor/</code>, no <code>mse_protocol</code>, no <code>implot</code>, no Lucide icons, and zero filesystem scene reads (all assets come exclusively through <code>PackFileSource</code>). <code>msim_sdk</code> links <code>mse_runtimelib</code> privately with <code>-fPIC</code>, hidden symbol visibility, and <code>-Wl,--exclude-libs,ALL</code> (Linux / non-Apple Unix), exposing only 46 <code>extern "C"</code> ABI functions.</td>
+<td>Exported standalone simulators remain compact (~8.33 MB stripped on Linux GCC 15 Release), host C/C++ programs link cleanly against <code>msim_sdk</code> without C++ ABI coupling, and editor, runtime, and SDK execute bit-for-bit identically.</td>
 </tr>
 </tbody>
 </table>
@@ -462,20 +469,20 @@
 <h2 id="end-to-end-dataflow-trace-of-a-simulation-step">End-to-End Dataflow Trace of a Simulation Step<a class="headerlink" href="#end-to-end-dataflow-trace-of-a-simulation-step" title="Permanent link">&para;</a></h2>
 <p>To see how all three repositories cooperate at runtime, trace a complete lifecycle from an interactive edit or agent command through a single dynamic simulation step and back onto the screen.</p>
 <pre><code class="language-mermaid">sequenceDiagram
-    participant User as Editor UI / msimctl / MCP
-    participant Cmd as CommandRegistry &amp; UndoStack
-    participant Scene as EnTT Scene (Document)
+    participant User as Editor UI / msimctl / MCP / msim_sdk Host
+    participant Cmd as CommandRegistry / RuntimePlayer
+    participant Scene as EnTT Scene (Document or Pack)
     participant Runner as mse::SimRunner (Scene::Clone)
     participant Build as modelbuild.cpp (mse::SimModel)
     participant Core as msim-core (SimEnvironment)
     participant Math as msim-mathlib (RK4, LU, Cholesky)
-    participant Hooks as PhysicsWorld (Jolt) / ForceSystem / Lua / BlockRun
-    participant Rec as SimRecording &amp; ResultsCache
-    participant View as ImPlot / Matrices / Vulkan Viewport
+    participant Hooks as PhysicsWorld / ForceSystem / Lua / BlockRun
+    participant Rec as SimRecording / ScopeRing / External Sinks
+    participant View as ImPlot / Matrices / Vulkan Viewport / Host
 
-    User-&gt;&gt;Cmd: Edit property or invoke sim.run
-    Cmd-&gt;&gt;Scene: Apply SceneEdit (records UndoStack, bumps ModelSerial)
-    Cmd-&gt;&gt;Runner: startScriptedRun(Scene)
+    User-&gt;&gt;Cmd: Edit property, invoke sim.run, or msim_step()
+    Cmd-&gt;&gt;Scene: Apply SceneEdit (UndoStack) or set SDK params / Layer-5 wrenches
+    Cmd-&gt;&gt;Runner: startScriptedRun(Scene, infinite, record, outputs)
     Runner-&gt;&gt;Build: prepareStartScene() + applyBindings() -&gt; SimModel::Create()
     Build-&gt;&gt;Core: Populate bodies, joints, drivers, SDAs -&gt; SimBegin()
     Note over Core: recordCqPattern() + recordFreeSystem() (resting fixed-body elimination)
@@ -493,23 +500,24 @@
         end
         Core--&gt;&gt;Build: Updated state (q, qd, Y, t)
         Runner-&gt;&gt;Hooks: 1. UpdateContacts() — Jolt narrow-phase + penalty law
-        Hooks-&gt;&gt;Build: SetContactForce()
+        Hooks-&gt;&gt;Build: SetContactForce() [Layer 1]
         Runner-&gt;&gt;Hooks: 2. UpdateForces() — ForceSystem (drag, bushing, friction, torsion)
-        Hooks-&gt;&gt;Build: SetElementForce()
-        Runner-&gt;&gt;Hooks: 3. SimRunHooks::OnStep() — ScriptRun (Lua) then BlockRun (33 blocks + actuators)
-        Hooks-&gt;&gt;Build: SetScriptForce() / SetBlockForce() / setRunParameter()
-        Note over Build: ApplyTotalForce() sums touched layers -&gt; msim::Simulation::SetBodyForce()
-        Runner-&gt;&gt;Rec: SimModel::WriteFrame() via EvaluateResults() -&gt; SimRecording
+        Hooks-&gt;&gt;Build: SetElementForce() [Layer 4]
+        Runner-&gt;&gt;Hooks: 3. SimRunHooks::OnStep() — ScriptRun (Lua) then BlockRun (37 blocks)
+        Hooks-&gt;&gt;Build: SetScriptForce() [L2] / SetBlockForce() [L3] / setRunParameter()
+        Note over Build: ApplyTotalForce() sums base load + touched layers 1..5 (incl. SDK SetExternalForce)
+        Hooks-&gt;&gt;Rec: Push live ScopeRing (2048 samples) &amp; emit File / Socket / MQTT / ROS 2 sinks
+        Runner-&gt;&gt;Rec: If IsRecording(): SimModel::WriteFrame() -&gt; SimRecording (else O(1) memory)
     end
+    Note over Runner,Rec: On terminal transition (or SetInfinite(false) past EndTime): OnRunFinish() flushes &amp; closes sinks
 
-    Rec-&gt;&gt;View: ResultsCache memoizes signals, POI kinematics, FFT &amp; matrix tables
-    View-&gt;&gt;User: FrameGraph PBR render + mechanism shapes/wires + ImPlot curves
+    Rec-&gt;&gt;View: ResultsCache / ScopeRing fallback / msim_get_signal_value() -&gt; Viewport, ImPlot &amp; Host
 </code></pre>
 <h3 id="step-by-step-breakdown">Step-by-Step Breakdown<a class="headerlink" href="#step-by-step-breakdown" title="Permanent link">&para;</a></h3>
 <ol>
 <li>
-<p><strong>Authoring &amp; Command Dispatch (<code>mse::editor</code>)</strong>
-   Every UI click, gizmo drag, property edit, or remote JSON-RPC / MCP call executes a registered command in <code>CommandRegistry</code> (~185 commands). Mutations are applied as primitive <code>SceneEdit</code> records on the EnTT-backed <code>Scene</code> and pushed to <code>UndoStack</code>, advancing <code>StateSerial</code>, <code>DocumentSerial</code>, and <code>ModelSerial</code> (which marks any prior results stale).</p>
+<p><strong>Authoring, Command Dispatch &amp; SDK Host Control (<code>mse::editor</code>, <code>mse::runtime</code>, <code>msim_sdk</code>)</strong>
+   In <code>msim-editor</code>, every UI click, gizmo drag, property edit, or remote JSON-RPC / MCP call executes a registered command in <code>CommandRegistry</code> (<strong>190 commands</strong> across <strong>19 panels</strong>, including the docked <code>Export</code> tab). Mutations are applied as primitive <code>SceneEdit</code> records on the EnTT-backed <code>Scene</code> and pushed to <code>UndoStack</code>, advancing <code>StateSerial</code>, <code>DocumentSerial</code>, and <code>ModelSerial</code> (which marks any prior results stale). Outside the editor, <code>msim-runtime</code> (windowed with interactive playback HUD/scrubbing or headless real-time) and host C/C++ programs linking <code>msim_sdk</code> drive the exact same <code>RuntimePlayer</code> and <code>SimRunner</code> lifecycle from cooked <code>.msimpak</code> packs or embedded byte arrays.</p>
 </li>
 <li>
 <p><strong>Model Compilation (<code>engine/src/sim/modelbuild.cpp</code>)</strong>
@@ -537,17 +545,18 @@
    $$</p>
 <p>where $\boldsymbol{\gamma}^* = \boldsymbol{\gamma} - 2\alpha\dot{\mathbf{C}} - \beta^2\mathbf{C}$ applies Baumgarte stabilization. Whenever the diagonal mass matrix $\mathbf{M}$ is finite and nonzero, <code>msim::schurSolve</code> reduces the $(B + J) \times (B + J)$ saddle-point KKT system to the $J \times J$ Schur complement $\mathbf{W} = \mathbf{C_q}\mathbf{M}^{-1}\mathbf{C_q}^T$, dispatching by constraint count $J$ to <code>ml::LU</code> ($J &lt; 12$) or lower-triangular <code>ml::Cholesky</code> ($J \ge 12$), followed by one step of augmented iterative refinement reusing the same factorization. If any mass is zero or $\mathbf{W}$ fails the <code>1e-12</code> pivot check, it falls back seamlessly to factoring the full augmented KKT matrix via <code>ml::LU</code>.</p>
 <ol>
-<li><strong>Post-Step Extensions &amp; Four-Layer External Forces (<code>mse::physics</code>, <code>mse::sim</code>, <code>mse::script</code>, <code>mse::analysis</code>)</strong>
+<li><strong>Post-Step Extensions, Five-Layer External Forces &amp; External Output Sinks (<code>mse::physics</code>, <code>mse::sim</code>, <code>mse::script</code>, <code>mse::analysis</code>)</strong>
    After the core DAE substep loop completes, <code>SimRunner::StepOnce()</code> runs the coupled subsystems in fixed deterministic order:</li>
-<li><strong>Jolt Narrow-Phase Collision &amp; Penalty Contact (<code>UpdateContacts</code>):</strong> Updates normalized double-to-single localized collider poses in <code>PhysicsWorld</code>, logs <code>BEGIN</code>/<code>END</code> contact events, and computes series-stiffness penalty forces with $0.85\,h\,v$ depth lookahead (<code>SetContactForce</code>).</li>
-<li><strong>Multibody Force Elements (<code>UpdateForces</code>):</strong> Evaluates enabled <code>ForceComponent</code> wrenches — applied forces/torques, torsional spring-dampers, 6-DOF bushings, aerodynamic drag, and regularized Coulomb/viscous friction (<code>SetElementForce</code>).</li>
-<li><strong>Run Hooks (<code>SimRunHooks::OnStep</code>):</strong> Runs <code>ScriptRun</code> first (Lua 5.4 <code>on_collision_begin</code>/<code>end</code>, <code>on_fixed_update(dt)</code>, <code>SetScriptForce</code>), then <code>BlockRun</code> second (33 signal block kinds in Kahn topological order, actuating forces via <code>SetBlockForce</code>, spring-dampers via <code>SetSpringDamper</code>, or parameters via <code>setRunParameter</code>).</li>
+<li><strong>Jolt Narrow-Phase Collision &amp; Penalty Contact (<code>UpdateContacts</code>):</strong> Updates normalized double-to-single localized collider poses in <code>PhysicsWorld</code>, logs <code>BEGIN</code>/<code>END</code> contact events (only when recording is enabled), and computes series-stiffness penalty forces with $0.85\,h\,v$ depth lookahead (<code>SetContactForce</code> — Layer 1).</li>
+<li><strong>Multibody Force Elements (<code>UpdateForces</code>):</strong> Evaluates enabled <code>ForceComponent</code> wrenches — applied forces/torques, torsional spring-dampers, 6-DOF bushings, aerodynamic drag, and regularized Coulomb/viscous friction (<code>SetElementForce</code> — Layer 4).</li>
+<li><strong>Run Hooks (<code>SimRunHooks::OnStep</code>):</strong> Runs <code>ScriptRun</code> first (Lua 5.4 <code>on_collision_begin</code>/<code>end</code>, <code>on_fixed_update(dt)</code>, <code>SetScriptForce</code> — Layer 2), then <code>BlockRun</code> second (<strong>37 signal block kinds</strong> in Kahn topological order, actuating forces via <code>SetBlockForce</code> — Layer 3, spring-dampers via <code>SetSpringDamper</code>, or parameters via <code>setRunParameter</code>). At the end of every pass, <code>BlockRun</code> pushes latest values into each <code>SCOPE</code> block's pre-allocated 2048-sample <strong><code>ScopeRing</code></strong> and emits decimated frames from the 4 external output sinks (<code>file_output</code>, <code>socket_output</code>, <code>mqtt_output</code>, <code>ros2_output</code>) with zero steady-state heap allocations.</li>
+<li><strong>Host / SDK External Wrenches (Layer 5):</strong> Embedders using <code>RuntimePlayer</code> or <code>msim_sdk</code> (<code>msim_set_body_force</code>, <code>msim_set_body_torque</code>) inject live external wrenches via <code>SimModel::SetExternalForce</code> / <code>SetExternalTorque</code>.</li>
 <li>
-<p><strong>Additive Force Composition (<code>ApplyTotalForce</code>):</strong> Sums only layers that have been touched onto each body's constant load + gravity and writes the net wrench into <code>msim-core</code> via <code>msim::Simulation::SetBodyForce</code>. Models without extra layers skip untouched additions completely and step <strong>bit-for-bit identically</strong> to standalone <code>msim-core</code>.</p>
+<p><strong>Additive Force Composition (<code>ApplyTotalForce</code>):</strong> Sums only touched layers (Layers 1–5) onto each body's constant load + gravity and writes the net wrench into <code>msim-core</code> via <code>msim::Simulation::SetBodyForce</code>. Models without extra layers skip untouched additions completely and step <strong>bit-for-bit identically</strong> to standalone <code>msim-core</code>.</p>
 </li>
 <li>
-<p><strong>Recording, Caching &amp; Rendering (<code>SimRecording</code>, <code>ResultsCache</code>, <code>SceneRenderer</code>)</strong>
-   <code>SimModel::WriteFrame()</code> queries <code>msim::Simulation::EvaluateResults()</code> and packs positions, velocities, accelerations, forces, multipliers, constraint residuals, joint reactions, spring-damper telemetry, force-element wrenches, and signal-block outputs into a block-allocated <code>SimRecording</code> (exportable as <code>.msimres</code> v1–v5 with per-section CRC-32). The editor's <code>ResultsCache</code> memoizes evaluated signal curves, point-of-interest kinematics, FFT spectra, and all six <code>SimMatrixKind</code> inspection tables, while the Vulkan/NVRHI <code>SceneRenderer</code> draws the live or playback scene copy through its declarative <code>FrameGraph</code>.</p>
+<p><strong>Infinite Play, Toggleable Recording, Live Telemetry &amp; Rendering (<code>SimRecording</code>, <code>ScopeRing</code>, <code>ResultsCache</code>, <code>SceneRenderer</code>)</strong>
+   Runs can operate in finite or <strong>Infinite Play</strong> mode (<code>GetTotalSteps() == 0</code>, continuing past <code>EndTime</code> until stopped or toggled off) and with <strong>dynamic recording</strong> toggled on or off mid-run (<code>sim.set_options</code>, toolbar/HUD toggles, or <code>msim_set_recording</code>). When recording is enabled, <code>SimModel::WriteFrame()</code> packs full solver frames into the block-allocated <code>SimRecording</code> (exportable as <code>.msimres</code> v1–v5 with per-section CRC-32, supporting tolerance-safe binary-search time lookup across burst segments; in infinite mode, buffer exhaustion auto-pauses recording instead of failing). When recording is disabled, <code>SimRunner</code> executes in $O(1)$ memory with zero per-step heap allocations while live <code>ScopeRing</code> buffers keep editor scope panels active and <code>msim_sdk</code> reads current-frame signals in $O(1)$ via <code>msim_get_signal_value()</code>. On every terminal transition, <code>SimRunHooks::OnRunFinish()</code> idempotently flushes and closes all external output sinks. The editor's <code>ResultsCache</code> memoizes evaluated signal curves, point-of-interest kinematics, FFT spectra, and all six <code>SimMatrixKind</code> inspection tables, while the Vulkan/NVRHI <code>SceneRenderer</code> draws the live or playback scene copy through its declarative <code>FrameGraph</code>.</p>
 </li>
 </ol>
 <hr />
@@ -555,7 +564,7 @@
 <ul>
 <li><strong><a href="mathlib/"><code>msim-mathlib</code> Internals</a></strong> — CMake build, Python bindings, <a href="mathlib/matrices-and-rotations/">Matrices &amp; Rotations</a>, and <a href="mathlib/solvers-and-integrators/">Linear Solvers, RK4 &amp; Quadrature</a>.</li>
 <li><strong><a href="msim-core/"><code>msim-core</code> Theory &amp; Engine Course</a></strong> — Seven-lecture graduate multibody dynamics manual deriving every equation in <code>msim-core</code> from first principles, including <a href="msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers &amp; Schur Reduction</a> and <a href="msim-core/07-software-architecture-and-api/">Lecture 7: C++ &amp; Python API</a>.</li>
-<li><strong><a href="msim-gui/"><code>msim-gui</code> Architecture</a></strong> — Deep dive into <code>mse_engine</code>, <a href="msim-gui/simulation-physics-signals/">Physics, Simulation Bridge &amp; Signal Blocks</a>, Lua sandboxing, Vulkan PBR rendering, and <a href="msim-gui/editor-protocol-runtime/">Editor, Agent Protocol &amp; Standalone Runtime</a>.</li>
+<li><strong><a href="msim-gui/"><code>msim-gui</code> Architecture</a></strong> — Deep dive into <code>mse_engine</code>, <a href="msim-gui/simulation-physics-signals/">Physics, Simulation Bridge &amp; Signal Blocks</a>, Lua sandboxing, Vulkan PBR rendering, <a href="msim-gui/external-io-and-sdk/">External Output Sinks &amp; C/C++ SDK</a>, and <a href="msim-gui/editor-protocol-runtime/">Editor, Agent Protocol &amp; Standalone Runtime</a>.</li>
 <li><strong><a href="../user-guide/"><code>msim-gui</code> User Guide</a></strong> — Practical handbook for building, analyzing, scripting, and exporting simulations, plus the <a href="../user-guide/examples/">43-Model Example Library</a>.</li>
 </ul>
               

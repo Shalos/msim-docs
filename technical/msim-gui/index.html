@@ -108,6 +108,10 @@
         </ul>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#3-strict-acyclic-module-layering">3. Strict Acyclic Module Layering</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#module-responsibilities-at-a-glance">Module Responsibilities at a Glance</a>
+    </li>
+        </ul>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#4-hard-isolation-boundaries-automated-enforcement">4. Hard Isolation Boundaries &amp; Automated Enforcement</a>
         <ul>
@@ -130,6 +134,8 @@
                 <li class="toctree-l2"><a class="reference internal" href="scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
@@ -312,12 +318,16 @@
 </ol>
 <hr />
 <h2 id="1-cmake-target-graph">1. CMake Target Graph<a class="headerlink" href="#1-cmake-target-graph" title="Permanent link">&para;</a></h2>
-<p><code>msim-gui</code> builds <strong>five static libraries</strong>, <strong>three executables</strong>, and a <strong>build-time notices generator</strong>, plus dedicated unit, end-to-end, render, window, fuzz, and static boundary-check test suites.</p>
+<p><code>msim-gui</code> builds <strong>five static libraries</strong>, <strong>one shared library (<code>msim_sdk</code>)</strong>, <strong>three executables</strong>, and a <strong>build-time notices generator</strong>, plus dedicated unit, end-to-end, render, window, fuzz, and static boundary-check test suites. Top-level <code>CMakeLists.txt</code> enables <code>CMAKE_POSITION_INDEPENDENT_CODE ON</code> (<code>-fPIC</code>) globally so static engine and third-party archives link cleanly into the shared <code>msim_sdk</code> library.</p>
 <pre><code class="language-mermaid">graph TD
     subgraph Executables
         ED_EXE[&quot;msim-editor&lt;br/&gt;(editor/app/main.cpp)&quot;]
         CTL_EXE[&quot;msimctl&lt;br/&gt;(msimctl/main.cpp)&quot;]
         RT_EXE[&quot;msim-runtime&lt;br/&gt;(runtime/app/main.cpp)&quot;]
+    end
+
+    subgraph SharedLibraries[&quot;Embeddable Shared SDK&quot;]
+        SDK_LIB[&quot;msim_sdk (SHARED)&lt;br/&gt;(runtime/src/msim_sdk.cpp)&lt;br/&gt;C99/C++17+ ABI, -fPIC, hidden visibility&quot;]
     end
 
     subgraph ProjectLibraries[&quot;Project Static Libraries&quot;]
@@ -340,9 +350,11 @@
 
     ED_EXE --&gt; ED_LIB
     ED_EXE -. &quot;post-build copy&lt;br/&gt;(export.runtime)&quot; .-&gt; RT_EXE
+    ED_EXE -. &quot;post-build stage sdk/&lt;br/&gt;(export.library)&quot; .-&gt; SDK_LIB
     CTL_EXE --&gt; PROTO_LIB
     CTL_EXE --&gt; JSON_LIB
     RT_EXE --&gt; RT_LIB
+    SDK_LIB --&gt; RT_LIB
 
     ED_LIB --&gt; ENG_LIB
     ED_LIB --&gt; PROTO_LIB
@@ -359,7 +371,7 @@
     ENG_LIB --&gt; DATA
 </code></pre>
 <blockquote>
-<p><strong>Note:</strong> Notice that <code>mse_runtimelib</code> and <code>msim-runtime</code> have <strong>no link path</strong> to <code>mse_editorlib</code>, <code>mse_protocol</code>, or <code>ImPlot</code>, and <code>msimctl</code> has <strong>no link path</strong> to <code>mse_engine</code>, Vulkan, or GLFW. <code>msim-editor</code> never links <code>msim-runtime</code>; instead, CMake copies the built <code>msim-runtime</code> executable next to <code>msim-editor</code> post-build so the exporter can bundle it byte-for-byte into self-contained applications.</p>
+<p><strong>Note:</strong> Notice that <code>mse_runtimelib</code>, <code>msim-runtime</code>, and <code>msim_sdk</code> have <strong>no link path</strong> to <code>mse_editorlib</code>, <code>mse_protocol</code>, or <code>ImPlot</code>, and <code>msimctl</code> has <strong>no link path</strong> to <code>mse_engine</code>, Vulkan, or GLFW. <code>msim-editor</code> never links <code>msim-runtime</code> or <code>msim_sdk</code>; instead, CMake copies <code>msim-runtime</code> and stages <code>sdk/</code> (<code>include/msim_sdk.h</code>, <code>include/msim_sdk.hpp</code>, and <code>lib/msim_sdk.*</code>) next to <code>msim-editor</code> post-build so <code>export.runtime</code> and <code>export.library</code> can bundle them directly. See <a href="external-io-and-sdk/">External Output Sinks &amp; C/C++ SDK</a> for the full <code>msim_sdk</code> ABI and staging details.</p>
 </blockquote>
 <h3 id="exact-cmake-target-matrix">Exact CMake Target Matrix<a class="headerlink" href="#exact-cmake-target-matrix" title="Permanent link">&para;</a></h3>
 <table>
@@ -381,8 +393,8 @@
 <td><code>msim-gui/engine/</code></td>
 <td><code>mse</code></td>
 <td><code>nvrhi</code>, <code>imgui</code>, <code>nlohmann_json</code>, <code>entt</code>, <code>glm</code></td>
-<td><code>nvrhi_vk</code>, <code>Vulkan::Headers</code>, <code>glfw</code>, <code>stb</code>, <code>cgltf</code>, <code>${CMAKE_DL_LIBS}</code>, <code>msim-core::msim-core</code>, <code>Jolt</code>, <code>lua</code></td>
-<td>Embeds <code>Inter-Regular.ttf</code>, <code>LiberationMono-Regular.ttf</code> (<code>uifonts</code>), and 27 GLSL shaders compiled to SPIR-V via build-time <code>glslang</code> (<code>engineshaders</code>).</td>
+<td><code>nvrhi_vk</code>, <code>Vulkan::Headers</code>, <code>glfw</code>, <code>stb</code>, <code>cgltf</code>, <code>${CMAKE_DL_LIBS}</code>, <code>msim-core::msim-core</code>, <code>Jolt</code>, <code>lua</code>, <code>ws2_32</code> (Win32)</td>
+<td>Embeds <code>Inter-Regular.ttf</code>, <code>LiberationMono-Regular.ttf</code> (<code>uifonts</code>), and 27 GLSL shaders compiled to SPIR-V via build-time <code>glslang</code> (<code>engineshaders</code>). <code>ws2_32</code> backs zero-dependency <code>NetSocket</code> on Windows.</td>
 </tr>
 <tr>
 <td><code>mse_protocol</code></td>
@@ -409,7 +421,7 @@
 <td><code>mse::editor</code></td>
 <td><code>mse_engine</code>, <code>mse_protocol</code>, <code>msim-core::msim-core</code>, <code>implot</code></td>
 <td>—</td>
-<td>Embeds <code>Inter-SemiBold.ttf</code>, <code>lucide.ttf</code> (<code>editorfonts</code>), embedded agent documentation (<code>agentdocuments</code>), and <code>THIRD-PARTY-NOTICES.txt</code> (<code>exportnotices</code>).</td>
+<td>19 <code>PanelId</code>s (incl. docked <code>Export</code> tab), 190 registered commands, <code>libraryexporter.cpp</code> (<code>export.library</code>). Embeds <code>Inter-SemiBold.ttf</code>, <code>lucide.ttf</code> (<code>editorfonts</code>), embedded agent documentation (<code>agentdocuments</code>), and <code>THIRD-PARTY-NOTICES.txt</code> (<code>exportnotices</code>).</td>
 </tr>
 <tr>
 <td><code>msim-editor</code></td>
@@ -418,7 +430,7 @@
 <td>—</td>
 <td>—</td>
 <td><code>mse_editorlib</code></td>
-<td>Thin entry point calling <code>editorMain()</code>. Depends on <code>msim-runtime</code> (copied alongside <code>msim-editor</code> post-build for <code>export.runtime</code>).</td>
+<td>Thin entry point calling <code>editorMain()</code>. Depends on <code>msim-runtime</code> (copied beside <code>msim-editor</code> for <code>export.runtime</code>) and <code>msim_sdk</code> (staged under <code>sdk/</code> beside <code>msim-editor</code> for <code>export.library</code>).</td>
 </tr>
 <tr>
 <td><code>mse_runtimelib</code></td>
@@ -427,7 +439,16 @@
 <td><code>mse::runtime</code></td>
 <td><code>mse_engine</code></td>
 <td>—</td>
-<td>Embeds <code>THIRD-PARTY-NOTICES.txt</code> (<code>runtimenotices</code>). <strong>Strictly zero editor, protocol, or ImPlot symbols.</strong></td>
+<td><code>RuntimePlayer</code>, <code>PlayerLayer</code> (interactive playback HUD &amp; non-destructive scrubbing), <code>runtimeapp</code> (windowed &amp; headless real-time modes). Embeds <code>THIRD-PARTY-NOTICES.txt</code> (<code>runtimenotices</code>). <strong>Strictly zero editor, protocol, or ImPlot symbols.</strong></td>
+</tr>
+<tr>
+<td><code>msim_sdk</code></td>
+<td><code>SHARED</code></td>
+<td><code>msim-gui/runtime/src/msim_sdk.cpp</code></td>
+<td>C99 ABI + <code>msim</code> (<code>msim_sdk.hpp</code>)</td>
+<td>— <em>(public include dir: <code>runtime/include/mse/runtime</code>)</em></td>
+<td><code>mse_runtimelib</code></td>
+<td>Built with global <code>-fPIC</code>, <code>C_VISIBILITY_PRESET=hidden</code>, <code>CXX_VISIBILITY_PRESET=hidden</code>, <code>VISIBILITY_INLINES_HIDDEN=ON</code>, and <code>-Wl,--exclude-libs,ALL</code> on Linux / non-Apple Unix. Exposes 46 <code>MSIM_SDK_API</code> C99 functions; stages <code>sdk/include/{msim_sdk.h,msim_sdk.hpp}</code> and <code>sdk/lib/{msim_sdk.dll,msim_sdk.lib \| libmsim_sdk.so}</code> beside <code>msim-editor</code>.</td>
 </tr>
 <tr>
 <td><code>msim-runtime</code></td>
@@ -436,7 +457,7 @@
 <td>—</td>
 <td>—</td>
 <td><code>mse_runtimelib</code></td>
-<td>Emits <code>msim-runtime.map</code> (<code>/MAP</code> or <code>-Wl,-Map</code>); supports <code>MSE_RUNTIME_STRIP</code> (default <code>ON</code> in Release: <code>-s</code>) and <code>MSE_RUNTIME_STATIC_STDLIB</code> (default <code>OFF</code>: <code>-static-libstdc++ -static-libgcc</code>).</td>
+<td>Windowed player (playback HUD, scrubbing) and headless real-time console runner. Emits <code>msim-runtime.map</code> (<code>/MAP</code> or <code>-Wl,-Map</code>); supports <code>MSE_RUNTIME_STRIP</code> (default <code>ON</code> in Release: <code>-s</code>) and <code>MSE_RUNTIME_STATIC_STDLIB</code> (default <code>OFF</code>: <code>-static-libstdc++ -static-libgcc</code>).</td>
 </tr>
 <tr>
 <td><code>msimctl</code></td>
@@ -638,7 +659,7 @@
 <p>Inside <code>mse_engine</code>, source modules form a strict directed acyclic graph (DAG) split into two independent branches sharing a common data foundation (<code>core</code>, <code>scene</code>, <code>asset</code>). A module may include headers <strong>only</strong> from modules upstream of it.</p>
 <pre><code class="language-mermaid">graph LR
     subgraph Foundation[&quot;Shared Data Foundation&quot;]
-        CORE[&quot;core&lt;br/&gt;(log, json, expr,&lt;br/&gt;FileSource, pack)&quot;]
+        CORE[&quot;core&lt;br/&gt;(log, json, expr,&lt;br/&gt;FileSource, pack, NetSocket)&quot;]
         SCENE[&quot;scene&lt;br/&gt;(EnTT ECS, 22 comps,&lt;br/&gt;reflection, .msim/.msimb)&quot;]
         ASSET[&quot;asset&lt;br/&gt;(glTF, meshes,&lt;br/&gt;images, HDRI, cache)&quot;]
         CORE --&gt; SCENE --&gt; ASSET
@@ -646,8 +667,8 @@
 
     subgraph SimBranch[&quot;Simulation &amp; Analysis Branch (100% Headless)&quot;]
         PHYS[&quot;physics&lt;br/&gt;(Jolt shapes,&lt;br/&gt;GJK/EPA, queries)&quot;]
-        SIM[&quot;sim&lt;br/&gt;(msim-core bridge,&lt;br/&gt;ForceSystem, SimRunner)&quot;]
-        ANAL[&quot;analysis&lt;br/&gt;(SignalCatalogue, FFT,&lt;br/&gt;BlockPlan/BlockRun)&quot;]
+        SIM[&quot;sim&lt;br/&gt;(msim-core bridge, 5 force layers,&lt;br/&gt;ForceSystem, SimRunner)&quot;]
+        ANAL[&quot;analysis&lt;br/&gt;(SignalCatalogue, FFT, 37 blocks,&lt;br/&gt;ScopeRing, outputformat, mqtt/ros2)&quot;]
         SCRIPT[&quot;script&lt;br/&gt;(Lua 5.4 sandbox,&lt;br/&gt;C-trampoline, ScriptRun)&quot;]
         ASSET --&gt; PHYS --&gt; SIM --&gt; ANAL --&gt; SCRIPT
     end
@@ -659,8 +680,8 @@
     end
 
     subgraph Consumers[&quot;Application Layers (Mutually Isolated)&quot;]
-        EDITOR[&quot;editor (mse_editorlib)&lt;br/&gt;Session, Commands, UI,&lt;br/&gt;Diagram, RPC/MCP, Exporter&quot;]
-        RUNTIME[&quot;runtime (mse_runtimelib)&lt;br/&gt;PackReader, RuntimePlayer,&lt;br/&gt;PlayerLayer, CLI&quot;]
+        EDITOR[&quot;editor (mse_editorlib)&lt;br/&gt;Session, 190 Commands, 19 Panels&lt;br/&gt;(incl. Export), Diagram, RPC/MCP, libraryexporter&quot;]
+        RUNTIME[&quot;runtime (mse_runtimelib + msim_sdk)&lt;br/&gt;PackReader, RuntimePlayer, Playback HUD/Scrub,&lt;br/&gt;Headless Real-Time, C99/C++ SDK&quot;]
     end
 
     SCRIPT --&gt; EDITOR
@@ -673,7 +694,14 @@
 <li><code>physics</code>, <code>sim</code>, <code>analysis</code>, and <code>script</code> <strong>never</strong> include anything from <code>render</code> or <code>app</code>.</li>
 <li><code>render</code> and <code>app</code> <strong>never</strong> include anything from <code>physics</code>, <code>sim</code>, <code>analysis</code>, or <code>script</code>.</li>
 </ul>
-<p>This split guarantees that every multibody solver test, Jolt collision test, signal-block test, FFT test, and Lua determinism test compiles and runs completely headless with zero Vulkan or GLFW initialization.</p>
+<p>This split guarantees that every multibody solver test, Jolt collision test, signal-block and external I/O sink test, FFT test, and Lua determinism test compiles and runs completely headless with zero Vulkan or GLFW initialization.</p>
+<h3 id="module-responsibilities-at-a-glance">Module Responsibilities at a Glance<a class="headerlink" href="#module-responsibilities-at-a-glance" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>core</code>:</strong> Logging, hardened JSON, forward-mode AD <code>Expression</code>, <code>.msimpak</code> pack I/O, virtual <code>FileSource</code>, and the zero-dependency non-blocking <code>NetSocket</code> (<code>netsocket.h/.cpp</code>) transport layer (zero background threads, zero leaked OS socket headers).</li>
+<li><strong><code>analysis</code>:</strong> <code>SignalCatalogue</code>, energy audit, arbitrary-length FFT (<code>spectrum</code>), <strong>37 <code>BlockKind</code>s</strong> (including the 4 external output sinks), pre-allocated <code>ScopeRing</code>, wire serialization (<code>outputformat</code>), native OASIS MQTT 3.1.1 (<code>mqttclient</code>), and native RFC 6455 rosbridge / UDP JSON ROS 2 (<code>ros2client</code>).</li>
+<li><strong><code>editor</code>:</strong> <code>EditorSession</code>, <code>UndoStack</code>, <strong>19 <code>PanelId</code>s</strong> (including the docked <code>Export</code> tab alongside <code>Model</code> and <code>Library</code>), <strong>190 registered commands</strong> (including <code>export.library</code> and <code>sim.set_options</code>), <code>libraryexporter</code> (C/C++ wrapper + CMake SDK generation), Node Diagram, ImPlot, and JSON-RPC / MCP servers.</li>
+<li><strong><code>runtime</code>:</strong> <code>PackReader</code> / <code>PackFileSource</code>, <code>RuntimePlayer</code>, <code>PlayerLayer</code> (top-left status HUD, interactive bottom playback controls HUD, non-destructive timeline scrubbing), headless real-time console runner (<code>--no-window</code> / <code>visualization: false</code>), and the shared C99/C++17+ <strong><code>msim_sdk</code></strong> library.</li>
+</ul>
 <hr />
 <h2 id="4-hard-isolation-boundaries-automated-enforcement">4. Hard Isolation Boundaries &amp; Automated Enforcement<a class="headerlink" href="#4-hard-isolation-boundaries-automated-enforcement" title="Permanent link">&para;</a></h2>
 <p>Architectural boundaries in <code>msim-gui</code> are not merely conventions—they are mechanically verified in CI by <code>tests/boundary</code> and <code>tests/unit/runtime_link</code>:</p>
@@ -704,7 +732,7 @@
 <tr>
 <td><strong>Runtime vs. Editor Isolation</strong></td>
 <td><code>runtime/</code> links <code>mse_engine</code> only; <code>editor/</code> and <code>engine/</code> include nothing from <code>mse/runtime/</code>.</td>
-<td>Static symbol and link checks (<code>runtime_boundary</code>, <code>runtime_link</code>) verify zero editor, protocol, ImPlot, or Lucide symbols in <code>msim-runtime</code>. Furthermore, static source scans guarantee <code>runtime/</code> never opens a scene file by filesystem path—every asset, script, and <code>.msimb</code> comes exclusively through <code>PackFileSource</code>.</td>
+<td>Static symbol and link checks (<code>runtime_boundary</code>, <code>runtime_link</code>) verify zero editor, protocol, ImPlot, or Lucide symbols in <code>msim-runtime</code>. Furthermore, static source scans guarantee <code>runtime/</code> never opens a scene file by filesystem path—every asset, script, and <code>.msimb</code> comes exclusively through <code>PackFileSource</code>. <code>msim_sdk</code> enforces hidden C/C++ visibility plus <code>-Wl,--exclude-libs,ALL</code> (Linux / non-Apple Unix) so only its 46 <code>extern "C"</code> ABI functions are exported.</td>
 </tr>
 </tbody>
 </table>
@@ -729,16 +757,16 @@
 <h2 id="6-end-to-end-cross-repository-connection-map">6. End-to-End Cross-Repository Connection Map<a class="headerlink" href="#6-end-to-end-cross-repository-connection-map" title="Permanent link">&para;</a></h2>
 <p>The following diagram traces how data and equations flow from <code>msim-mathlib</code> through <code>msim-core</code> into <code>msim-gui</code>'s engine, editor, and exported standalone runtime:</p>
 <pre><code class="language-mermaid">flowchart TD
-    ML[&quot;1. msim-mathlib (v0.6.1, namespace math)&lt;br/&gt;Dense/fixed vectors &amp; matrices, Euler parameters,&lt;br/&gt;LU &amp; Schur complement linear solvers&quot;]
+    ML[&quot;1. msim-mathlib (v0.6.1, namespace ml)&lt;br/&gt;Dense/fixed vectors &amp; matrices, Euler parameters,&lt;br/&gt;LU, Cholesky &amp; RK4 solvers&quot;]
     MC[&quot;2. msim-core (v0.7.1, namespace msim::planar / msim::spatial)&lt;br/&gt;body, JointData, 7 joint types, 7 driver coordinates,&lt;br/&gt;SpringDamper, 2D kinematic NR, 2D/3D dynamic RK4 + Baumgarte&quot;]
 
-    MB[&quot;3a. engine/src/sim/modelbuild.cpp (mse::SimModel)&lt;br/&gt;Scene + Bindings + Gravity -&gt; SimEnvironment&lt;br/&gt;Expression (f,f',f'') C-callbacks | CoutCapture&lt;br/&gt;Layered external forces | Frame extraction&quot;]
+    MB[&quot;3a. engine/src/sim/modelbuild.cpp (mse::SimModel)&lt;br/&gt;Scene + Bindings + Gravity -&gt; SimEnvironment&lt;br/&gt;Expression (f,f',f'') C-callbacks | CoutCapture&lt;br/&gt;5 additive external force layers | Frame extraction&quot;]
     JM[&quot;3b. engine/src/sim/jacobian.cpp (mse::SimJacobianModel)&lt;br/&gt;Builds systemdata directly from planModel&lt;br/&gt;Evaluates Cq, M, KKT A, Q, RHS, Sol, Res&lt;br/&gt;even on singular/overconstrained models&quot;]
 
-    ENG[&quot;4. msim-gui/engine (mse_engine)&lt;br/&gt;SimRunner + PhysicsWorld (Jolt) + ContactResponse + ForceSystem&lt;br/&gt;+ ScriptRun (Lua 5.4) + BlockRun (33 blocks)&lt;br/&gt;Analysis (SignalCatalogue, FFT) | Render (Vulkan/NVRHI PBR)&quot;]
+    ENG[&quot;4. msim-gui/engine (mse_engine)&lt;br/&gt;SimRunner (infinite/record) + PhysicsWorld (Jolt) + ForceSystem&lt;br/&gt;+ ScriptRun (Lua 5.4) + BlockRun (37 blocks, ScopeRing, File/Socket/MQTT/ROS 2)&lt;br/&gt;Analysis (SignalCatalogue, FFT) | Render (Vulkan/NVRHI PBR)&quot;]
 
-    ED[&quot;5a. msim-gui/editor (msim-editor)&lt;br/&gt;EditorSession + UndoStack + ~185 Commands&lt;br/&gt;18 Panels + Node Diagram + ImPlot + Gizmo&lt;br/&gt;TransportHub (stdio/Unix sock/MCP) + Exporter&quot;]
-    RT[&quot;5b. msim-gui/runtime (msim-runtime)&lt;br/&gt;PackReader + PackFileSource&lt;br/&gt;RuntimePlayer + PlayerLayer (shared engine path)&lt;br/&gt;Self-contained [msim-runtime][.msimpak][32B trailer]&quot;]
+    ED[&quot;5a. msim-gui/editor (msim-editor)&lt;br/&gt;EditorSession + UndoStack + 190 Commands&lt;br/&gt;19 Panels (incl. Export) + Node Diagram + ImPlot + Gizmo&lt;br/&gt;TransportHub (stdio/Unix sock/MCP) + Pack/Runtime/SDK Exporters&quot;]
+    RT[&quot;5b. msim-gui/runtime (msim-runtime &amp; msim_sdk)&lt;br/&gt;PackReader + PackFileSource + RuntimePlayer&lt;br/&gt;Playback HUD/Scrub | Headless Real-Time | C99/C++ msim_sdk&lt;br/&gt;Self-contained [msim-runtime][.msimpak][32B trailer]&quot;]
 
     ML --&gt; MC
     MC --&gt; MB
@@ -763,17 +791,17 @@
 <tr>
 <td><strong>1. Targets, Layering &amp; Boundaries</strong> <em>(this page)</em></td>
 <td>Repository-wide</td>
-<td>CMake target graph, 13 submodules, module DAG, isolation boundaries, engineering invariants.</td>
+<td>CMake target graph (incl. <code>msim_sdk</code>), 13 submodules, module DAG, isolation boundaries, engineering invariants.</td>
 </tr>
 <tr>
 <td><strong><a href="engine-core-scene-assets/">2. Core, Scene ECS, Assets &amp; Formats</a></strong></td>
 <td><code>core</code>, <code>scene</code>, <code>asset</code></td>
-<td><code>FileSource</code>, <code>Expression</code> AD, EnTT ECS, 22 components, reflection table, glTF hardening, <code>.msim</code>/<code>.msimb</code>/<code>.msimres</code>/<code>.msimpak</code>/<code>.msimstate</code>.</td>
+<td><code>FileSource</code>, <code>NetSocket</code>, <code>Expression</code> AD, EnTT ECS, 22 components (37 <code>BlockKind</code>s &amp; output fields), reflection table, glTF hardening, <code>.msim</code>/<code>.msimb</code>/<code>.msimres</code>/<code>.msimpak</code> (optional v1 <code>PackInfo</code> fields)/<code>.msimstate</code>.</td>
 </tr>
 <tr>
 <td><strong><a href="simulation-physics-signals/">3. Physics, Simulation Bridge &amp; Signal Blocks</a></strong></td>
 <td><code>physics</code>, <code>sim</code>, <code>analysis</code></td>
-<td>Jolt localization &amp; contacts, <code>SimModel</code>, layered <code>ForceSystem</code>, $0.85\,h\,v$ penalty contact, <code>SimJacobianModel</code>, <code>SignalCatalogue</code>, FFT, vector width lattice <code>E1</code>–<code>E7</code>.</td>
+<td>Jolt localization &amp; contacts, <code>SimModel</code>, 5 additive external wrench layers &amp; <code>ForceSystem</code>, $0.85\,h\,v$ penalty contact, infinite play &amp; dynamic recording, <code>SimJacobianModel</code>, <code>SignalCatalogue</code>, FFT, 37 blocks, <code>ScopeRing</code>, vector width lattice <code>E1</code>–<code>E7</code>.</td>
 </tr>
 <tr>
 <td><strong><a href="scripting-and-sandbox/">4. Lua Scripting &amp; Deterministic Sandbox</a></strong></td>
@@ -786,9 +814,14 @@
 <td>Vulkan 1.3 via NVRHI, Frame Graph passes (shadows, GTAO, PBR/IBL, MSAA, ACES/AgX, FXAA), dual GPU/CPU shading math, quality presets, <code>MechanismShapes</code>.</td>
 </tr>
 <tr>
-<td><strong><a href="editor-protocol-runtime/">6. Editor, Agent Protocol &amp; Standalone Runtime</a></strong></td>
+<td><strong><a href="external-io-and-sdk/">6. External Output Sinks &amp; C/C++ SDK</a></strong></td>
+<td><code>core</code>, <code>analysis</code>, <code>runtime</code>, <code>editor</code></td>
+<td><code>NetSocket</code>, CSV/TSV/JSON/Binary framing, native MQTT 3.1.1 &amp; ROS 2 clients, <code>msim_sdk</code> C99/C++17+ shared library, <code>export.library</code> C/C++ CMake generator.</td>
+</tr>
+<tr>
+<td><strong><a href="editor-protocol-runtime/">7. Editor, Agent Protocol &amp; Standalone Runtime</a></strong></td>
 <td><code>editor</code>, <code>protocol</code>, <code>msimctl</code>, <code>runtime</code></td>
-<td><code>EditorSession</code>, <code>CommandRegistry</code>, <code>UndoStack</code>, 18 panels, custom Node Graph, JSON-RPC/Unix sockets/MCP <code>2025-06-18</code>, <code>.msimpak</code> exporter, <code>msim-runtime</code>.</td>
+<td><code>EditorSession</code>, 190 commands, <code>UndoStack</code>, 19 panels (incl. docked <code>Export</code> tab), custom Node Graph, JSON-RPC/Unix sockets/MCP <code>2025-06-18</code>, <code>.msimpak</code> exporter, <code>msim-runtime</code> playback HUD &amp; headless real-time mode.</td>
 </tr>
 </tbody>
 </table>

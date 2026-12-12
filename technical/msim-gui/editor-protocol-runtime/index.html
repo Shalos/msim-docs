@@ -97,6 +97,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="../external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2 current"><a class="reference internal current" href="#">Editor, Agent Protocol & Standalone Runtime</a>
     <ul class="current">
     <li class="toctree-l3"><a class="reference internal" href="#1-editorsession-commandregistry-undostack-msim-guieditorincludemseeditor">1. EditorSession, CommandRegistry &amp; UndoStack (msim-gui/editor/include/mse/editor/)</a>
@@ -109,13 +111,19 @@
     </li>
         </ul>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#2-pure-view-ui-architecture-editorhost-interactive-testability">2. Pure-View UI Architecture, EditorHost &amp; Interactive Testability</a>
+    <li class="toctree-l3"><a class="reference internal" href="#2-pure-view-ui-architecture-exportpanel-toolbar-interactive-testability">2. Pure-View UI Architecture, ExportPanel, Toolbar &amp; Interactive Testability</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-docked-export-tab-panelidexport-exportpanel">2.1 Docked Export Tab (PanelId::EXPORT &amp; ExportPanel)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-infinite-play-recording-toolbar-status-bar-controls-windowbarscpp">2.2 Infinite Play &amp; Recording Toolbar / Status Bar Controls (windowbars.cpp)</a>
+    </li>
+        </ul>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#3-custom-node-graph-diagram-groups-analysis-panels">3. Custom Node Graph, Diagram Groups &amp; Analysis Panels</a>
         <ul>
-    <li class="toctree-l4"><a class="reference internal" href="#31-custom-node-graph-nodegraphh-diagram-groups-diagramgroupsh">3.1 Custom Node Graph (nodegraph.h) &amp; Diagram Groups (diagramgroups.h)</a>
+    <li class="toctree-l4"><a class="reference internal" href="#31-custom-node-graph-nodegraphh-nodepanelcpp-diagram-groups-diagramgroupsh">3.1 Custom Node Graph (nodegraph.h, nodepanel.cpp) &amp; Diagram Groups (diagramgroups.h)</a>
     </li>
-    <li class="toctree-l4"><a class="reference internal" href="#32-resultscache-playback-plots-fft-matrices-states">3.2 ResultsCache, Playback, Plots, FFT, Matrices &amp; States</a>
+    <li class="toctree-l4"><a class="reference internal" href="#32-resultscache-playback-scopering-plots-fft-matrices-states">3.2 ResultsCache, Playback, ScopeRing, Plots, FFT, Matrices &amp; States</a>
     </li>
         </ul>
     </li>
@@ -299,7 +307,7 @@
     </li>
   </ul>
     <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
-        <a href="../rendering-pipeline/" class="btn btn-neutral float-left" title="Vulkan PBR Rendering Pipeline"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../external-io-and-sdk/" class="btn btn-neutral float-left" title="External Output Sinks & C/C++ SDK"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
         <a href="../../../user-guide/" class="btn btn-neutral float-right" title="Overview">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
     </div>
   <hr/>
@@ -310,8 +318,8 @@
                 <h1 id="editor-session-commands-node-graph-agent-protocol-standalone-runtime">Editor Session, Commands, Node Graph, Agent Protocol &amp; Standalone Runtime<a class="headerlink" href="#editor-session-commands-node-graph-agent-protocol-standalone-runtime" title="Permanent link">&para;</a></h1>
 <p>Above <code>mse_engine</code>, <code>msim-gui</code> bifurcates into two mutually isolated application tiers:</p>
 <ol>
-<li><strong>The Authoring &amp; Automation Suite (<code>mse_editorlib</code> / <code>msim-editor</code> + <code>mse_protocol</code> + <code>msimctl</code>):</strong> Command-driven document editing, undo/redo, 18 dockable panels, a custom double-precision Node Graph, interactive plots/FFT/matrix inspection, JSON-RPC 2.0 + MCP <code>2025-06-18</code> automation, and pack/executable export.</li>
-<li><strong>The Standalone Runtime (<code>mse_runtimelib</code> / <code>msim-runtime</code>):</strong> A lean, editor-free executable that loads <code>.msimpak</code> archives—either standalone or appended directly to its own binary—and executes simulations bit-for-bit identically to the editor.</li>
+<li><strong>The Authoring &amp; Automation Suite (<code>mse_editorlib</code> / <code>msim-editor</code> + <code>mse_protocol</code> + <code>msimctl</code>):</strong> Command-driven document editing, undo/redo, <strong>19</strong> dockable panels, a custom double-precision Node Graph, interactive plots/FFT/matrix inspection, JSON-RPC 2.0 + MCP <code>2025-06-18</code> automation, and pack/executable/C/C++ library export.</li>
+<li><strong>The Standalone Runtime &amp; Embeddable SDK (<code>mse_runtimelib</code> / <code>msim-runtime</code> + <code>msim_sdk</code>):</strong> A lean, editor-free executable and C99/C++17+ shared library that load <code>.msimpak</code> archives—standalone, appended to the executable, or embedded in memory—and execute simulations bit-for-bit identically to the editor.</li>
 </ol>
 <hr />
 <h2 id="1-editorsession-commandregistry-undostack-msim-guieditorincludemseeditor">1. <code>EditorSession</code>, <code>CommandRegistry</code> &amp; <code>UndoStack</code> (<code>msim-gui/editor/include/mse/editor/</code>)<a class="headerlink" href="#1-editorsession-commandregistry-undostack-msim-guieditorincludemseeditor" title="Permanent link">&para;</a></h2>
@@ -320,13 +328,18 @@
 <p><code>EditorSession</code> is the single root owner of editor state:</p>
 <ul>
 <li><strong>Document &amp; Assets:</strong> Active <code>Scene</code>, document filesystem path, <code>AssetRegistry</code>, selection set + <code>SelectionSerial</code>, cached <code>BlockWidths</code>, and <code>UndoStack</code>.</li>
-<li><strong>Simulation &amp; Results:</strong> Active <code>SimRunner</code>, <code>ScriptRun</code>, <code>ScriptCache</code>, latest <code>SimRecording</code>, <code>ResultsCache</code>, <code>PlaybackState</code> (with isolated playback scene clone), and <code>ColliderOverlay</code>.</li>
+<li><strong>Simulation &amp; Results:</strong> Active <code>SimRunner</code>, <code>ScriptRun</code>, <code>ScriptCache</code>, session run defaults (<code>mSimInfinite = false</code>, <code>mSimRecord = true</code>, reset on <code>ReplaceScene()</code>), latest <code>SimRecording</code>, <code>ResultsCache</code>, <code>PlaybackState</code> (with isolated playback scene clone), and <code>ColliderOverlay</code>.</li>
 <li><strong>Analysis &amp; UI State:</strong> 4 <code>PlotDefinition</code>s, <code>SpectrumSettings</code>, <code>UiState</code>, <code>FrameHost*</code>, sandbox root directory (<code>--sandbox-dir</code>), config directory, and <code>EventLog</code>.</li>
 </ul>
 <h3 id="12-strict-command-only-mutation-rule-commandregistryh">1.2 Strict Command-Only Mutation Rule (<code>commandregistry.h</code>)<a class="headerlink" href="#12-strict-command-only-mutation-rule-commandregistryh" title="Permanent link">&para;</a></h3>
 <p><strong>Every state mutation—whether initiated by a mouse click, inspector widget, gizmo drag, Lua <code>editor.exec</code> script, <code>msimctl</code>, JSON-RPC client, or MCP agent—passes through <code>CommandRegistry</code>.</strong></p>
 <ul>
-<li><strong>~185 Registered Commands (<code>&lt;group&gt;.&lt;verb&gt;</code>):</strong> Organized across <code>command</code>, <code>entity</code>, <code>point</code>, <code>hierarchy</code>, <code>component</code>, <code>field</code>, <code>selection</code>, <code>body</code>, <code>settings</code>, <code>scene</code>, <code>expression</code>, <code>asset</code>, <code>sim</code>, <code>results</code>, <code>analysis</code>, <code>node</code>, <code>playback</code>, <code>plot</code>, <code>scope</code>, <code>spectrum</code>, <code>points</code>, <code>jacobian</code>, <code>state</code>, <code>physics</code>, <code>script</code>, <code>agent</code>, <code>events</code>, <code>file</code>, <code>template</code>, <code>export</code>, <code>edit</code>, <code>app</code>, <code>ui</code>, and <code>view</code>.</li>
+<li><strong>190 Registered Commands (<code>&lt;group&gt;.&lt;verb&gt;</code>):</strong> Organized across <code>command</code>, <code>entity</code>, <code>point</code>, <code>hierarchy</code>, <code>component</code>, <code>field</code>, <code>selection</code>, <code>body</code>, <code>settings</code>, <code>scene</code>, <code>expression</code>, <code>asset</code>, <code>sim</code>, <code>results</code>, <code>analysis</code>, <code>node</code>, <code>playback</code>, <code>plot</code>, <code>scope</code>, <code>spectrum</code>, <code>points</code>, <code>jacobian</code>, <code>state</code>, <code>physics</code>, <code>script</code>, <code>agent</code>, <code>events</code>, <code>file</code>, <code>template</code>, <code>export</code>, <code>edit</code>, <code>app</code>, <code>ui</code>, and <code>view</code>.</li>
+<li><strong>Notable Runtime, Streaming &amp; SDK Commands:</strong></li>
+<li><code>sim.set_options</code> (<code>CommandEffect::SESSION</code>): Accepts optional <code>infinite</code> and <code>record</code> booleans, updating <code>EditorSession</code> defaults and—when a run is active—live-toggling <code>SimRunner::SetInfinite()</code> / <code>SetRecording()</code>. Calling with <code>{}</code> queries the current <code>{infinite, recording, recording_full}</code> state without modifying it.</li>
+<li><code>sim.start</code> &amp; <code>sim.run</code>: Accept optional <code>infinite</code> (inherits session default), <code>record</code> (inherits session default; <code>sim.run</code> in infinite mode still honors <code>max_steps</code>/<code>max_seconds</code> and returns <code>"budget_reached": true</code>), and <code>external_outputs</code> (default <code>true</code>; <code>false</code> performs a hermetic zero-I/O dry-run while preserving exact byte accounting).</li>
+<li><code>sim.status</code> <em>(and all status-shaped <code>sim.*</code> responses)</em>: Reports <code>total_steps</code> (<code>0</code> while infinite play is active), <code>infinite</code>, <code>recording</code>, <code>recording_full</code>, and the live <code>outputs[]</code> array (<code>name</code>, <code>kind</code>, <code>enabled</code>, <code>connected</code>, <code>target</code>, <code>format</code>, <code>channels</code>, <code>sent</code>, <code>bytes</code>, <code>dropped</code>, <code>last_error</code>).</li>
+<li><code>export.library</code> (<code>CommandEffect::SESSION</code>): Cooks the active scene and emits a portable C/C++ wrapper library, typed headers, optional bundled <code>msim_sdk</code>, examples, and <code>CMakeLists.txt</code> (see <a href="../external-io-and-sdk/">External Output Sinks, Networking &amp; C/C++ <code>msim_sdk</code></a>).</li>
 <li><strong>Self-Describing Schema &amp; Effects:</strong> Each <code>Command</code> declares JSON Schema <code>Params</code> and <code>Result</code>, a <code>CommandEffect</code> (<code>READ_ONLY</code>, <code>UNDOABLE</code>, <code>REPLACES_DOCUMENT</code>, or <code>SESSION</code>), an executable <code>Example</code>, and <code>bool (*Run)(CommandContext&amp;)</code>.</li>
 <li><strong>Transactional Pre-Validation &amp; Sandbox Enforcement:</strong> Before invoking <code>Run</code>, the dispatcher validates parameters against the JSON Schema and enforces <code>--sandbox-dir</code> confinement on every <code>pathSchema</code> and <code>projectPathSchema</code> (including elements inside arrays). If a multi-edit command fails midway, <code>CommandRegistry</code> automatically rolls back all partial <code>SceneEdit</code>s and traps any unexpected third-party exception as <code>INTERNAL_ERROR</code>.</li>
 <li><strong>Structured Error Codes:</strong> All callers receive deterministic error codes: <code>ErrorParse</code>, <code>ErrorInvalidRequest</code>, <code>ErrorUnknownCommand</code>, <code>ErrorInvalidParams</code>, <code>ErrorCommandFailed</code>, <code>ErrorInternal</code>, <code>ErrorUnsavedChanges</code>, <code>ErrorNoRun</code>, <code>ErrorRunFailed</code>, <code>ErrorNoResults</code>, <code>ErrorNeedsFrames</code>, <code>ErrorFile</code>, <code>ErrorOutsideSandbox</code>, and <code>ErrorPanelRemoved</code>.</li>
@@ -379,28 +392,57 @@
 <li><code>ModelSerial</code> excludes selection, <code>EDITOR_DATA</code>, and non-start <code>STATES</code> edits $\to$ drives <code>AreResultsStale()</code>.</li>
 </ul>
 <hr />
-<h2 id="2-pure-view-ui-architecture-editorhost-interactive-testability">2. Pure-View UI Architecture, <code>EditorHost</code> &amp; Interactive Testability<a class="headerlink" href="#2-pure-view-ui-architecture-editorhost-interactive-testability" title="Permanent link">&para;</a></h2>
+<h2 id="2-pure-view-ui-architecture-exportpanel-toolbar-interactive-testability">2. Pure-View UI Architecture, <code>ExportPanel</code>, Toolbar &amp; Interactive Testability<a class="headerlink" href="#2-pure-view-ui-architecture-exportpanel-toolbar-interactive-testability" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>UiState</code> (<code>uistate.h</code>):</strong> Holds plain ImGui-free state for all <strong>18 <code>PanelId</code>s</strong> (<code>HIERARCHY</code>, <code>INSPECTOR</code>, <code>VIEWPORT</code>, <code>ASSETS</code>, <code>CONSOLE</code>, <code>HISTORY</code>, <code>NODES</code>, <code>TIMELINE</code>, <code>PLOT_1</code>..<code>PLOT_4</code>, <code>SPECTRUM</code>, <code>POINTS</code>, <code>GRAPHICS</code>, <code>JACOBIAN</code>, <code>STATES</code>, <code>LIBRARY</code>), up to <code>MaxScopeTabs = 8</code> open live Scope windows (<code>OpenScopes</code>), <code>EditorCamera</code>, <code>GizmoSettings</code>, <code>ViewportOverlays</code>, <code>DebugView</code>, <code>RenderQuality</code>, <code>RotationDisplay</code>, <code>InspectedItem</code>, <code>FontSize</code>, <code>UiScale</code>, <code>NodeEditorView</code>, <code>JacobianView</code>, <code>StatePanelView</code>, <code>RecentFiles</code> (max 10), and the previous frame's named <code>UiItem</code> geometry list (<code>MaxUiItems = 4096</code>). Preferences persist to <code>&lt;config&gt;/preferences.json</code> and <code>layout.ini</code> (<code>LayoutVersion = 2</code>).</li>
+<li><strong><code>UiState</code> (<code>uistate.h</code>, <code>uistate.cpp</code>):</strong> Holds plain ImGui-free state for all <strong>19 <code>PanelId</code>s</strong> (<code>HIERARCHY</code>, <code>INSPECTOR</code>, <code>VIEWPORT</code>, <code>ASSETS</code>, <code>CONSOLE</code>, <code>HISTORY</code>, <code>NODES</code>, <code>TIMELINE</code>, <code>PLOT_1</code>..<code>PLOT_4</code>, <code>SPECTRUM</code>, <code>POINTS</code>, <code>GRAPHICS</code>, <code>JACOBIAN</code>, <code>STATES</code>, <code>LIBRARY</code>, and <strong><code>EXPORT</code></strong> at index <code>18</code>), up to <code>MaxScopeTabs = 8</code> open live Scope windows (<code>OpenScopes</code>), <code>EditorCamera</code>, <code>GizmoSettings</code>, <code>ViewportOverlays</code>, <code>DebugView</code>, <code>RenderQuality</code>, <code>RotationDisplay</code>, <code>InspectedItem</code>, <code>FontSize</code>, <code>UiScale</code>, <code>NodeEditorView</code>, <code>JacobianView</code>, <code>StatePanelView</code>, <code>RecentFiles</code> (max 10), and the previous frame's named <code>UiItem</code> geometry list (<code>MaxUiItems = 4096</code>). Preferences persist to <code>&lt;config&gt;/preferences.json</code> and <code>layout.ini</code> (<code>LayoutVersion = 2</code>).</li>
 <li><strong><code>EditorHost</code> (<code>editorhost.h</code>) &amp; <code>FrameHost</code> (<code>framehost.h</code>):</strong> Runs on a single main thread, interleaving <code>Application</code> presentation frames with incoming RPC/MCP command requests. In headless mode, Vulkan device creation is deferred lazily until a command explicitly requires rendered frames (<code>ui.frames</code>, <code>ui.click</code>, <code>agent.screenshot</code>, <code>view.pick</code>, capped at 600 frames / 60 s per call).</li>
 <li><strong>Pure-View <code>EditorLayer</code> (<code>editorlayer.h</code>):</strong> Panels read session state exclusively through <code>UiContext</code> and never mutate the scene during ImGui submission; instead, user interactions queue commands via <code>UiContext::Run(...)</code>, which <code>EditorLayer</code> flushes sequentially after all panels finish drawing (<code>Flush()</code>). Named <code>UiContext::Item</code> bounding boxes expose interactive UI widgets to automated E2E tests and <code>ui.click</code> commands. Includes a custom widget kit (<code>editor/src/ui/</code>), a double-precision 3D <code>Gizmo</code> (<code>gizmo.h</code>), and responsive single-row <code>WindowBars</code> with overflow menus (<code>windowbars.cpp</code>).</li>
 </ul>
+<h3 id="21-docked-export-tab-panelidexport-exportpanel">2.1 Docked Export Tab (<code>PanelId::EXPORT</code> &amp; <code>ExportPanel</code>)<a class="headerlink" href="#21-docked-export-tab-panelidexport-exportpanel" title="Permanent link">&para;</a></h3>
+<p><strong>Source:</strong> <code>msim-gui/editor/src/exportpanel.cpp</code>, <code>editor/src/panels.h</code>, <code>editor/src/editorlayer.cpp</code></p>
+<p><code>PanelId::EXPORT</code> (<code>"export"</code>, <code>ui::Icon::EXPORT</code>, <code>OpenByDefault = true</code>) docks in the left dock node alongside <strong>Model</strong> (<code>HIERARCHY</code>) and <strong>Library</strong> (<code>LIBRARY</code>) in tab order <code>HIERARCHY</code>, <code>LIBRARY</code>, <code>EXPORT</code> (with <code>Model</code> selected on default layout build). It is focused by <strong>File &gt; Export...</strong>, <strong>View &gt; Export</strong>, or <code>ui.focus {"panel": "export"}</code>, and opens the in-app path picker via <code>FileDialogPurpose::EXPORT_PATH</code>.</p>
+<ul>
+<li><strong>Three Target Workflows (<code>export/target</code>):</strong></li>
+<li><strong>Program</strong> (<code>export.runtime</code>) — auto-path <code>&lt;dir&gt;/&lt;name&gt;.exe</code> (Windows) or <code>&lt;dir&gt;/&lt;name&gt;</code> (Linux).</li>
+<li><strong>C/C++</strong> (<code>export.library</code>) — auto-path <code>&lt;dir&gt;/&lt;name&gt;_sdk</code>.</li>
+<li><strong>Pack</strong> (<code>export.pack</code>) — auto-path <code>&lt;dir&gt;/&lt;name&gt;.msimpak</code>.</li>
+<li><strong>Five Collapsible Narrow-Column-Safe Sections:</strong></li>
+<li><strong>Target &amp; Output</strong> (<code>export/sec/target</code>, open): <code>name</code>, <code>path</code> + <code>...</code> browse, <code>overwrite</code>, and <em>(Program only)</em> optional <code>runtime_binary</code>.</li>
+<li><strong>Execution &amp; Real-Time</strong> (<code>export/sec/execution</code>, open): <code>speed</code> (<code>1.0</code>), <code>start_paused</code>, <code>infinite</code>, <code>loop</code> (disabled while <code>infinite</code> is enabled), <code>record</code> (<code>true</code>, with an auto-pause note when paired with <code>infinite</code>), and <code>allow_external_outputs</code> (<code>false</code>).</li>
+<li><strong>Visualization</strong> (<code>export/sec/visualization</code>, open): <code>visualization</code> (<code>true</code>; disabling hides window options for headless real-time execution), <code>title</code>, <code>width</code>/<code>height</code> (<code>1280</code> $\times$ <code>720</code>), <code>controls</code> (<strong>defaults to <code>true</code> in <code>ExportPanel</code> UI</strong>, contrasting with <code>ExportOptions::Controls = false</code> in CLI/JSON-RPC to keep headless/scripted pack defaults backward-compatible), <code>hud</code>, <code>allow_camera_control</code>, <code>fullscreen</code>, <code>vsync</code>, <code>quality</code> (<code>low</code>/<code>medium</code>/<code>high</code>/<code>ultra</code>), and <code>mechanism</code>.</li>
+<li><strong>C/C++ &amp; CMake</strong> (<code>export/sec/library</code>, open; <strong>C/C++ target only</strong>): <code>identifier</code>, <code>linkage</code> (<code>static</code>/<code>shared</code>), <code>cxx_standard</code> (<code>17</code>/<code>20</code>), <code>embed_pack</code>, <code>generate_cmake</code>, <code>generate_cpp_wrapper</code>, <code>generate_example</code>, and <code>bundle_sdk</code>.</li>
+<li><strong>Advanced</strong> (<code>export/sec/advanced</code>, collapsed by default): <code>script_instructions</code> (<code>10000000</code>), <code>script_memory_mb</code> (<code>64</code>), extra <code>include</code> paths, <code>allow_missing</code>, and <em>(Program only)</em> <code>manifest</code> / <code>notices</code>.</li>
+<li><strong>Sticky Pre-Flight Footer:</strong> Displays live scene counts (<code>"&lt;N&gt; bodies · &lt;M&gt; blocks · &lt;K&gt; outputs"</code>), the accent action button (<code>Export Program</code> / <code>Export C/C++ Lib</code> / <code>Export Pack</code>, resetting <code>overwrite = false</code> on success), and a wrapped result/error banner.</li>
+</ul>
+<h3 id="22-infinite-play-recording-toolbar-status-bar-controls-windowbarscpp">2.2 Infinite Play &amp; Recording Toolbar / Status Bar Controls (<code>windowbars.cpp</code>)<a class="headerlink" href="#22-infinite-play-recording-toolbar-status-bar-controls-windowbarscpp" title="Permanent link">&para;</a></h3>
+<p><code>ToolbarGroup::RUN_EXTRA</code> (alongside <code>Reset</code> and <code>Speed</code>), the toolbar overflow menu, and the <strong>Simulate</strong> menu expose live run-mode toggles dispatching <code>sim.set_options</code>:</p>
+<ul>
+<li><strong>Infinite Play (<code>run/infinite</code>, <code>Icon::INFINITE_PLAY</code>):</strong> Toggles continuous execution past <code>end_time</code> (<code>sim.set_options {"infinite": v}</code>).</li>
+<li><strong>Record Results (<code>run/record</code>, <code>ui::coloredIconToggle</code> with <code>Icon::RECORD</code>):</strong> Displays three semantic color states: <strong>red</strong> (<code>ChipErrorBg</code>/<code>ChipErrorText</code>) when actively recording, <strong>amber</strong> (<code>ChipWarnBg</code>/<code>ChipWarnText</code>) when auto-paused due to a full recording buffer in infinite mode (<code>recordingFull == true</code>), and <strong>muted</strong> (<code>TextSecondary</code>) when recording is off.</li>
+<li><strong>Status Bar Indicators:</strong> <code>run/steps</code> switches between <code>"step &lt;N&gt; / &lt;total&gt;"</code> and <code>"step &lt;N&gt; (inf)"</code>; whenever a run is active with recording paused, <code>run/record_state</code> shows an amber <code>"Rec full"</code> chip (when full) or neutral <code>"No rec"</code> text (when manually disabled).</li>
+</ul>
 <hr />
 <h2 id="3-custom-node-graph-diagram-groups-analysis-panels">3. Custom Node Graph, Diagram Groups &amp; Analysis Panels<a class="headerlink" href="#3-custom-node-graph-diagram-groups-analysis-panels" title="Permanent link">&para;</a></h2>
-<h3 id="31-custom-node-graph-nodegraphh-diagram-groups-diagramgroupsh">3.1 Custom Node Graph (<code>nodegraph.h</code>) &amp; Diagram Groups (<code>diagramgroups.h</code>)<a class="headerlink" href="#31-custom-node-graph-nodegraphh-diagram-groups-diagramgroupsh" title="Permanent link">&para;</a></h3>
+<h3 id="31-custom-node-graph-nodegraphh-nodepanelcpp-diagram-groups-diagramgroupsh">3.1 Custom Node Graph (<code>nodegraph.h</code>, <code>nodepanel.cpp</code>) &amp; Diagram Groups (<code>diagramgroups.h</code>)<a class="headerlink" href="#31-custom-node-graph-nodegraphh-nodepanelcpp-diagram-groups-diagramgroupsh" title="Permanent link">&para;</a></h3>
 <p><code>msim-gui</code> implements its own double-precision Dear ImGui draw-list diagram canvas (zero third-party node-editor dependency):</p>
 <ul>
-<li><strong>Ports &amp; Symbols:</strong> Synthesizes typed ports (<code>frame</code>, <code>point/&lt;name&gt;</code>, <code>base</code>/<code>follower</code>, <code>end_i</code>/<code>end_j</code>, <code>body</code>, <code>target</code>, <code>field/&lt;key&gt;</code>, <code>value</code>, <code>in</code>/<code>in/&lt;k&gt;</code>, <code>out</code>/<code>out[&lt;e&gt;]</code>, <code>signal/&lt;prop&gt;[.&lt;var&gt;]</code>, <code>signals</code>), <strong>ground symbols</strong> (eliminating long return wires to ground), <strong>compact block symbols</strong> (<code>gain</code>, <code>bias</code>, <code>constant</code>, <code>sum</code>, <code>product</code>, <code>divide</code>, <code>abs</code>, <code>min</code>, <code>max</code>, <code>combine</code>), and <strong>folded sources</strong> (implicit <code>BlockKind::SOURCE</code> entities created and pruned atomically when users wire entity signal ports directly to downstream blocks).</li>
+<li><strong>Ports, Compact Blocks &amp; External Output Sink Symbols:</strong> Synthesizes typed ports (<code>frame</code>, <code>point/&lt;name&gt;</code>, <code>base</code>/<code>follower</code>, <code>end_i</code>/<code>end_j</code>, <code>body</code>, <code>target</code>, <code>field/&lt;key&gt;</code>, <code>value</code>, <code>in</code>/<code>in/&lt;k&gt;</code>, <code>out</code>/<code>out[&lt;e&gt;]</code>, <code>signal/&lt;prop&gt;[.&lt;var&gt;]</code>, <code>signals</code>), <strong>ground symbols</strong>, <strong>compact block symbols</strong> (<code>gain</code>, <code>bias</code>, <code>constant</code>, <code>sum</code>, <code>product</code>, <code>divide</code>, <code>abs</code>, <code>min</code>, <code>max</code>, <code>combine</code>), and <strong>folded sources</strong> (implicit <code>BlockKind::SOURCE</code> entities created and pruned atomically on direct entity-to-block wiring). All non-<code>scope</code> blocks invoke <code>drawBlockSymbol()</code>, rendering dedicated custom vector symbols and tree/inspector icons (<code>modelkinds.cpp</code>) for the four external output sinks:</li>
+<li><strong><code>FILE_OUTPUT</code> (<code>Icon::CSV</code>):</strong> Folded-corner document page + outgoing arrow (<code>"&lt;FORMAT&gt; -&gt; &lt;filename&gt;"</code>).</li>
+<li><strong><code>SOCKET_OUTPUT</code> (<code>Icon::WORLD</code>):</strong> Network node circle + concentric outgoing wave arcs (<code>"&lt;TCP|UDP&gt; &lt;host&gt;:&lt;port&gt; · &lt;format&gt;"</code>).</li>
+<li><strong><code>MQTT_OUTPUT</code> (<code>Icon::SIGNALS</code>):</strong> Broadcast antenna mast + symmetric radiating arcs (<code>"MQTT &lt;host&gt;:&lt;port&gt; · &lt;topic&gt;"</code>).</li>
+<li><strong><code>ROS2_OUTPUT</code> (<code>Icon::SOLVER</code>):</strong> 3 $\times$ 3 ROS dot grid (<code>"ROS 2 &lt;WS|UDP&gt; &lt;topic&gt; · &lt;schema&gt;"</code>).</li>
+<li><strong>Input-Fault Pin Rendering (<code>nodegraph.cpp</code>):</strong> When an external output sink encounters a whole-<code>"inputs"</code> validation error (such as exceeding <code>MaxOutputChannels = 64</code>), every input pin on the node receives fault highlighting (matching <code>scope</code>), while <code>"inputs/&lt;k&gt;"</code> faults highlight only the offending pin.</li>
 <li><strong>Deterministic Auto-Layout:</strong></li>
 <li><code>placeChain</code>: Breadth-first traversal from ground, 3 barycentre crossing-reduction sweeps, and scoring across 18 block-band candidate layouts by fit zoom, edge crossings, and links passing through nodes.</li>
 <li><code>placeFlow</code>: Contracts collapsed groups and runs bounded local search (up to 64 nodes / 8 rounds) targeting readable fit zoom $\ge 0.65$.</li>
 <li><strong>Diagram Groups (<code>diagramgroups.h</code>):</strong> Stored in document editor data <code>groups</code> (max 256 groups, 4,096 members per group, non-nested); collapsing a group replaces its members with a single node exposing synthesized physical, ground, value-in, and value-out boundary ports.</li>
-<li><strong>Library Palette (<code>librarypanel.h</code>):</strong> Searchable categorized palette emitting <code>mse-library</code> drag-and-drop payloads that insert bodies, joints, forces, drivers, sensors, signal blocks, or scripts onto the Diagram in a single atomic <code>entity.create</code>.</li>
+<li><strong>Library Palette (<code>librarypanel.h</code>):</strong> Searchable categorized palette emitting <code>mse-library</code> drag-and-drop payloads that insert bodies, joints, forces, drivers, sensors, signal blocks (including all 4 external output sinks under <strong>Outputs</strong>), or scripts onto the Diagram in a single atomic <code>entity.create</code>.</li>
 </ul>
-<h3 id="32-resultscache-playback-plots-fft-matrices-states">3.2 <code>ResultsCache</code>, Playback, Plots, FFT, Matrices &amp; States<a class="headerlink" href="#32-resultscache-playback-plots-fft-matrices-states" title="Permanent link">&para;</a></h3>
+<h3 id="32-resultscache-playback-scopering-plots-fft-matrices-states">3.2 <code>ResultsCache</code>, Playback, <code>ScopeRing</code>, Plots, FFT, Matrices &amp; States<a class="headerlink" href="#32-resultscache-playback-scopering-plots-fft-matrices-states" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>ResultsCache</code> (<code>playback.h</code>):</strong> Memoizes <code>SignalCatalogue</code>, up to <strong>64</strong> evaluated signal/derived time-series (including virtual matrix signals <code>jacobian.&lt;r&gt;.&lt;c&gt;</code> and <code>matrix.&lt;kind&gt;.&lt;r&gt;.&lt;c&gt;</code>), POI kinematics, and a 6-slot per-<code>SimMatrixKind</code> <code>JacobianSnapshot</code> cache; invalidates automatically when the recording pointer or sample count changes.</li>
-<li><strong>Playback (<code>playback.h</code>):</strong> Layered as a 6th state over <code>idle</code>/<code>finished</code>/<code>failed</code>; poses a cloned scene strictly at recorded discrete sample states (<code>sampleAtTime</code>—never interpolating quaternions), rendering POI motion trails (2–5,000 samples) and recomputing Jolt collision debug overlays live at the scrubbed timestamp.</li>
+<li><strong>Playback &amp; Binary-Search Time Lookup (<code>playback.h</code>, <code>playback.cpp</code>):</strong> Layered as a 6th state over <code>idle</code>/<code>finished</code>/<code>failed</code>; poses a cloned scene strictly at recorded discrete sample states (never interpolating quaternions), rendering POI motion trails (2–5,000 samples) and recomputing Jolt collision debug overlays live at the scrubbed timestamp. Because dynamic recording toggles (<code>Record</code> OFF $\to$ ON mid-run) produce non-contiguous burst timestamps in <code>SimRecording</code>, <code>sampleAtTime()</code> in <code>playback.cpp</code> performs a tolerance-safe upper-bound binary search (<code>tol = 1e-9 * max(samplePeriod, 1e-12)</code>) rather than assuming uniform index spacing; <code>results.sample</code> with <code>"time"</code> similarly uses lower-bound binary search selecting the nearest timestamp.</li>
+<li><strong>Live Zero-Alloc <code>ScopeRing</code> Fallback (<code>blockrun.h/.cpp</code>, <code>plotpanels.cpp</code>, <code>nodepanel.cpp</code>):</strong> <code>BlockRun</code> reserves a 2,048-sample circular <code>mse::ScopeRing</code> per <code>BlockKind::SCOPE</code> block during <code>OnPrepare</code> and pushes every step with <strong>0 heap allocations</strong> even when <code>Record == false</code>. Whenever a run is active and recording is off (or empty), both <code>ScopePanel::Draw</code> and Diagram <code>NodeEditorPanel::DrawScopePreview</code> automatically fall back to <code>FindScopeRing(scope.Entity)</code>, caching de-interleaved per-channel buffers keyed by <code>ring-&gt;WriteCount</code> (up to <code>MaxScopeTabs = 8</code> caches in the Diagram) and labeling the scope header <code>(live)</code> or <code>(live, last span)</code>.</li>
 <li><strong>Plots &amp; FFT (<code>plots.h</code>):</strong> 4 configurable <code>PlotDefinition</code>s (up to 16 curves + 8 held curves each, persisted in <code>editor.plots</code>), rendered with ImPlot using <code>decimatePoints</code>—a pixel-column min/max/first/last decimator preserving exact peak envelopes while capping draw calls at <strong>65,536 points per curve</strong>. Includes snap cursor, CSV/PNG export, up to 8 live <code>ScopePanel</code> tabs, and <code>SpectrumSettings</code> $\to$ <code>mse::computeSpectrum</code>.</li>
 <li><strong>Matrices (<code>jacobianpanel.cpp</code>) &amp; States (<code>statespanel.cpp</code>):</strong> Interactive tables for all 6 <code>SimMatrixKind</code> matrices + multi-cell <code>Matrix Signals</code> plotting, and master-detail pose-state management with lazy bounded GPU preview thumbnails (<code>MaxStateThumbnails = 16</code>, $256 \times 144$, at most 1 thumbnail rendered per frame).</li>
 </ul>
@@ -423,7 +465,7 @@
     end
 
     subgraph CoreEditor[&quot;Editor Core&quot;]
-        REG[&quot;CommandRegistry (~185 cmds)&lt;br/&gt;JSON Schema + --sandbox-dir + Rollback&quot;]
+        REG[&quot;CommandRegistry (190 cmds)&lt;br/&gt;JSON Schema + --sandbox-dir + Rollback&quot;]
         SESS[&quot;EditorSession + EventLog (4096 ring)&quot;]
     end
 
@@ -460,18 +502,24 @@
 <h2 id="5-exporter-exporterh-standalone-runtime-msim-guiruntime">5. Exporter (<code>exporter.h</code>) &amp; Standalone Runtime (<code>msim-gui/runtime/</code>)<a class="headerlink" href="#5-exporter-exporterh-standalone-runtime-msim-guiruntime" title="Permanent link">&para;</a></h2>
 <h3 id="51-deterministic-export-pipeline-editorincludemseeditorexporterh">5.1 Deterministic Export Pipeline (<code>editor/include/mse/editor/exporter.h</code>)<a class="headerlink" href="#51-deterministic-export-pipeline-editorincludemseeditorexporterh" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong><code>cookPack</code>:</strong> Strips <code>editor</code> JSON data and <code>NodeLayoutComponent</code>s, compiles the scene to <code>.msimb</code>, traces every referenced mesh/texture/HDRI via <code>RecordingFileSource</code>, statically scans Lua <code>require</code> dependency graphs (max 4,096 files, refuses symlinks, flags dynamic <code>require</code> calls), synthesizes <code>.msimpak/info.json</code> and <code>.msimpak/notices.txt</code>, and builds a deterministic <code>.msimpak</code> archive.</li>
-<li><strong><code>writeExportedProgram</code>:</strong> Concatenates <code>[msim-runtime executable][.msimpak bytes][32-byte MSIMEXE\0 trailer]</code> into a self-contained single-file executable, accompanied by <code>&lt;name&gt;.manifest.json</code> (hashes and metadata) and <code>&lt;name&gt;.NOTICES.txt</code>.</li>
+<li><strong><code>cookPack</code> (<code>export.pack</code>):</strong> Strips <code>editor</code> JSON data and <code>NodeLayoutComponent</code>s, compiles the scene to <code>.msimb</code>, traces every referenced mesh/texture/HDRI via <code>RecordingFileSource</code>, statically scans Lua <code>require</code> dependency graphs (max 4,096 files, refuses symlinks, flags dynamic <code>require</code> calls), synthesizes <code>.msimpak/info.json</code> and <code>.msimpak/notices.txt</code>, and builds a deterministic <code>.msimpak</code> archive. Eleven optional v1 <code>PackInfo</code> fields—<code>visualization</code>, <code>controls</code>, <code>loop</code>, <code>start_paused</code>, <code>speed</code>, <code>allow_external_outputs</code>, <code>allow_camera_control</code>, <code>fullscreen</code>, <code>vsync</code>, <code>infinite</code>, and <code>record</code>—are omitted when equal to legacy defaults so legacy packs remain bit-for-bit SHA-256 identical.</li>
+<li><strong><code>writeExportedProgram</code> (<code>export.runtime</code>):</strong> Concatenates <code>[msim-runtime executable][.msimpak bytes][32-byte MSIMEXE\0 trailer]</code> into a self-contained single-file executable, accompanied by <code>&lt;name&gt;.manifest.json</code> (hashes and metadata) and <code>&lt;name&gt;.NOTICES.txt</code>.</li>
+<li><strong><code>exportLibrary</code> (<code>export.library</code>):</strong> Generates a standalone C/C++ wrapper library, typed headers, optional bundled <code>msim_sdk</code>, examples, and portable <code>CMakeLists.txt</code> (detailed in <a href="../external-io-and-sdk/">External Output Sinks, Networking &amp; C/C++ <code>msim_sdk</code></a>).</li>
 </ol>
 <h3 id="52-standalone-runtime-mse_runtimelib-msim-runtime-namespace-mseruntime">5.2 Standalone Runtime (<code>mse_runtimelib</code>, <code>msim-runtime</code>, <code>namespace mse::runtime</code>)<a class="headerlink" href="#52-standalone-runtime-mse_runtimelib-msim-runtime-namespace-mseruntime" title="Permanent link">&para;</a></h3>
-<p><code>msim-runtime</code> links <code>mse_engine</code> <strong>only</strong> (zero editor, protocol, or ImPlot symbols; stripped Linux GCC 15 Release footprint is ~8.33 MB linking only <code>libstdc++</code>, <code>libm</code>, <code>libgcc_s</code>, and <code>libc</code>, loading Vulkan/X11/Wayland dynamically on demand).</p>
+<p><code>msim-runtime</code> links <code>mse_engine</code> <strong>only</strong> (zero editor, protocol, ImPlot, or Lucide symbols; stripped Linux GCC 15 Release footprint is ~8.33 MB linking only <code>libstdc++</code>, <code>libm</code>, <code>libgcc_s</code>, and <code>libc</code>, loading Vulkan/X11/Wayland dynamically on demand).</p>
 <ul>
 <li><strong>Pack Discovery Order (<code>runtimeapp.h</code>):</strong></li>
 <li><strong>Appended Pack in Self:</strong> Inspects its own binary (<code>/proc/self/exe</code> or Win32 module path) via <code>findOwnPack</code> + <code>getProgramEnd</code> (detecting truncated self-contained exports);</li>
 <li><strong>Explicit Path:</strong> <code>--pack FILE</code> or first positional argument;</li>
 <li><strong>Sidecar Pack:</strong> <code>&lt;program&gt;.msimpak</code> next to the executable.</li>
-<li><strong><code>RuntimePlayer</code> (<code>player.h</code>) &amp; <code>PlayerLayer</code> (<code>playerlayer.h</code>):</strong> Mounts <code>PackFileSource</code> over <code>PackReader</code>, validates <code>.msimpak/info.json</code>, loads <code>.msimb</code>, mounts <code>AssetRegistry</code> exclusively on <code>PackFileSource</code>, and launches the shared <code>startScriptedRun</code> in <code>ScriptContext::RUNTIME</code> with the pack's seed and script budgets. <code>PlayerLayer</code> renders via the exact same <code>SceneRenderer</code>, <code>MechanismShapes</code>, <code>MechanismOverlay</code>, <code>OrbitCamera</code>, and <code>RenderQuality</code> code as <code>msim-editor</code>, plus a minimal Dear ImGui status HUD.</li>
-<li><strong>Bit-for-Bit Verification &amp; CLI Modes:</strong></li>
+<li><strong><code>RuntimePlayer</code> (<code>player.h/.cpp</code>) &amp; <code>PlayerLayer</code> (<code>playerlayer.h/.cpp</code>):</strong> Mounts <code>PackFileSource</code> over <code>PackReader</code>, validates <code>.msimpak/info.json</code>, loads <code>.msimb</code>, mounts <code>AssetRegistry</code> exclusively on <code>PackFileSource</code>, and launches the shared <code>startScriptedRun</code> in <code>ScriptContext::RUNTIME</code> with the pack's seed, script budgets, and external output options. <code>PlayerLayer</code> renders via the exact same <code>SceneRenderer</code>, <code>MechanismShapes</code>, <code>MechanismOverlay</code>, <code>OrbitCamera</code>, and <code>RenderQuality</code> pipeline as <code>msim-editor</code>.</li>
+<li><strong>Floating Interactive Playback Controls HUD (<code>##controls</code>, <code>playerlayer.cpp</code>):</strong> Rendered alongside the top-left <code>##hud</code> status overlay using pure <strong><code>ImDrawList</code> vector glyphs</strong> (<code>PLAY</code>, <code>PAUSE</code>, <code>STEP</code>, <code>RESTART</code>, <code>LOOP</code>, <code>INFINITE_PLAY</code>, <code>RECORD</code>—zero Lucide font or editor dependency). Provides Play/Pause (<code>Space</code>), single-step, Restart (<code>R</code>), Loop (disabled in infinite mode), Infinite Play toggle ($\infty$), Record toggle (filled red circle when on, hollow when off, <code>"Recording full - click to retry"</code> tooltip if full), speed preset cycle (<code>0.25x</code>–<code>4.0x</code>, <code>+</code>/<code>-</code>), timeline scrubber, time readout, mechanism mode cycle (<code>M</code>), and Fit Camera (<code>F</code>, hidden when <code>AllowCameraControl == false</code>).</li>
+<li><strong>Non-Destructive Scrubbing (<code>RuntimePlayer::SeekSample</code>):</strong> Pauses a running simulation without modifying <code>SimRunner</code> state, lazily clones <code>mScrubScene = mScene-&gt;Clone()</code>, and poses it from the recorded frame (<code>poseScrubScene</code>, preserving planar Z, unit quaternions, and parented child transforms). Resuming, stepping, restarting, or stopping automatically calls <code>ExitScrub()</code>.</li>
+<li><strong>Headless Steady-Clock Real-Time Mode (<code>runHeadlessRealtime</code>, <code>runtimeapp.cpp</code>):</strong> Activated when <code>!options.Headless &amp;&amp; !effectiveVisualization</code> (via <code>PackInfo::Visualization = false</code> or <code>--no-window</code>). Creates <strong>zero Vulkan device and zero GLFW window</strong>, installs <code>SIGINT</code>/<code>SIGTERM</code> handlers setting <code>std::atomic&lt;bool&gt; HeadlessStopRequested</code>, runs a steady-clock pacing loop (<code>dt = min(0.1, elapsed)</code>, <code>1 ms</code> sleep), explicitly calls <code>player-&gt;Stop()</code> on exit to flush/close all File/Socket/MQTT/ROS 2 sinks, and prints per-output <code>sent</code>/<code>bytes</code>/<code>dropped</code> telemetry.</li>
+<li><strong>Safe-by-Default External Output Gating:</strong> <code>PackInfo::AllowExternalOutputs</code> defaults to <code>false</code>, and <code>cookPack()</code> always warns when a scene contains external output sinks. At runtime, effective gating is <code>options.AllowExternalOutputs || (!options.NoExternalOutputs &amp;&amp; packInfo.AllowExternalOutputs)</code>. <strong><code>--verify</code> unconditionally forces <code>AllowExternalOutputs = false</code>, <code>Loop = false</code>, <code>Infinite = false</code>, and <code>Record = true</code></strong> for deterministic, side-effect-free SHA-256 verification.</li>
+<li><strong>$O(1)$ Live Signal Reading (<code>RuntimePlayer::GetSignalValue</code>):</strong> Even when recording is turned off (<code>--no-record</code>, <code>mRecordingEnabled == false</code>, zero per-step heap allocations and $O(1)$ memory), live reads call <code>mRunner.GetCurrentFrame()</code> in $O(1)$ so all <code>FRAME</code>, <code>NEGATED_FRAME</code>, <code>POINT</code>, <code>SPRING</code>, and <code>FORCE_MAGNITUDE</code> signals remain readable by both <code>msim-runtime</code> and <code>msim_sdk</code> (only history-dependent <code>DRIVER_TARGET</code> and <code>ENERGY</code> require recorded samples).</li>
+<li><strong>CLI Modes &amp; Overrides:</strong></li>
 </ul>
 <table>
 <thead>
@@ -483,32 +531,49 @@
 <tbody>
 <tr>
 <td><code>--verify</code> <code>[--save-results FILE]</code> <code>[--verify-seconds S]</code></td>
-<td>Runs the simulation completely headless (no Vulkan device) to completion and prints its <code>.msimres</code> SHA-256 identity—verified bit-for-bit identical to <code>msim-editor</code> by <code>runtime_test</code>.</td>
+<td>Runs completely headless (no Vulkan device) to completion and prints <code>.msimres</code> SHA-256—verified bit-for-bit identical to <code>msim-editor</code> by <code>runtime_test</code>. Always forces <code>Loop=false</code>, <code>Infinite=false</code>, <code>Record=true</code>, <code>AllowExternalOutputs=false</code>.</td>
 </tr>
 <tr>
-<td><code>--info</code></td>
-<td>Prints <code>.msimpak/info.json</code> and entry manifest while verifying every entry's CRC-32 checksum.</td>
+<td><code>--info</code> / <code>--licenses</code></td>
+<td>Prints <code>.msimpak/info.json</code> and entry manifest (verifying every CRC-32), or prints third-party notices and exits.</td>
+</tr>
+<tr>
+<td><code>--window</code> / <code>--no-window</code></td>
+<td>Force 3D window or headless steady-clock real-time console runner (overrides <code>PackInfo::Visualization</code>).</td>
+</tr>
+<tr>
+<td><code>--controls</code> / <code>--no-controls</code>, <code>--hud</code> / <code>--no-hud</code>, <code>--fullscreen</code>, <code>--no-vsync</code></td>
+<td>Override interactive playback bar, top-left status overlay, borderless fullscreen, and VSync.</td>
+</tr>
+<tr>
+<td><code>--infinite</code> / <code>--no-infinite</code>, <code>--record</code> / <code>--no-record</code>, <code>--loop</code> / <code>--no-loop</code>, <code>--paused</code>, <code>--speed X</code></td>
+<td>Override infinite play, sample/contact recording (O(1) memory when off), auto-looping, initial pause, and playback speed (<code>0.001..1000.0</code>).</td>
+</tr>
+<tr>
+<td><code>--allow-external-outputs</code> / <code>--no-external-outputs</code></td>
+<td>Override external File/Socket/MQTT/ROS 2 sink execution (mutually exclusive; always disabled under <code>--verify</code>).</td>
 </tr>
 <tr>
 <td><code>--headless --frames N</code> <code>[--screenshot FILE]</code> <code>[--steps K]</code> <code>[--inject FILE]</code> <code>[--stats FILE]</code></td>
 <td>Deterministic offscreen GPU rendering, scriptable per-frame input injection (up to 100,000 events / 1 MiB), and JSON timing export.</td>
 </tr>
 <tr>
-<td><code>--quality low\|medium\|high\|ultra</code>, <code>--mechanism auto\|off\|meshes\|shapes\|wires\|both</code>, <code>--camera ...</code>, <code>--paused</code>, <code>--speed X</code>, <code>--hud</code> / <code>--no-hud</code></td>
-<td>Runtime visual, camera, and playback overrides without modifying the pack.</td>
+<td><code>--quality low\|medium\|high\|ultra</code>, <code>--mechanism auto\|off\|meshes\|shapes\|wires\|both</code>, <code>--camera ...</code>, <code>--validation</code></td>
+<td>Visual quality, mechanism schematic, free camera, and Vulkan validation overrides.</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li><strong>Dedicated Exit Codes (<code>0</code>–<code>9</code>):</strong> <code>0</code> (<code>ExitOk</code>), <code>1</code> (<code>ExitRunFailed</code>), <code>2</code> (<code>ExitUsage</code>), <code>3</code> (<code>ExitNoPack</code>), <code>4</code> (<code>ExitTruncated</code>), <code>5</code> (<code>ExitCorrupt</code>), <code>6</code> (<code>ExitVersion</code>), <code>7</code> (<code>ExitNotAPack</code>), <code>8</code> (<code>ExitLimit</code>), and <code>9</code> (<code>ExitIo</code>).</li>
 </ul>
+<p>For the full architecture of the four external output sinks, the C99/C++17+ <code>msim_sdk</code> shared library, and the <code>export.library</code> CMake exporter, see <a href="../external-io-and-sdk/">External Output Sinks, Networking &amp; C/C++ <code>msim_sdk</code></a>.</p>
 <hr />
-<p><strong>Previous:</strong> <a href="../rendering-pipeline/">Vulkan/NVRHI PBR Rendering Pipeline &amp; Mechanism Visualization</a> | <strong>Up:</strong> <a href="../"><code>msim-gui</code> Architecture Index</a></p>
+<p><strong>Previous:</strong> <a href="../external-io-and-sdk/">External Output Sinks, Networking &amp; C/C++ <code>msim_sdk</code></a> | <strong>Up:</strong> <a href="../"><code>msim-gui</code> Architecture Index</a></p>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../rendering-pipeline/" class="btn btn-neutral float-left" title="Vulkan PBR Rendering Pipeline"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../external-io-and-sdk/" class="btn btn-neutral float-left" title="External Output Sinks & C/C++ SDK"><span class="icon icon-circle-arrow-left"></span> Previous</a>
         <a href="../../../user-guide/" class="btn btn-neutral float-right" title="Overview">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
@@ -536,7 +601,7 @@
         </span>
     
     
-      <span><a href="../rendering-pipeline/" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="../external-io-and-sdk/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
       <span><a href="../../../user-guide/" style="color: #fcfcfc">Next &raquo;</a></span>

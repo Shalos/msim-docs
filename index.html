@@ -109,6 +109,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="technical/msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -293,7 +295,7 @@
 <li><strong><a href="technical/">Ecosystem Architecture</a></strong> — Repository dependency graph, CMake/FetchContent pins, data flow from UI click to Schur-complement solve, and strict isolation boundaries.</li>
 <li><strong><a href="technical/mathlib/"><code>msim-mathlib</code> Internals</a></strong> — Column-major static and dynamic matrices, Rodrigues/Shepperd Euler-parameter rotations, scaled-partial-pivoting LU, paired-column Cholesky, allocation-free RK4, quadrature, and Python bindings.</li>
 <li><strong><a href="technical/msim-core/"><code>msim-core</code> Theory &amp; Engine Course</a></strong> — Taught as a seven-lecture graduate multibody dynamics course grounded in John Dye's 2011 Wichita State University M.S. thesis (<em>Development and Application of Computational Dynamic and Kinematic Constrained Multi-Body System Simulations in Matlab</em>, advised by Dr. Hamid M. Lankarani) and mapped line-by-line to the modern C++20 <code>msim-core</code> solver.</li>
-<li><strong><a href="technical/msim-gui/"><code>msim-gui</code> Architecture</a></strong> — Layered <code>mse_engine</code> modules, EnTT reflection, <code>.msim</code>/<code>.msimb</code>/<code>.msimres</code>/<code>.msimpak</code> formats, Jolt collision &amp; penalty contact, signal-block vector width inference, deterministic Lua 5.4 C-trampoline, Vulkan/NVRHI PBR rendering pipeline, command/undo architecture, JSON-RPC/MCP agent protocol, and self-contained runtime export.</li>
+<li><strong><a href="technical/msim-gui/"><code>msim-gui</code> Architecture</a></strong> — Layered <code>mse_engine</code> modules, EnTT reflection, <code>.msim</code>/<code>.msimb</code>/<code>.msimres</code>/<code>.msimpak</code> formats, Jolt collision &amp; penalty contact, signal-block vector width inference, external output sinks (File, TCP/UDP, MQTT 3.1.1, ROS 2), infinite play &amp; live <code>ScopeRing</code>, deterministic Lua 5.4 C-trampoline, Vulkan/NVRHI PBR rendering pipeline, command/undo architecture, JSON-RPC/MCP agent protocol, C99/C++ <code>msim_sdk</code>, and self-contained runtime export.</li>
 </ul>
 <h3 id="part-ii-msim-gui-user-guide-43-example-manual">Part II — <code>msim-gui</code> User Guide &amp; 43-Example Manual<a class="headerlink" href="#part-ii-msim-gui-user-guide-43-example-manual" title="Permanent link">&para;</a></h3>
 <p>Designed for mechanical engineers, controls engineers, educators, and AI-agent operators building and analyzing simulations in <code>msim-gui</code>.</p>
@@ -391,5 +393,5 @@
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-07 04:36:01.482781+00:00
+Build Date UTC : 2026-12-12 02:53:07.746734+00:00
 -->

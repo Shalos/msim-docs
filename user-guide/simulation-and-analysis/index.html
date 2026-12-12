@@ -97,6 +97,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -124,7 +126,19 @@
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#2-timeline-playback-pose-states-sensors-trails">2. Timeline, Playback, Pose States, Sensors &amp; Trails</a>
+    <li class="toctree-l2"><a class="reference internal" href="#2-infinite-play-dynamic-recording-live-scopering">2. Infinite Play, Dynamic Recording &amp; Live ScopeRing</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#infinite-play-runinfinite">Infinite Play (run/infinite)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#dynamic-recording-toggle-runrecord-burst-capture">Dynamic Recording Toggle (run/record) &amp; Burst Capture</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#live-scopering-multi-segment-binary-search-lookup">Live ScopeRing &amp; Multi-Segment Binary-Search Lookup</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#automation-hermetic-dry-runs-live-output-telemetry">Automation, Hermetic Dry Runs &amp; Live Output Telemetry</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-timeline-playback-pose-states-sensors-trails">3. Timeline, Playback, Pose States, Sensors &amp; Trails</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#timeline-playback-controls">Timeline &amp; Playback Controls</a>
     </li>
@@ -134,15 +148,15 @@
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#3-plots-panel-time-series-phase-portraits-derived-expressions">3. Plots Panel: Time-Series, Phase Portraits &amp; Derived Expressions</a>
+    <li class="toctree-l2"><a class="reference internal" href="#4-plots-panel-time-series-phase-portraits-derived-expressions">4. Plots Panel: Time-Series, Phase Portraits &amp; Derived Expressions</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#key-plotting-capabilities">Key Plotting Capabilities</a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#4-frequency-analysis-spectrum-panel">4. Frequency Analysis (Spectrum Panel)</a>
+    <li class="toctree-l2"><a class="reference internal" href="#5-frequency-analysis-spectrum-panel">5. Frequency Analysis (Spectrum Panel)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#5-computational-matrices-matrices-panel">5. Computational Matrices (Matrices Panel)</a>
+    <li class="toctree-l2"><a class="reference internal" href="#6-computational-matrices-matrices-panel">6. Computational Matrices (Matrices Panel)</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#the-6-inspectable-tables">The 6 Inspectable Tables</a>
     </li>
@@ -364,7 +378,74 @@
 <p>If the solver hits a singular configuration (a dead-point lockup, redundant constraints, an unreachable driver target, an overly stiff spring/contact, or a Lua script error), the run stops immediately in state <strong><code>Failed</code></strong>. The viewport freezes at the last valid step, the toolbar shows the red <strong>Failed</strong> chip, and the Status Bar + Console report the exact step, time, and cause.</p>
 <p><img alt="Toolbar and Status Bar showing the Failed state with diagnostic error details" src="../../assets/images/gui/run-failed.png" /></p>
 <hr />
-<h2 id="2-timeline-playback-pose-states-sensors-trails">2. Timeline, Playback, Pose States, Sensors &amp; Trails<a class="headerlink" href="#2-timeline-playback-pose-states-sensors-trails" title="Permanent link">&para;</a></h2>
+<h2 id="2-infinite-play-dynamic-recording-live-scopering">2. Infinite Play, Dynamic Recording &amp; Live <code>ScopeRing</code><a class="headerlink" href="#2-infinite-play-dynamic-recording-live-scopering" title="Permanent link">&para;</a></h2>
+<p>By default, simulations run from $t = 0$ to <code>end_time</code> while recording every frame and contact event into RAM. For long-running interactive experiments—such as <strong>hardware-in-the-loop (HIL)</strong> co-simulation, live <strong>parameter tuning</strong>, or continuous <strong>ROS 2 / MQTT / Socket</strong> telemetry streaming—<code>msim-gui</code> decouples run duration from sample recording.</p>
+<h3 id="infinite-play-runinfinite">Infinite Play (<code>run/infinite</code>)<a class="headerlink" href="#infinite-play-runinfinite" title="Permanent link">&para;</a></h3>
+<p>Click the <strong>Infinite Play</strong> ($\infty$) button on the main toolbar (or <strong>Simulate &gt; Infinite Play</strong>) before starting or at any time during an active run:</p>
+<ul>
+<li><strong>Continuous Execution:</strong> The simulation continues past <code>end_time</code> indefinitely until you press <strong>Stop</strong> (<code>Shift+F5</code>) or <strong>Pause</strong> (<code>F5</code>). While infinite mode is active, <code>total_steps</code> reports <code>0</code> and the Status Bar displays <code>step &lt;N&gt; (inf)</code>.</li>
+<li><strong>Live Mid-Run Switching:</strong> Turning <strong>Infinite Play</strong> off mid-run causes the simulation to stop at <code>end_time</code> (or transition immediately to <strong><code>Finished</code></strong>—flushing and closing any active external outputs—if the current step is already at or beyond <code>end_time</code>). Turning it on does not reopen a run that has already reached <code>Finished</code>.</li>
+<li><strong>No Pre-Thinning:</strong> Unlike finite runs (which automatically increase <code>record_every</code> at start if needed to fit all steps within memory), infinite runs preserve your configured sample cadence and instead rely on dynamic recording and auto-pause protection below.</li>
+</ul>
+<h3 id="dynamic-recording-toggle-runrecord-burst-capture">Dynamic Recording Toggle (<code>run/record</code>) &amp; Burst Capture<a class="headerlink" href="#dynamic-recording-toggle-runrecord-burst-capture" title="Permanent link">&para;</a></h3>
+<p>Click the <strong>Record</strong> button on the main toolbar (or <strong>Simulate &gt; Record Results</strong>) before starting or mid-run to control whether time-history frames and contact events are stored:</p>
+<table>
+<thead>
+<tr>
+<th>Toolbar Color</th>
+<th>Status Bar</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Red</strong></td>
+<td><em>(none)</em></td>
+<td><strong>Recording ON:</strong> Time-history frames and <code>ContactLog</code> events are appended on every recorded step.</td>
+</tr>
+<tr>
+<td><strong>Amber</strong></td>
+<td><strong><code>Rec full</code></strong></td>
+<td><strong>Recording auto-paused (infinite mode):</strong> The recording memory limit or contact log capacity filled; recording paused automatically (<code>recording_full: true</code>) while physics, scripts, scopes, and external output sinks continue running uninterrupted. Click <strong>Record</strong> to retry or stop/reset to clear. <em>(In finite mode, exceeding the recording buffer fails the run cleanly.)</em></td>
+</tr>
+<tr>
+<td><strong>Muted</strong></td>
+<td><strong><code>No rec</code></strong></td>
+<td><strong>Recording OFF:</strong> Physics, Jolt collision detection, Lua scripts, signal blocks, <code>ScopeRing</code>, and external outputs keep running with <strong>$O(1)$ memory</strong> and <strong>zero per-step heap allocations</strong>.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Deferred <code>ContactLog</code> Allocation:</strong> Starting a run with recording <strong>OFF</strong> skips both initial frame recording and the 30 MiB <code>ContactLog</code> reservation (<code>262,144 × 120</code>-byte events), reserving it lazily only if you toggle recording <strong>ON</strong> later.</li>
+<li><strong>Burst Segment Recording:</strong> Toggling <strong>Record</strong> OFF $\to$ ON $\to$ OFF mid-run appends each new burst onto the existing <code>SimRecording</code> without discarding earlier segments—ideal for running an assembly continuously and capturing only interesting transients.</li>
+</ul>
+<h3 id="live-scopering-multi-segment-binary-search-lookup">Live <code>ScopeRing</code> &amp; Multi-Segment Binary-Search Lookup<a class="headerlink" href="#live-scopering-multi-segment-binary-search-lookup" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Live Plotting With Recording OFF:</strong> Every <code>scope</code> block updates an internal pre-allocated <strong>2048-sample <code>ScopeRing</code></strong> on every step with zero allocations. Whenever recording is toggled OFF (or the recording is empty), both bottom-dock <strong>Scope</strong> tabs and in-node <strong>Diagram</strong> scope previews automatically switch to the live <code>ScopeRing</code> (displaying <code>(live)</code> or <code>(live, last span)</code> in the Scope header) so waveforms stay alive without consuming unbounded RAM.</li>
+<li><strong>Seamless Burst Playback &amp; Queries:</strong> Because burst recording produces monotonically increasing but non-contiguous timestamps, both Timeline playback scrubbing (<code>sampleAtTime</code>) and <code>results.sample {"time": ...}</code> use <strong>tolerance-safe binary search</strong> over recorded timestamps rather than assuming uniform sample spacing—scrubbing and time queries stay exact across multi-segment recordings.</li>
+</ul>
+<h3 id="automation-hermetic-dry-runs-live-output-telemetry">Automation, Hermetic Dry Runs &amp; Live Output Telemetry<a class="headerlink" href="#automation-hermetic-dry-runs-live-output-telemetry" title="Permanent link">&para;</a></h3>
+<p>All infinite-play, recording, and external-output options are directly scriptable via Console, <code>msimctl</code>, JSON-RPC, and MCP:</p>
+<pre><code class="language-json">// Toggle Infinite Play and turn off recording (live mid-run or as session defaults before start)
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;sim.set_options&quot;,&quot;params&quot;:{&quot;infinite&quot;:true,&quot;record&quot;:false}}
+
+// Query effective options without changing them
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;sim.set_options&quot;,&quot;params&quot;:{}}
+
+// Run a hermetic dry run: zero disk/network I/O while computing exact formatted byte counts
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:3,&quot;method&quot;:&quot;sim.run&quot;,&quot;params&quot;:{&quot;infinite&quot;:true,&quot;record&quot;:false,&quot;external_outputs&quot;:false,&quot;max_steps&quot;:1000}}
+
+// Inspect live status, recording flags, and external output telemetry
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:4,&quot;method&quot;:&quot;sim.status&quot;,&quot;params&quot;:{}}
+</code></pre>
+<ul>
+<li><strong>Session Defaults Reset on Load:</strong> Session defaults (<code>infinite = false</code>, <code>record = true</code>) reset automatically whenever a new scene is opened so options never leak across models.</li>
+<li><strong>Budgeted Infinite <code>sim.run</code>:</strong> Calling <code>sim.run</code> with <code>"infinite": true</code> still respects <code>max_steps</code> and <code>max_seconds</code> budgets and returns cleanly with <code>"budget_reached": true</code>.</li>
+<li><strong>Hermetic Dry Runs (<code>"external_outputs": false</code>):</strong> Passing <code>"external_outputs": false</code> to <code>sim.start</code> or <code>sim.run</code> prevents any file writes or network connections while still executing every formatter into its scratch buffer—letting CI pipelines verify payload schemas and exact wire byte counts deterministically.</li>
+<li><strong>Live <code>"outputs"</code> Telemetry in <code>sim.status</code>:</strong> Whenever external output blocks exist in an active run, <code>sim.status</code> populates an <code>"outputs"</code> array where each entry reports <code>name</code>, <code>kind</code>, <code>enabled</code>, <code>connected</code>, <code>target</code> (credentials redacted), <code>format</code> (wire format or ROS 2 message type), <code>channels</code>, <code>sent</code>, <code>bytes</code>, <code>dropped</code>, and <code>last_error</code>.</li>
+</ul>
+<hr />
+<h2 id="3-timeline-playback-pose-states-sensors-trails">3. Timeline, Playback, Pose States, Sensors &amp; Trails<a class="headerlink" href="#3-timeline-playback-pose-states-sensors-trails" title="Permanent link">&para;</a></h2>
 <h3 id="timeline-playback-controls">Timeline &amp; Playback Controls<a class="headerlink" href="#timeline-playback-controls" title="Permanent link">&para;</a></h3>
 <p>The slim 32 px <strong>Timeline</strong> bar directly underneath the Viewport controls playback of any completed or loaded recording:</p>
 <ul>
@@ -389,7 +470,7 @@
 </ul>
 <p><img alt="Sensors (Points of Interest) table at sample 130 displaying world position, velocity, and acceleration" src="../../assets/images/gui/points.png" /></p>
 <hr />
-<h2 id="3-plots-panel-time-series-phase-portraits-derived-expressions">3. Plots Panel: Time-Series, Phase Portraits &amp; Derived Expressions<a class="headerlink" href="#3-plots-panel-time-series-phase-portraits-derived-expressions" title="Permanent link">&para;</a></h2>
+<h2 id="4-plots-panel-time-series-phase-portraits-derived-expressions">4. Plots Panel: Time-Series, Phase Portraits &amp; Derived Expressions<a class="headerlink" href="#4-plots-panel-time-series-phase-portraits-derived-expressions" title="Permanent link">&para;</a></h2>
 <p><code>msim-gui</code> provides <strong>4 independent ImPlot panels</strong> (<strong>Plot 1</strong> through <strong>Plot 4</strong> in the bottom dock; open extra tabs via <strong>Results &gt; New plot</strong> or <strong>View</strong>). Every simulation channel follows the consistent naming scheme <code>&lt;object&gt;.&lt;property&gt;.&lt;variable&gt;</code> (plus <code>time</code>, <code>block.&lt;name&gt;.value</code>, and <code>system.energy.*</code>).</p>
 <p><img alt="Plot 1 displaying an X–Y phase portrait of slider position x versus crank angle phi alongside an analytical closed-form expression curve" src="../../assets/images/gui/plot.png" /></p>
 <h3 id="key-plotting-capabilities">Key Plotting Capabilities<a class="headerlink" href="#key-plotting-capabilities" title="Permanent link">&para;</a></h3>
@@ -405,7 +486,7 @@
 <li><strong>Saved Plots &amp; Export:</strong> All plot definitions save automatically inside your <code>.msim</code> model (<code>editor.plots</code>). Click <strong>CSV</strong> to export the exact plotted columns, or <strong>PNG</strong> to capture a publication-ready plot image. Use <strong>File &gt; Save results...</strong> / <strong>Load results...</strong> to archive and reload complete <code>.msimres</code> recordings independently of the model.</li>
 </ul>
 <hr />
-<h2 id="4-frequency-analysis-spectrum-panel">4. Frequency Analysis (<code>Spectrum</code> Panel)<a class="headerlink" href="#4-frequency-analysis-spectrum-panel" title="Permanent link">&para;</a></h2>
+<h2 id="5-frequency-analysis-spectrum-panel">5. Frequency Analysis (<code>Spectrum</code> Panel)<a class="headerlink" href="#5-frequency-analysis-spectrum-panel" title="Permanent link">&para;</a></h2>
 <p>Switch to the <strong>Spectrum</strong> tab in the bottom dock to inspect the frequency content of any recorded signal or <code>{signal}</code> expression.</p>
 <p><img alt="Spectrum panel showing the single-sided FFT amplitude spectrum of slider position with a prominent peak at 1 Hz on a logarithmic axis" src="../../assets/images/gui/spectrum.png" /></p>
 <ul>
@@ -415,7 +496,7 @@
 <li><strong>Diagnostics &amp; Display:</strong> Toggle <strong>Remove DC mean</strong>, switch linear or logarithmic axes, and read sample count, sampling rate $f_s = 1/\Delta t$, frequency bin resolution $\Delta f = 1/(t_{\text{to}} - t_{\text{from}})$, and dominant peak frequency/amplitude directly from the header. Spectrum settings are saved inside <code>.msim</code> (<code>editor.spectrum</code>).</li>
 </ul>
 <hr />
-<h2 id="5-computational-matrices-matrices-panel">5. Computational Matrices (<code>Matrices</code> Panel)<a class="headerlink" href="#5-computational-matrices-matrices-panel" title="Permanent link">&para;</a></h2>
+<h2 id="6-computational-matrices-matrices-panel">6. Computational Matrices (<code>Matrices</code> Panel)<a class="headerlink" href="#6-computational-matrices-matrices-panel" title="Permanent link">&para;</a></h2>
 <p>The <strong>Matrices</strong> tab behind the Viewport opens a direct window into <code>msim-core</code>'s linear algebra at $t = 0$ or at <strong>any recorded playback sample</strong>—invaluable for diagnosing redundant constraints, near-singular configurations, mass conditioning, and constraint reactions.</p>
 <h3 id="the-6-inspectable-tables">The 6 Inspectable Tables<a class="headerlink" href="#the-6-inspectable-tables" title="Permanent link">&para;</a></h3>
 <ol>

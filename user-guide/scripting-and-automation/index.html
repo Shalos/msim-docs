@@ -97,6 +97,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -148,9 +150,23 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#3-exporting-standalone-simulators-msim-runtime">3. Exporting Standalone Simulators (msim-runtime)</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#what-export-produces">What Export Produces</a>
+    <li class="toctree-l3"><a class="reference internal" href="#the-docked-export-tab-packinfo-options">The Docked Export Tab &amp; PackInfo Options</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#running-verifying-an-exported-program">Running &amp; Verifying an Exported Program</a>
+    <li class="toctree-l3"><a class="reference internal" href="#interactive-playback-controls-hud-hotkeys">Interactive Playback Controls HUD &amp; Hotkeys</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#headless-real-time-mode-safe-external-outputs">Headless Real-Time Mode &amp; Safe External Outputs</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-exporting-embedding-the-cc-library-exportlibrary-msim_sdk">4. Exporting &amp; Embedding the C/C++ Library (export.library &amp; msim_sdk)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#generated-project-layout">Generated Project Layout</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#cmake-integration-msimsdk-msimid">CMake Integration (msim::sdk &amp; msim::&lt;id&gt;)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#c99-embedding-example-msim_sdkh-id_modelh">C99 Embedding Example (msim_sdk.h + &lt;id&gt;_model.h)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#c17-embedding-example-msim_sdkhpp-id_modelhpp">C++17+ Embedding Example (msim_sdk.hpp + &lt;id&gt;_model.hpp)</a>
     </li>
         </ul>
     </li>
@@ -522,21 +538,48 @@ msimctl stop
 </ul>
 <hr />
 <h2 id="3-exporting-standalone-simulators-msim-runtime">3. Exporting Standalone Simulators (<code>msim-runtime</code>)<a class="headerlink" href="#3-exporting-standalone-simulators-msim-runtime" title="Permanent link">&para;</a></h2>
-<p>Click <strong>File &gt; Export...</strong> (or run <code>export.runtime</code> / <code>export.pack</code>) to package any validated model—along with its signal blocks, Lua scripts (including <code>require</code> dependencies), glTF meshes, textures, and HDRI panoramas—into either a portable <strong><code>.msimpak</code></strong> pack or a <strong>self-contained executable</strong> that anyone can run without installing <code>msim-editor</code>.</p>
-<p><img alt="File &gt; Export dialog showing output filename, window title and size, HUD toggle, mechanism mode, graphics quality preset, and Pack only option" src="../../assets/images/gui/export.png" /></p>
-<h3 id="what-export-produces">What Export Produces<a class="headerlink" href="#what-export-produces" title="Permanent link">&para;</a></h3>
+<p>Click <strong>File &gt; Export...</strong> or <strong>View &gt; Export</strong> to focus the <strong>Export</strong> tab docked in the left column alongside <strong>Model</strong> and <strong>Library</strong> (or invoke <code>export.runtime</code>, <code>export.library</code>, or <code>export.pack</code> programmatically). Exporting packages any validated model—along with its signal blocks, Lua scripts (including <code>require</code> dependencies), glTF meshes, textures, and HDRI panoramas—into one of three targets:</p>
 <ol>
-<li><strong>Pack Only (<code>.msimpak</code>):</strong> Deterministic CRC-32-verified archive containing the cooked <code>.msimb</code> model (editor-only data such as <code>NodeLayout</code>, saved plots, and diagram groups stripped), <code>.msimpak/info.json</code>, third-party notices, and all referenced project assets under relative paths. Identical inputs always yield the exact same SHA-256 hash.</li>
-<li><strong>Standalone Executable (<code>export.runtime</code>):</strong> Appends the <code>.msimpak</code> archive plus a 32-byte <code>MSIMEXE\0</code> trailer directly onto a copy of <code>msim-runtime</code>, and writes two companion files beside it:</li>
-<li><code>&lt;name&gt;.manifest.json</code> — versions, entry sizes, and the pack's <code>SHA-256</code> digest.</li>
-<li><code>&lt;name&gt;.NOTICES.txt</code> — third-party license notices (distribute alongside the executable).</li>
+<li><strong>Program (<code>export.runtime</code>):</strong> Self-contained executable (<code>&lt;name&gt;.exe</code> on Windows, <code>&lt;name&gt;</code> on Linux) appending the cooked <code>.msimpak</code> archive plus a 32-byte <code>MSIMEXE\0</code> trailer directly onto a copy of <code>msim-runtime</code>, alongside <code>&lt;name&gt;.manifest.json</code> (versions, entry sizes, pack <code>SHA-256</code>) and <code>&lt;name&gt;.NOTICES.txt</code> (third-party license notices).</li>
+<li><strong>C/C++ (<code>export.library</code>):</strong> Portable C99/C++17+ library, typed model headers, bundled <code>msim_sdk</code> runtime shared library, CMake project, and runnable examples under <code>&lt;name&gt;_sdk/</code> (see Section 4 below).</li>
+<li><strong>Pack (<code>export.pack</code>):</strong> Deterministic CRC-32-verified <code>.msimpak</code> archive containing the cooked <code>.msimb</code> model (editor-only data such as <code>NodeLayout</code>, saved plots, and diagram groups stripped), <code>.msimpak/info.json</code>, third-party notices, and all referenced project assets under relative paths. Identical inputs always yield the exact same SHA-256 digest.</li>
 </ol>
-<h3 id="running-verifying-an-exported-program">Running &amp; Verifying an Exported Program<a class="headerlink" href="#running-verifying-an-exported-program" title="Permanent link">&para;</a></h3>
-<pre><code class="language-bash"># Play interactively in a Vulkan window
-./my_sim
+<p><img alt="Export configuration view showing output filename, window title and size, HUD toggle, mechanism mode, graphics quality preset, and pack options" src="../../assets/images/gui/export.png" /></p>
+<h3 id="the-docked-export-tab-packinfo-options">The Docked Export Tab &amp; <code>PackInfo</code> Options<a class="headerlink" href="#the-docked-export-tab-packinfo-options" title="Permanent link">&para;</a></h3>
+<p>The docked <strong>Export</strong> tab starts with a 3-way target selector (<strong>Program</strong> | <strong>C/C++</strong> | <strong>Pack</strong>) followed by <strong>5 collapsible sections</strong> and a sticky footer displaying the live pre-flight summary (<code>&lt;N&gt; bodies · &lt;M&gt; blocks · &lt;K&gt; outputs</code>), primary export button, and result/error banner:</p>
+<ol>
+<li><strong>Target &amp; Output:</strong> Scene <code>name</code>, output <code>path</code> with in-app path picker (<code>...</code>), <code>overwrite</code>, and <em>(Program target only)</em> an optional <code>runtime_binary</code> override.</li>
+<li><strong>Execution &amp; Real-Time:</strong> Initial playback <code>speed</code> (<code>1.0</code>), <code>start_paused</code>, <code>infinite</code> play, <code>loop</code> (automatically disabled when <code>infinite</code> is on), <code>record</code> (with a reminder that recording auto-pauses if memory fills while an infinite run continues), and <code>allow_external_outputs</code> (default <strong>off</strong> for safety).</li>
+<li><strong>Visualization:</strong> Master <code>visualization</code> toggle (turning it <strong>off</strong> hides window controls and exports a GPU-free headless real-time runner). When enabled: window <code>title</code>, <code>width</code> × <code>height</code> (<code>1280×720</code>), interactive playback <strong><code>controls</code></strong> bar <em>(defaults </em><em>on</em><em> in the Export tab UI; defaults <code>false</code> in CLI/JSON-RPC for legacy pack compatibility)</em>, top-left status <code>hud</code>, <code>allow_camera_control</code>, <code>fullscreen</code>, <code>vsync</code>, 4-way <code>quality</code> preset (<code>low</code>/<code>medium</code>/<code>high</code>/<code>ultra</code>), and <code>mechanism</code> mode (<code>auto</code>/<code>meshes</code>/<code>shapes</code>/<code>wires</code>/<code>both</code>/<code>off</code>).</li>
+<li><strong>C/C++ &amp; CMake</strong> <em>(C/C++ target only)</em>: Sanitized C <code>identifier</code>, <code>linkage</code> (<code>static</code>/<code>shared</code>), <code>cxx_standard</code> (<code>17</code>/<code>20</code>), <code>embed_pack</code>, <code>generate_cmake</code>, <code>generate_cpp_wrapper</code>, <code>generate_example</code>, and <code>bundle_sdk</code>.</li>
+<li><strong>Advanced</strong> <em>(collapsed by default)</em>: Script instruction/memory budgets (<code>10,000,000</code> / <code>64 MiB</code>), extra relative <code>include</code> paths, <code>allow_missing</code>, and <em>(Program target only)</em> <code>manifest</code> and <code>notices</code> toggles.</li>
+</ol>
+<blockquote>
+<p><strong>Backward-Compatible <code>.msimpak/info.json</code>:</strong> All 11 optional execution/window fields (<code>visualization</code>, <code>controls</code>, <code>loop</code>, <code>start_paused</code>, <code>speed</code>, <code>allow_external_outputs</code>, <code>allow_camera_control</code>, <code>fullscreen</code>, <code>vsync</code>, <code>infinite</code>, <code>record</code>) are omitted from <code>.msimpak/info.json</code> whenever they equal their legacy defaults, so default pack SHA-256 hashes stay bit-for-bit identical.</p>
+</blockquote>
+<h3 id="interactive-playback-controls-hud-hotkeys">Interactive Playback Controls HUD &amp; Hotkeys<a class="headerlink" href="#interactive-playback-controls-hud-hotkeys" title="Permanent link">&para;</a></h3>
+<p>When a windowed standalone program runs with playback controls enabled (<code>controls: true</code> in Export or <code>--controls</code> on the CLI), <code>msim-runtime</code> draws a compact bottom <strong>Playback Controls HUD</strong> rendered with pure vector glyphs (zero editor dependency):</p>
+<ul>
+<li><strong>Transport &amp; Modes:</strong> <strong>Play/Pause</strong> (<code>Space</code>), <strong>Step</strong> (single step), <strong>Restart</strong> (<code>R</code>), <strong>Loop</strong> (disabled while Infinite Play is active), <strong>Infinite Play</strong> ($\infty$), and <strong>Record</strong> (red filled circle when recording, muted hollow circle when off, with a <em>"Recording full - click to retry"</em> tooltip if memory filled).</li>
+<li><strong>Speed, Scrubbing &amp; View:</strong> <strong>Speed cycle</strong> (<code>0.25x</code> $\to$ <code>0.5x</code> $\to$ <code>1x</code> $\to$ <code>2x</code> $\to$ <code>4x</code>), a <strong>non-destructive Timeline Scrubber</strong> (pauses and previews recorded samples on a cloned scene without mutating the live simulation state—resuming returns seamlessly to live simulation), <strong>Time Readout</strong> (<code>&lt;t&gt;s (inf)</code> or <code>&lt;t&gt;/&lt;end&gt;s</code>), <strong>Mechanism Mode</strong> cycle (<code>M</code>), and <strong>Fit Camera</strong> (<code>F</code>, hidden when <code>allow_camera_control</code> is false).</li>
+<li><strong>Top-Left Status HUD (<code>H</code>):</strong> Displays scene name, state (<code>running</code>, <code>paused</code>, <code>scrub</code>, <code>finished</code>, <code>failed</code>), time &amp; step (including <code>(inf)</code> in infinite mode), speed factor, frame time, and <code>recording: off</code> / <code>recording: full</code> whenever recording is inactive.</li>
+<li><strong>Keyboard &amp; Mouse Hotkeys:</strong> <code>Space</code> (play/pause), <code>R</code> (restart), <code>+</code>/<code>=</code> and <code>-</code> (double/halve speed), <code>H</code> (toggle status HUD), <code>M</code> (cycle mechanism mode <code>meshes → shapes → wires → both → off</code>), <code>C</code> (toggle scene vs. free orbit camera), <code>F</code> (frame scene), left-drag orbit / right-or-middle-drag pan / wheel zoom (when camera control is enabled), and <code>Esc</code> (quit).</li>
+</ul>
+<h3 id="headless-real-time-mode-safe-external-outputs">Headless Real-Time Mode &amp; Safe External Outputs<a class="headerlink" href="#headless-real-time-mode-safe-external-outputs" title="Permanent link">&para;</a></h3>
+<p>Exporting with <strong>Visualization</strong> turned off—or launching any exported program with <strong><code>--no-window</code></strong>—starts <code>msim-runtime</code>'s <strong>Headless Real-Time Runner</strong>:</p>
+<ul>
+<li><strong>Zero GPU, Zero Window:</strong> Allocates no Vulkan device and no GLFW window, making it ideal for Linux servers, Docker containers, HIL benches, and continuous ROS 2 / MQTT / Socket telemetry daemons.</li>
+<li><strong>Wall-Clock Pacing &amp; Clean Shutdown:</strong> Automatically starts unpaused at the configured <code>speed</code>, steps smoothly on a steady-clock loop, catches <strong><code>SIGINT</code></strong> (<code>Ctrl+C</code>) and <strong><code>SIGTERM</code></strong> for graceful shutdown, explicitly <strong>flushes and closes</strong> every File, Socket, MQTT, and ROS 2 sink, and prints a final telemetry summary (<code>sent</code>, <code>bytes</code>, <code>dropped</code>) before exiting (<code>0</code> on success, <code>1</code> on simulation failure).</li>
+<li><strong>Safe-by-Default External I/O Gating:</strong> External output sinks remain disabled in exported programs unless opted in during export (<code>allow_external_outputs: true</code>) or enabled at launch with <strong><code>--allow-external-outputs</code></strong> (pass <strong><code>--no-external-outputs</code></strong> to force them off). Verification mode (<code>--verify</code>) <strong>always</strong> forces external outputs off, infinite off, loop off, and recording on so <code>results_sha256</code> stays 100% deterministic and side-effect-free.</li>
+</ul>
+<pre><code class="language-bash"># Play interactively in a Vulkan window with the bottom controls HUD
+./my_sim --controls
+
+# Run headlessly in real time (zero GPU/window), infinite mode, O(1) memory, streaming live outputs
+./my_sim --no-window --infinite --no-record --allow-external-outputs
 
 # Headless GPU-free verification: runs to end_time and prints results_sha256
-# (matches results.checksum in msim-editor bit for bit!)
+# (matches results.checksum in msim-editor bit for bit; external outputs forced off)
 ./my_sim --verify --save-results verified.msimres
 
 # Inspect pack manifest and verify every entry's CRC-32 without GPU
@@ -546,9 +589,159 @@ msimctl stop
 ./my_sim --quality ultra --mechanism shapes
 ./my_sim --headless --frames 3 --screenshot preview.png
 </code></pre>
-<p>When running interactively in a window, <code>msim-runtime</code> provides built-in viewer hotkeys: <strong><code>Space</code></strong> (play/pause), <strong><code>R</code></strong> (restart), <strong><code>+</code>/<code>-</code></strong> (double/halve speed), <strong><code>H</code></strong> (toggle status HUD), <strong><code>M</code></strong> (cycle mechanism mode <code>meshes → shapes → wires → both → off</code>), <strong><code>C</code></strong> (toggle scene vs. free orbit camera), <strong><code>F</code></strong> (frame scene), and <strong><code>Esc</code></strong> (quit).</p>
 <hr />
-<p><strong>Next:</strong> Bookmark the complete CLI flags, 22 ECS components, file formats, and 8 built-in E2E tutorials in the <a href="../reference/">Quick Reference</a>.</p>
+<h2 id="4-exporting-embedding-the-cc-library-exportlibrary-msim_sdk">4. Exporting &amp; Embedding the C/C++ Library (<code>export.library</code> &amp; <code>msim_sdk</code>)<a class="headerlink" href="#4-exporting-embedding-the-cc-library-exportlibrary-msim_sdk" title="Permanent link">&para;</a></h2>
+<p>To embed a validated multibody simulation directly inside your own C, C++, robotics, avionics, or co-simulation application—without spawning external processes—export a <strong>C/C++ SDK bundle</strong> via the <strong>Export</strong> tab (<strong>C/C++</strong> target) or the <code>export.library</code> command:</p>
+<pre><code class="language-json">{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;export.library&quot;,&quot;params&quot;:{
+  &quot;path&quot;: &quot;crankslider_sdk&quot;,
+  &quot;identifier&quot;: &quot;crankslider&quot;,
+  &quot;linkage&quot;: &quot;static&quot;,
+  &quot;cxx_standard&quot;: &quot;20&quot;,
+  &quot;embed_pack&quot;: true,
+  &quot;bundle_sdk&quot;: true
+}}
+</code></pre>
+<p>Under the hood, the exported model links against <strong><code>msim_sdk</code></strong>—a pure <strong>C99 ABI</strong> shared library (<code>msim_sdk.dll</code> + <code>msim_sdk.lib</code> on Windows, <code>libmsim_sdk.so</code> on Linux, <code>libmsim_sdk.dylib</code> on macOS) compiled with hidden symbol visibility so zero internal engine/Jolt/Lua/Vulkan symbols leak into your application. It exposes <strong>46 C99 functions</strong> (<code>msim_sdk.h</code>), a move-only exception-free <strong>C++17+ RAII wrapper</strong> (<code>msim_sdk.hpp</code>), O(1) latest-sample signal queries (even with recording OFF), a <strong>5th additive external force/torque layer</strong> (<code>msim_set_body_force</code> / <code>msim_set_body_torque</code>) stacked cleanly on top of model/script/block forces, external output sink telemetry, and an optional interactive 3D viewer (<code>msim_run_viewer_from_memory</code> / <code>msim_run_viewer_from_file</code>).</p>
+<h3 id="generated-project-layout">Generated Project Layout<a class="headerlink" href="#generated-project-layout" title="Permanent link">&para;</a></h3>
+<pre><code class="language-text">crankslider_sdk/
+├── include/
+│   ├── msim_sdk.h                 # Pure C99 ABI header (only &lt;stddef.h&gt;, &lt;stdint.h&gt;)
+│   ├── msim_sdk.hpp               # Header-only C++17+ RAII wrapper (namespace msim)
+│   ├── crankslider_model.h        # Generated C99 factory &amp; scene symbol constants
+│   └── crankslider_model.hpp      # Generated C++ typed wrapper (namespace msim::models::crankslider)
+├── lib/                           # Bundled msim_sdk runtime library (when bundle_sdk = true)
+│   ├── msim_sdk.dll / msim_sdk.lib   (Windows)
+│   └── libmsim_sdk.so                (Linux)
+├── src/
+│   ├── crankslider_model.c        # Generated C99 factory implementation
+│   └── crankslider_pack_data.c    # Embedded pack byte array (when embed_pack = true)
+├── data/
+│   └── crankslider.msimpak        # External binary pack (when embed_pack = false)
+├── examples/
+│   ├── main.c                     # Runnable C99 consumer (--realtime, --fast, --viewer, --steps)
+│   └── main.cpp                   # Runnable C++ consumer
+├── CMakeLists.txt                 # Exports msim::sdk and msim::crankslider targets
+├── README.md                      # Build instructions &amp; pack SHA-256 summary
+├── THIRD-PARTY-NOTICES.txt        # Third-party license notices
+└── manifest.json                  # format: &quot;msim-library-export&quot;, version: 1
+</code></pre>
+<h3 id="cmake-integration-msimsdk-msimid">CMake Integration (<code>msim::sdk</code> &amp; <code>msim::&lt;id&gt;</code>)<a class="headerlink" href="#cmake-integration-msimsdk-msimid" title="Permanent link">&para;</a></h3>
+<p>Add the exported folder directly to your CMake project—it defines both <code>msim::sdk</code> (imported shared runtime) and <code>msim::&lt;id&gt;</code> (your model library) and configures <code>$ORIGIN</code> RPATH on Linux and DLL staging on Windows automatically:</p>
+<pre><code class="language-cmake">cmake_minimum_required(VERSION 3.20)
+project(my_controller LANGUAGES C CXX)
+
+add_subdirectory(crankslider_sdk)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE msim::crankslider) # transitively links msim::sdk
+</code></pre>
+<h3 id="c99-embedding-example-msim_sdkh-id_modelh">C99 Embedding Example (<code>msim_sdk.h</code> + <code>&lt;id&gt;_model.h</code>)<a class="headerlink" href="#c99-embedding-example-msim_sdkh-id_modelh" title="Permanent link">&para;</a></h3>
+<p>The C99 and C++17+ snippets below illustrate a <strong>dynamic</strong> slider-crank model whose moving bodies are named <code>crank</code> and <code>slider</code> (exporting with <code>identifier: "crankslider"</code>). Note that the bundled kinematic example <code>assets/examples/models/crankslider.msim</code> names its bodies <code>link1</code>, <code>link2</code>, and <code>link3</code> (which would generate <code>MSIM_CRANKSLIDER_BODY_LINK1</code> / <code>MSIM_CRANKSLIDER_BODY_LINK3</code> and <code>pose_link3</code>, and kinematic models do not accept external torques).</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &quot;crankslider_model.h&quot;
+
+int main(void)
+{
+    msim_options opts;
+    msim_options_init(&amp;opts);
+    opts.infinite = 1;                /* run continuously past end_time */
+    opts.record = 0;                  /* O(1) memory, zero recording overhead */
+    opts.allow_external_outputs = 0;  /* keep File/Socket/MQTT/ROS 2 sinks off */
+
+    char err[512] = {0};
+    msim_handle* h = msim_crankslider_create(&amp;opts, err, sizeof(err));
+    if(h == NULL)
+    {
+        fprintf(stderr, &quot;Failed to create model: %s\n&quot;, err);
+        return 1;
+    }
+
+    if(msim_start(h) != MSIM_OK)
+    {
+        fprintf(stderr, &quot;Start failed: %s\n&quot;, msim_get_error(h));
+        msim_destroy(h);
+        return 1;
+    }
+
+    for(int i = 0; i &lt; 100; ++i)
+    {
+        /* Apply external torque via the 5th additive force layer (dynamic models) */
+        msim_set_body_torque(h, MSIM_CRANKSLIDER_BODY_CRANK, 0.0, 0.0, 0.5);
+
+        if(msim_step(h, 1u) != MSIM_OK)
+        {
+            fprintf(stderr, &quot;Step failed: %s\n&quot;, msim_get_error(h));
+            break;
+        }
+
+        msim_body_pose pose;
+        double slider_x = 0.0;
+        msim_get_body_pose(h, MSIM_CRANKSLIDER_BODY_SLIDER, &amp;pose);
+        msim_get_signal_by_name(h, &quot;slider.position.x&quot;, &amp;slider_x);
+        if(i == 99)
+        {
+            printf(&quot;t=%.3f s  slider.x=%.6f  vx=%.6f\n&quot;,
+                   msim_get_time(h), slider_x, pose.linear_velocity[0]);
+        }
+    }
+
+    msim_destroy(h); /* stops run and flushes/closes any active outputs */
+    return 0;
+}
+</code></pre>
+<h3 id="c17-embedding-example-msim_sdkhpp-id_modelhpp">C++17+ Embedding Example (<code>msim_sdk.hpp</code> + <code>&lt;id&gt;_model.hpp</code>)<a class="headerlink" href="#c17-embedding-example-msim_sdkhpp-id_modelhpp" title="Permanent link">&para;</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &quot;crankslider_model.hpp&quot;
+
+int main()
+{
+    msim::Options opts;
+    opts.Infinite = 0;
+    opts.Record = 0;                  // O(1) memory; O(1) live signalValue() still works
+    opts.AllowExternalOutputs = 1;    // enable any File/Socket/MQTT/ROS 2 sinks in the model
+    opts.OutputBaseDir = &quot;out&quot;;       // base directory for relative file_output paths
+    opts.SandboxDir = &quot;out&quot;;          // hard sandbox fence for file_output writes
+
+    std::string err;
+    auto model = msim::models::crankslider::Model::create(opts, &amp;err);
+    if(!model)
+    {
+        std::cerr &lt;&lt; &quot;Create failed: &quot; &lt;&lt; err &lt;&lt; &quot;\n&quot;;
+        return 1;
+    }
+
+    if(!model.start())
+    {
+        std::cerr &lt;&lt; &quot;Start failed: &quot; &lt;&lt; model.error() &lt;&lt; &quot;\n&quot;;
+        return 1;
+    }
+
+    // Step 200 increments and read typed body pose + live signal
+    if(model.step(200))
+    {
+        msim_body_pose pose{};
+        double sliderX = 0.0;
+        model.pose_slider(pose);
+        model.signalValue(&quot;slider.position.x&quot;, sliderX);
+        std::cout &lt;&lt; &quot;t=&quot; &lt;&lt; model.time() &lt;&lt; &quot; s  slider.x=&quot; &lt;&lt; sliderX
+                  &lt;&lt; &quot;  pos=(&quot; &lt;&lt; pose.position[0] &lt;&lt; &quot;, &quot; &lt;&lt; pose.position[1] &lt;&lt; &quot;)\n&quot;;
+    }
+
+    // Inspect external output sink telemetry before RAII destructor flushes &amp; closes
+    for(const msim_output_status&amp; st : model.outputStatuses())
+    {
+        std::cout &lt;&lt; &quot;output &quot; &lt;&lt; st.name &lt;&lt; &quot; (&quot; &lt;&lt; st.kind &lt;&lt; &quot;): sent=&quot; &lt;&lt; st.sent
+                  &lt;&lt; &quot; bytes=&quot; &lt;&lt; st.bytes &lt;&lt; &quot; dropped=&quot; &lt;&lt; st.dropped &lt;&lt; &quot;\n&quot;;
+    }
+    return 0;
+}
+</code></pre>
+<blockquote>
+<p><strong>Note on Threading &amp; Direct Pack Loading:</strong> Each <code>msim_handle*</code> / <code>msim::Model</code> is single-threaded (serialize concurrent calls on the same instance, and run <code>msim_run_viewer_*</code> on the main UI thread). You can also load any <code>.msimpak</code> dynamically without generated wrapper headers via <code>msim_create_from_file</code> / <code>msim::Model::openFile</code>. For the complete 46-function ABI reference, see <a href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks &amp; C/C++ SDK</a>.</p>
+</blockquote>
+<hr />
+<p><strong>Next:</strong> Bookmark the complete CLI flags, 22 ECS components, 19 panels, file formats, and 8 built-in E2E tutorials in the <a href="../reference/">Quick Reference</a>.</p>
               
             </div>
           </div><footer>

@@ -97,6 +97,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -124,7 +126,7 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#responsive-main-toolbar">Responsive Main Toolbar</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#three-column-dock-space-all-18-panels-scope-tabs">Three-Column Dock Space &amp; All 18 Panels (+ Scope Tabs)</a>
+    <li class="toctree-l3"><a class="reference internal" href="#three-column-dock-space-all-19-panels-scope-tabs">Three-Column Dock Space &amp; All 19 Panels (+ Scope Tabs)</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#status-bar">Status Bar</a>
     </li>
@@ -345,7 +347,7 @@ cmake --build build
 </code></pre>
 <p>If you cloned without <code>--recursive</code>, fetch submodules with <code>git submodule update --init --recursive</code>. A clean first build typically takes 1–3 minutes and outputs:</p>
 <ul>
-<li><code>build/editor/msim-editor</code> (with <code>msim-runtime</code> copied beside it automatically)</li>
+<li><code>build/editor/msim-editor</code> (with <code>msim-runtime</code> and the <code>sdk/</code> <code>msim_sdk</code> headers/library staged beside it automatically)</li>
 <li><code>build/runtime/msim-runtime</code></li>
 <li><code>build/msimctl/msimctl</code></li>
 </ul>
@@ -387,7 +389,7 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 <tbody>
 <tr>
 <td><strong>File</strong></td>
-<td>New (<code>Ctrl+N</code>), New from template, Open (<code>Ctrl+O</code>), Open example..., Recent (10), Save (<code>Ctrl+S</code>), Save as (<code>Ctrl+Shift+S</code>), Compile (<code>.msimb</code>), Export (<code>.msimpak</code> / standalone executable), Save/Load results (<code>.msimres</code>), Quit (<code>Ctrl+Q</code>).</td>
+<td>New (<code>Ctrl+N</code>), New from template, Open (<code>Ctrl+O</code>), Open example..., Recent (10), Save (<code>Ctrl+S</code>), Save as (<code>Ctrl+Shift+S</code>), Compile (<code>.msimb</code>), <strong>Export...</strong> (focuses the docked <strong>Export</strong> tab for standalone programs, C/C++ libraries, or <code>.msimpak</code> packs), Save/Load results (<code>.msimres</code>), Quit (<code>Ctrl+Q</code>).</td>
 </tr>
 <tr>
 <td><strong>Edit</strong></td>
@@ -395,7 +397,7 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 </tr>
 <tr>
 <td><strong>View</strong></td>
-<td>Show/hide individual panels, <strong>Reset layout</strong>, Mechanism display modes (<code>Meshes</code>, <code>Shapes</code>, <code>Wires</code>, <code>Shapes and wires</code>), Overlays (<code>Colliders</code>, <code>Contacts</code>, etc.).</td>
+<td>Show/hide individual panels (including <strong>View &gt; Export</strong>), <strong>Reset layout</strong>, Mechanism display modes (<code>Meshes</code>, <code>Shapes</code>, <code>Wires</code>, <code>Shapes and wires</code>), Overlays (<code>Colliders</code>, <code>Contacts</code>, etc.).</td>
 </tr>
 <tr>
 <td><strong>Model</strong></td>
@@ -403,7 +405,7 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 </tr>
 <tr>
 <td><strong>Simulate</strong></td>
-<td>Start, Run/Pause (<code>F5</code>), Step (<code>F10</code>), Reset (<code>Ctrl+Shift+F5</code>), Stop (<code>Shift+F5</code>).</td>
+<td>Start, Run/Pause (<code>F5</code>), Step (<code>F10</code>), Reset (<code>Ctrl+Shift+F5</code>), Stop (<code>Shift+F5</code>), <strong>Infinite Play</strong>, <strong>Record Results</strong>.</td>
 </tr>
 <tr>
 <td><strong>Results</strong></td>
@@ -421,12 +423,12 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 <li><strong>Document:</strong> New, Open, Save.</li>
 <li><strong>History:</strong> Undo, Redo.</li>
 <li><strong>Viewport Tools:</strong> Select (<code>Q</code>), Move (<code>W</code>), Rotate (<code>E</code>), Scale (<code>R</code>), World/Local axes (<code>L</code>), Snap (<code>Shift+S</code>).</li>
-<li><strong>Simulation Controls:</strong> Play/Pause (<code>F5</code>), Step (<code>F10</code>), Stop (<code>Shift+F5</code>), Reset (<code>Ctrl+Shift+F5</code>), real-time Speed multiplier.</li>
+<li><strong>Simulation Controls:</strong> Play/Pause (<code>F5</code>), Step (<code>F10</code>), Stop (<code>Shift+F5</code>), Reset (<code>Ctrl+Shift+F5</code>), <strong>Infinite Play</strong> (<code>run/infinite</code>, infinity icon — runs continuously past <code>end_time</code>), <strong>Record</strong> (<code>run/record</code>, circle-dot icon — toggles time-history recording with three visual states: <strong>red</strong> when recording is active, <strong>amber</strong> when auto-paused because the buffer filled in infinite mode, and <strong>muted</strong> when recording is off), and real-time Speed multiplier.</li>
 <li><strong>Status Chip:</strong> Shows <code>Ready</code>, <code>Model has errors</code> (clickable to open the full issues list and jump to offending entities), <code>Running</code>, <code>Paused</code>, <code>Playback</code>, <code>Finished</code>, or <code>Failed</code>. If you edit the model after a run, a <code>Results out of date</code> indicator appears beside it.</li>
 <li><strong>Command Palette (<code>Ctrl+Shift+P</code>):</strong> Fuzzy search for every command in the editor.</li>
 </ol>
-<p>When the window narrows, groups fold cleanly into the trailing overflow (<code>...</code>) menu in a deterministic order (<strong>Command Palette → Viewport Tools → Undo/Redo → File → Reset/Speed</strong>). <strong>Play/Pause</strong>, <strong>Step</strong>, <strong>Stop</strong>, and the <strong>Status Chip</strong> remain pinned on the bar so simulation controls never jump around during a run.</p>
-<h3 id="three-column-dock-space-all-18-panels-scope-tabs">Three-Column Dock Space &amp; All 18 Panels (+ Scope Tabs)<a class="headerlink" href="#three-column-dock-space-all-18-panels-scope-tabs" title="Permanent link">&para;</a></h3>
+<p>When the window narrows, groups fold cleanly into the trailing overflow (<code>...</code>) menu in a deterministic order (<strong>Command Palette → Viewport Tools → Undo/Redo → File → Reset/Infinite/Record/Speed</strong>). <strong>Play/Pause</strong>, <strong>Step</strong>, <strong>Stop</strong>, and the <strong>Status Chip</strong> remain pinned on the bar so simulation controls never jump around during a run.</p>
+<h3 id="three-column-dock-space-all-19-panels-scope-tabs">Three-Column Dock Space &amp; All 19 Panels (+ Scope Tabs)<a class="headerlink" href="#three-column-dock-space-all-19-panels-scope-tabs" title="Permanent link">&para;</a></h3>
 <p>You can rearrange, split, float, or tab any panel freely, and restore the factory arrangement anytime via <strong>View &gt; Reset layout</strong>.</p>
 <table>
 <thead>
@@ -455,90 +457,97 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 </tr>
 <tr>
 <td>3</td>
+<td><strong>Export</strong> (<code>export</code>)</td>
+<td>Tabbed with Model &amp; Library</td>
+<td>Yes</td>
+<td>Docked 3-target exporter (<strong>Program</strong>, <strong>C/C++</strong>, <strong>Pack</strong>) with 5 collapsible sections, sticky pre-flight scene summary, and in-app path picker; focus anytime via <strong>File &gt; Export...</strong> or <strong>View &gt; Export</strong>.</td>
+</tr>
+<tr>
+<td>4</td>
 <td><strong>Viewport</strong> (<code>viewport</code>)</td>
 <td>Center top</td>
 <td>Yes</td>
 <td>Real-time Vulkan PBR 3D viewport, picking, gizmos, overlays, mechanism modes, collider/contact visuals, trails, Gravity HUD, and live simulation/playback display.</td>
 </tr>
 <tr>
-<td>4</td>
+<td>5</td>
 <td><strong>Diagram</strong> (<code>nodes</code>)</td>
 <td>Tab behind Viewport</td>
 <td>Yes</td>
-<td>Interactive physical &amp; signal connection graph with drag-to-connect, ground symbols, folded signal ports, vector links, auto-layout, and collapsible Groups (<code>Ctrl+G</code>).</td>
+<td>Interactive physical &amp; signal connection graph with drag-to-connect, ground symbols, folded signal ports, vector links, custom sink symbols, auto-layout, and collapsible Groups (<code>Ctrl+G</code>).</td>
 </tr>
 <tr>
-<td>5</td>
+<td>6</td>
 <td><strong>Matrices</strong> (<code>jacobian</code>)</td>
 <td>Tab behind Viewport</td>
 <td>Yes</td>
 <td>Inspects 6 computational tables (<code>Jacobian (Cq)</code>, <code>Mass Matrix (M)</code>, <code>System Matrix (A)</code>, <code>Forces (Q)</code>, <code>Constraint RHS</code>, <code>System RHS &amp; Sol</code>), heatmaps, SVD/rank diagnostics, multi-cell plotting, and CSV export.</td>
 </tr>
 <tr>
-<td>6</td>
+<td>7</td>
 <td><strong>States</strong> (<code>states</code>)</td>
 <td>Tab behind Viewport</td>
 <td>Yes</td>
 <td>Simulation pose snapshot manager (up to 64 snapshots + <code>Model definition</code>), pose/velocity editor, live assembly check, 3D thumbnails, and <code>.msimstate</code> import/export.</td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td><strong>Timeline</strong> (<code>timeline</code>)</td>
 <td>Center middle (32 px)</td>
 <td>Yes</td>
 <td>Playback transport (first, step back, play/pause, step forward, last, stop), scrub bar, sample/time readout, speed, loop, and POI trail toggle.</td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td><strong>Properties</strong> (<code>inspector</code>)</td>
 <td>Right column (24%)</td>
 <td>Yes</td>
 <td>Reflection-driven inspector for selected entities (including multi-select editing) and document pages (<code>Settings</code>, <code>Solver</code>, <code>Parameters</code>).</td>
 </tr>
 <tr>
-<td>9</td>
+<td>10</td>
 <td><strong>Console</strong> (<code>console</code>)</td>
 <td>Bottom dock (36%)</td>
 <td>Yes</td>
 <td>Filterable log viewer + interactive JSON command prompt (<code>&lt;command&gt; &lt;json&gt;</code>) with 64-line history.</td>
 </tr>
 <tr>
-<td>10–13</td>
+<td>11–14</td>
 <td><strong>Plot 1..4</strong> (<code>plot1</code>..<code>plot4</code>)</td>
 <td>Bottom dock</td>
 <td>Plot 1 only</td>
 <td>Up to 4 independent ImPlot panels supporting time-series, phase portraits, <code>{signal}</code> expressions, hold curves, cursor readout, CSV and PNG export.</td>
 </tr>
 <tr>
-<td>14</td>
+<td>15</td>
 <td><strong>Spectrum</strong> (<code>spectrum</code>)</td>
 <td>Bottom dock</td>
 <td>Yes</td>
 <td>Single-sided amplitude &amp; phase FFT over any signal/expression and time window, with 5 windowing functions.</td>
 </tr>
 <tr>
-<td>15</td>
+<td>16</td>
 <td><strong>Sensors</strong> (<code>points</code>)</td>
 <td>Bottom dock</td>
 <td>Yes</td>
 <td>Live kinematics table (position, velocity, acceleration) for all <code>PointOfInterest</code> entities + CSV export.</td>
 </tr>
 <tr>
-<td>16</td>
+<td>17</td>
 <td><strong>History</strong> (<code>history</code>)</td>
 <td>Bottom dock</td>
 <td>Yes</td>
 <td>Interactive undo/redo stack (up to 256 steps / 64 MiB); click any entry to jump directly to that state.</td>
 </tr>
 <tr>
-<td>17</td>
+<td>18</td>
 <td><strong>Assets</strong> (<code>assets</code>)</td>
 <td>Bottom dock</td>
 <td>Yes</td>
 <td>Project directory browser grouped by type (glTF, images, HDRI, Lua scripts); import, hot-reload, and drag-and-drop onto Viewport, Model tree, or Properties.</td>
 </tr>
 <tr>
-<td>18</td>
+<td>19</td>
 <td><strong>Graphics</strong> (<code>graphics</code>)</td>
 <td>Floating (<code>Edit &gt; Preferences &gt; Graphics</code>)</td>
 <td>No</td>
@@ -549,7 +558,7 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 <td><strong>Scope: <code>&lt;name&gt;</code></strong> (<code>scope1</code>..<code>scope8</code>)</td>
 <td>Bottom dock (after Plots)</td>
 <td>On demand</td>
-<td>Up to 8 live rolling-window plot tabs opened from <code>scope</code> signal blocks.</td>
+<td>Up to 8 live rolling-window plot tabs opened from <code>scope</code> signal blocks (backed by a live 2048-sample <code>ScopeRing</code> even when recording is off).</td>
 </tr>
 </tbody>
 </table>
@@ -560,7 +569,8 @@ msim-editor --headless --open assets/examples/models/crankslider.msim \
 <ul>
 <li><strong>Document name</strong> (marked with an indicator when unsaved modifications exist).</li>
 <li><strong>Selection count</strong>.</li>
-<li><strong>Pre-run DOF / Validation summary</strong> (before a run) or <strong>active simulation time &amp; step</strong> (during a run) or <strong>failure reason</strong> (if a run failed).</li>
+<li><strong>Pre-run DOF / Validation summary</strong> (before a run) or <strong>active simulation time &amp; step</strong> (<code>step &lt;N&gt; / &lt;total&gt;</code> in finite mode, or <code>step &lt;N&gt; (inf)</code> when <strong>Infinite Play</strong> is active) or <strong>failure reason</strong> (if a run failed).</li>
+<li><strong>Recording indicator</strong> (shown during an active run whenever recording is off): an amber <strong><code>Rec full</code></strong> chip if recording auto-paused when the memory buffer filled in infinite mode, or neutral <strong><code>No rec</code></strong> when recording is toggled off.</li>
 <li><strong>Last UI command error</strong> (if any).</li>
 <li><strong>Frame time</strong> in milliseconds.</li>
 </ul>

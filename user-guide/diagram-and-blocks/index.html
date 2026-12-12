@@ -97,6 +97,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -126,7 +128,7 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#3-diagram-groups">3. Diagram Groups</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#4-complete-reference-all-33-signal-block-kinds">4. Complete Reference: All 33 Signal Block Kinds</a>
+    <li class="toctree-l2"><a class="reference internal" href="#4-complete-reference-all-37-signal-block-kinds">4. Complete Reference: All 37 Signal Block Kinds</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#all-10-actuator-target-quantities">All 10 Actuator Target Quantities</a>
     </li>
@@ -138,7 +140,23 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#algebraic-loop-rules">Algebraic Loop Rules</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#live-scope-tabs">Live Scope Tabs</a>
+    <li class="toctree-l3"><a class="reference internal" href="#live-scope-tabs-zero-allocation-scopering">Live Scope Tabs &amp; Zero-Allocation ScopeRing</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-external-output-sinks-file-socket-mqtt-ros-2">6. External Output Sinks (File, Socket, MQTT &amp; ROS 2)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#adding-drawing-diagnosing-sinks-in-the-diagram">Adding, Drawing &amp; Diagnosing Sinks in the Diagram</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#shared-configuration-safety-rules">Shared Configuration &amp; Safety Rules</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#file-output-file_output">File Output (file_output)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#tcpudp-socket-output-socket_output">TCP/UDP Socket Output (socket_output)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#mqtt-311-output-mqtt_output">MQTT 3.1.1 Output (mqtt_output)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#ros-2-output-ros2_output">ROS 2 Output (ros2_output)</a>
     </li>
         </ul>
     </li>
@@ -299,7 +317,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="node-diagram-signal-blocks-vectors-closed-loop-control">Node Diagram, Signal Blocks, Vectors &amp; Closed-Loop Control<a class="headerlink" href="#node-diagram-signal-blocks-vectors-closed-loop-control" title="Permanent link">&para;</a></h1>
-<p>The <strong>Diagram</strong> tab behind the 3D Viewport transforms your multibody assembly into an interactive schematic and Simulink-style signal-flow canvas. You can wire rigid bodies to joints and forces, expose and bind user parameters, process vector sensor signals through <strong>33 signal block kinds</strong>, close real-time feedback loops via <strong>Actuator</strong> blocks, and fold complex subsystems into collapsible <strong>Groups</strong>.</p>
+<p>The <strong>Diagram</strong> tab behind the 3D Viewport transforms your multibody assembly into an interactive schematic and Simulink-style signal-flow canvas. You can wire rigid bodies to joints and forces, expose and bind user parameters, process vector sensor signals through <strong>37 signal block kinds</strong>, close real-time feedback loops via <strong>Actuator</strong> blocks, stream live signals to files, TCP/UDP sockets, MQTT brokers, or ROS 2 topics, and fold complex subsystems into collapsible <strong>Groups</strong>.</p>
 <hr />
 <h2 id="1-working-in-the-diagram">1. Working in the Diagram<a class="headerlink" href="#1-working-in-the-diagram" title="Permanent link">&para;</a></h2>
 <p>Switch to the <strong>Diagram</strong> tab (or split it side-by-side with the Viewport). Every mechanism element appears as a color-coded node with typed ports:</p>
@@ -378,8 +396,8 @@
 <p><img alt="The same diagram with both 'pendulum' and 'signals' groups expanded as labeled frames around their member nodes" src="../../assets/images/gui/diagram-group-expanded.png" /></p>
 <p><img alt="Model tree showing the Diagram groups folder and GROUP badges on member entities" src="../../assets/images/gui/tree-groups.png" /></p>
 <hr />
-<h2 id="4-complete-reference-all-33-signal-block-kinds">4. Complete Reference: All 33 Signal Block Kinds<a class="headerlink" href="#4-complete-reference-all-33-signal-block-kinds" title="Permanent link">&para;</a></h2>
-<p>During a simulation, <code>msim-gui</code> evaluates the signal block graph in topological order <strong>once at $t = 0$ and once after every simulation step</strong> (immediately after Lua <code>on_fixed_update</code> scripts). Every block output is automatically recorded as <code>block.&lt;name&gt;.value</code> (or <code>block.&lt;name&gt;.value1</code> .. <code>value&lt;n&gt;</code> for vectors) so you can plot, export, or FFT any internal signal.</p>
+<h2 id="4-complete-reference-all-37-signal-block-kinds">4. Complete Reference: All 37 Signal Block Kinds<a class="headerlink" href="#4-complete-reference-all-37-signal-block-kinds" title="Permanent link">&para;</a></h2>
+<p>During a simulation, <code>msim-gui</code> evaluates the signal block graph in topological order <strong>once at $t = 0$ and once after every simulation step</strong> (immediately after Lua <code>on_fixed_update</code> scripts). Every signal-producing block output is automatically recorded as <code>block.&lt;name&gt;.value</code> (or <code>block.&lt;name&gt;.value1</code> .. <code>value&lt;n&gt;</code> for vectors) so you can plot, export, or FFT any internal signal. Output sink blocks (<code>scope</code>, <code>actuator</code>, <code>file_output</code>, <code>socket_output</code>, <code>mqtt_output</code>, and <code>ros2_output</code>) have no downstream signal output and cannot be wired as inputs to other blocks.</p>
 <p>Blocks marked <strong>[Delay]</strong> output their stored state $x_n$ before updating $x_{n+1}$, so they legitimately <strong>break algebraic feedback loops</strong>.</p>
 <table>
 <thead>
@@ -614,7 +632,7 @@
 <td><code>scope</code></td>
 <td><code>1..8</code> ($\le 16$ total scalars)</td>
 <td><em>(none)</em></td>
-<td>Displays live rolling plots over the last <code>span</code> seconds (<code>0</code> = full run) both as a miniature in-node preview (64 pts/curve) and in an optional bottom-dock <strong>Scope</strong> tab.</td>
+<td>Displays live rolling plots over the last <code>span</code> seconds (<code>0</code> = full run) both as a miniature in-node preview (64 pts/curve) and in an optional bottom-dock <strong>Scope</strong> tab, backed by a 2048-sample live <code>ScopeRing</code>.</td>
 </tr>
 <tr>
 <td></td>
@@ -622,6 +640,34 @@
 <td><code>1</code> (width 1)</td>
 <td><em>(none)</em></td>
 <td>Writes scalar $u_1$ (zero-order held until next step) into the physical model's <code>target</code> and <code>target_quantity</code>.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>file_output</code></td>
+<td><code>1..8</code> ($\le 64$ total scalars)</td>
+<td><em>(none)</em></td>
+<td>Streams combined input channels to disk in <code>csv</code>, <code>tsv</code>, <code>json_object</code>, <code>json_array</code>, <code>binary_f64</code>, or <code>binary_f32</code> (<code>"MSIM"</code> v1) format.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>socket_output</code></td>
+<td><code>1..8</code> ($\le 64$ total scalars)</td>
+<td><em>(none)</em></td>
+<td>Streams formatted packets non-blockingly over <code>udp</code> (including IPv4 broadcast) or <code>tcp_client</code> (default port <code>9000</code>).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mqtt_output</code></td>
+<td><code>1..8</code> ($\le 64$ total scalars)</td>
+<td><em>(none)</em></td>
+<td>Publishes formatted payloads to an OASIS MQTT 3.1.1 broker (default port <code>1883</code>, QoS <code>0</code>/<code>1</code>, optional <code>retain</code> and credentials).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>ros2_output</code></td>
+<td><code>1..8</code> ($\le 64$ total scalars)</td>
+<td><em>(none)</em></td>
+<td>Publishes typed ROS 2 messages (8 standard schemas) over native <code>rosbridge</code> WebSocket or <code>udp_json</code> (default port <code>9090</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -716,11 +762,215 @@
 <p><img alt="Properties panel of a vector gain block showing its 3-element input and Outputs element-port checkboxes" src="../../assets/images/gui/properties-signals.png" /></p>
 <h3 id="algebraic-loop-rules">Algebraic Loop Rules<a class="headerlink" href="#algebraic-loop-rules" title="Permanent link">&para;</a></h3>
 <p>Signal graphs must be acyclic unless every feedback loop passes through at least one <strong>delaying block</strong>: <code>integrator</code>, <code>low_pass</code>, <code>unit_delay</code>, or <code>time_delay</code>. Note that feedback passing <em>through the physical mechanism</em> (Sensor $\to$ PID/Gain $\to$ Actuator $\to$ Body dynamics $\to$ next-step Sensor) naturally introduces a one-step physical delay and is <strong>not</strong> an algebraic loop. If you wire a pure zero-delay algebraic loop between blocks, <code>sim.validate</code> flags the exact cycle before running.</p>
-<h3 id="live-scope-tabs">Live Scope Tabs<a class="headerlink" href="#live-scope-tabs" title="Permanent link">&para;</a></h3>
+<h3 id="live-scope-tabs-zero-allocation-scopering">Live Scope Tabs &amp; Zero-Allocation <code>ScopeRing</code><a class="headerlink" href="#live-scope-tabs-zero-allocation-scopering" title="Permanent link">&para;</a></h3>
 <p>Double-click a <code>scope</code> block (or toggle it from its context menu / Properties) to open a live <strong>Scope</strong> tab in the bottom dock (up to <strong>8</strong> Scope tabs simultaneously). Each tab streams its connected curves—expanding vector inputs into separate traces—over the trailing <code>span</code> seconds while the simulation runs.</p>
+<p>Every <code>scope</code> block also maintains a pre-allocated, <strong>2048-sample circular <code>ScopeRing</code></strong> updated on every simulation step with zero heap allocations. Whenever full time-history recording is toggled <strong>OFF</strong> (for example, during long <strong>Infinite Play</strong> runs or live HIL streaming), both bottom-dock <strong>Scope</strong> tabs and miniature in-node <strong>Diagram</strong> scope previews automatically fall back to the live <code>ScopeRing</code>—displaying <code>(live)</code> or <code>(live, last span)</code> in the Scope header—so you keep real-time waveform visibility with $O(1)$ memory usage.</p>
 <p><img alt="Live Scope tab displaying pendulum angle and closed-loop control torque u" src="../../assets/images/gui/scope.png" /></p>
 <hr />
-<p><strong>Next:</strong> Configure the solver, scrub recordings, inspect Pose States, plots, FFT spectra, and computational matrices in <a href="../simulation-and-analysis/">Simulation, Playback &amp; Analysis</a>.</p>
+<h2 id="6-external-output-sinks-file-socket-mqtt-ros-2">6. External Output Sinks (File, Socket, MQTT &amp; ROS 2)<a class="headerlink" href="#6-external-output-sinks-file-socket-mqtt-ros-2" title="Permanent link">&para;</a></h2>
+<p>In addition to <code>scope</code> and <code>actuator</code>, <code>msim-gui</code> provides <strong>4 external output sink blocks</strong> for real-time logging, hardware-in-the-loop (HIL) co-simulation, IoT telemetry, and robotics integration—implemented natively inside <code>mse_engine</code> with <strong>zero third-party networking libraries, zero background threads, and zero per-step heap allocations</strong>. All four sinks work identically in <code>msim-editor</code>, standalone <code>msim-runtime</code> programs, and embedded <code>msim_sdk</code> C/C++ applications (see <a href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks &amp; C/C++ SDK</a> for wire-level architecture details).</p>
+<h3 id="adding-drawing-diagnosing-sinks-in-the-diagram">Adding, Drawing &amp; Diagnosing Sinks in the Diagram<a class="headerlink" href="#adding-drawing-diagnosing-sinks-in-the-diagram" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Library &gt; Outputs:</strong> Drag <strong>File Output</strong> (<code>file_output</code>), <strong>TCP/UDP Output</strong> (<code>socket_output</code>), <strong>MQTT Output</strong> (<code>mqtt_output</code>), or <strong>ROS 2 Output</strong> (<code>ros2_output</code>) directly from the <strong>Outputs</strong> category of the <strong>Library</strong> panel onto the Diagram.</li>
+<li><strong>Custom Diagram Vector Symbols:</strong> Each external sink renders an unmistakable vector glyph and live target readout right inside its Diagram node:</li>
+<li><strong>File Output:</strong> Folded-corner document page with an outgoing arrow and the configured <code>file_path</code>.</li>
+<li><strong>TCP/UDP Output:</strong> Circular network node with concentric outgoing wave arcs and <code>&lt;TCP|UDP&gt; &lt;host&gt;:&lt;port&gt;</code>.</li>
+<li><strong>MQTT Output:</strong> Broadcast antenna mast with symmetric radiating signal waves and <code>MQTT &lt;topic&gt;</code>.</li>
+<li><strong>ROS 2 Output:</strong> Iconic 3×3 ROS node dot grid with <code>&lt;ROS 2|ROS 2 UDP&gt; &lt;normalized_topic&gt;</code>.</li>
+<li><strong>Red Input-Fault Pin Diagnostics:</strong> Each sink accepts <strong><code>1..8</code> inputs</strong> combining scalar and vector links up to a maximum of <strong><code>64</code> total scalar channels</strong> (you can also pick a single 1-based component from a vector via <code>Block.elements</code>). If the combined channel count exceeds <code>64</code>, validation highlights <strong>every input pin</strong> on the sink node in red; an out-of-range element picker highlights the offending input pin individually.</li>
+</ul>
+<h3 id="shared-configuration-safety-rules">Shared Configuration &amp; Safety Rules<a class="headerlink" href="#shared-configuration-safety-rules" title="Permanent link">&para;</a></h3>
+<p>Every external output sink exposes a shared set of <strong>Output</strong> fields in <strong>Properties</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning &amp; Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Field names (<code>output_fields</code>)</strong></td>
+<td><code>""</code></td>
+<td>Optional comma-separated channel name overrides (whitespace trimmed). Unspecified channels inherit inferred labels from wired inputs (e.g., <code>pos.x</code>, <code>pos.y</code>, <code>gain1</code>, or <code>ch1</code>), and duplicates are deduplicated deterministically (<code>x</code>, <code>x_2</code>, <code>x_3</code>).</td>
+</tr>
+<tr>
+<td><strong>Output interval (<code>output_interval</code>)</strong></td>
+<td><code>0.0</code> s</td>
+<td>Minimum simulation-time spacing between emitted samples (<code>0.0</code> = emit at $t = 0$ and every step). Uses a $10^{-12}$ s tolerance so exact multiples of <code>step_size</code> never drift.</td>
+</tr>
+<tr>
+<td><strong>On error (<code>on_error</code>)</strong></td>
+<td><code>warn_drop</code></td>
+<td><strong><code>warn_drop</code>:</strong> Logs one warning and drops remaining samples for the rest of the run (UDP keeps attempting subsequent datagrams; TCP/MQTT/rosbridge closes the broken connection cleanly until the next Start/Reset). <strong><code>fail_run</code>:</strong> Closes all outputs and halts the simulation cleanly in state <code>Failed</code>.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Immediate Flush &amp; Close:</strong> As soon as a run reaches <code>Finished</code> or <code>Failed</code> (or is stopped/reset), <code>msim-gui</code> flushes and closes every file and sends graceful MQTT <code>DISCONNECT</code> or ROS 2 <code>unadvertise</code> + WebSocket Close frames immediately—no need to press <strong>Stop</strong> before reading an output file.</li>
+<li><strong>Sandbox Safety (<code>--sandbox-dir</code>):</strong> Relative <code>file_path</code> values resolve against the project directory (or <code>output_base_dir</code> in <code>msim_sdk</code>). When <code>--sandbox-dir DIR</code> (or SDK <code>sandbox_dir</code>) is active, any path resolving outside the sandbox (after symlink resolution) is <strong>always a hard error</strong> that fails the run, <strong>regardless of <code>on_error</code></strong>.</li>
+<li><strong>Safe-by-Default Export Gating:</strong> Exported standalone programs and <code>msim_sdk</code> models disable external I/O by default unless explicitly opted in via the <strong>Export</strong> tab (<code>allow_external_outputs</code>), <code>--allow-external-outputs</code>, or <code>msim_options</code>.</li>
+</ul>
+<hr />
+<h3 id="file-output-file_output">File Output (<code>file_output</code>)<a class="headerlink" href="#file-output-file_output" title="Permanent link">&para;</a></h3>
+<p>Streams combined channels directly to a local file in binary mode (deterministic LF <code>\n</code> line endings across Windows and Linux, parent directories created automatically):</p>
+<ul>
+<li><strong>Formats (<code>output_format</code>):</strong></li>
+<li><strong><code>csv</code></strong> / <strong><code>tsv</code></strong> — RFC 4180-quoted headers (when <code>write_header = true</code>), optional leading <code>time</code> column (<code>include_time = true</code>), shortest round-trip decimal numbers (<code>nan</code>/<code>inf</code>/<code>-inf</code> for non-finite values).</li>
+<li><strong><code>json_object</code></strong> — Newline-delimited JSON objects: <code>{"t":0.01,"step":1,"signals":{"x":1.0,"y":0.5}}</code> (or <code>{"step":...,"signals":{...}}</code> when <code>include_time = false</code>).</li>
+<li><strong><code>json_array</code></strong> — Newline-delimited JSON arrays: <code>{"t":0.01,"step":1,"values":[1.0,0.5]}</code> (or <code>[1.0,0.5]</code> when <code>include_time = false</code>).</li>
+<li><strong><code>binary_f64</code></strong> / <strong><code>binary_f32</code></strong> — Compact, unpadded <strong>little-endian <code>"MSIM"</code> v1</strong> binary frames (total size $16 + (8\text{ if timed}) + N\times(4\text{ or }8)$ bytes):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Byte Offset</th>
+<th style="text-align: right;">Size</th>
+<th>Field</th>
+<th>Encoding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;">4 B</td>
+<td><code>magic</code></td>
+<td>ASCII <code>'M','S','I','M'</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>4</code></td>
+<td style="text-align: right;">1 B</td>
+<td><code>version</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>5</code></td>
+<td style="text-align: right;">1 B</td>
+<td><code>flags</code></td>
+<td>Bit 0 (<code>0x01</code>): <code>1</code> = <code>float32</code>, <code>0</code> = <code>float64</code>; Bit 1 (<code>0x02</code>): <code>1</code> = <code>time</code> field present</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>6</code></td>
+<td style="text-align: right;">2 B</td>
+<td><code>channel_count</code></td>
+<td><code>uint16</code> little-endian (<code>1..64</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>8</code></td>
+<td style="text-align: right;">8 B</td>
+<td><code>step</code></td>
+<td><code>uint64</code> little-endian simulation step index</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>16</code></td>
+<td style="text-align: right;">0 or 8 B</td>
+<td><code>time</code></td>
+<td>Optional IEEE-754 <code>double</code> little-endian (when <code>flags &amp; 0x02</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>16</code> or <code>24</code></td>
+<td style="text-align: right;">$4N$ or $8N$ B</td>
+<td><code>values</code></td>
+<td>$N$ IEEE-754 <code>float</code> (<code>binary_f32</code>) or <code>double</code> (<code>binary_f64</code>) values</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>File Lifecycle Options:</strong> Enable <strong>Append</strong> (<code>file_append</code>) to append across runs without duplicating the CSV/TSV header when the file already contains data; enable <strong>Flush each step</strong> (<code>flush_each_step</code>) when tailing live output from another process.</li>
+</ul>
+<hr />
+<h3 id="tcpudp-socket-output-socket_output">TCP/UDP Socket Output (<code>socket_output</code>)<a class="headerlink" href="#tcpudp-socket-output-socket_output" title="Permanent link">&para;</a></h3>
+<p>Streams any of the 6 wire formats (<code>csv</code>, <code>tsv</code>, <code>json_object</code>, <code>json_array</code>, <code>binary_f64</code>, <code>binary_f32</code>) directly over native OS sockets:</p>
+<ul>
+<li><strong>Transport (<code>socket_protocol</code>), Host &amp; Port:</strong> Choose <strong><code>udp</code></strong> (default) or <strong><code>tcp_client</code></strong>, set <code>host</code> (default <code>127.0.0.1</code>), and set <code>port</code> (<code>0</code> resolves to default port <strong><code>9000</code></strong>).</li>
+<li><strong>Text Delimiter (<code>delimiter</code>):</strong> Appended to text formats (<code>csv</code>/<code>tsv</code>/<code>json_*</code>; ignored for binary). Supports <code>\n</code>, <code>\r</code>, <code>\t</code>, and <code>\\</code> escape sequences (default <code>\n</code>).</li>
+<li><strong>UDP Broadcast &amp; Size Guard:</strong> Setting <code>host</code> to <code>255.255.255.255</code> or a subnet broadcast ending in <code>.255</code> automatically enables <code>SO_BROADCAST</code>. Datagrams larger than <strong>65,000 bytes</strong> are safely rejected without fragmentation.</li>
+<li><strong>Zero-Stall Real-Time Design:</strong> TCP enables <code>TCP_NODELAY</code> for low latency and uses a bounded connect timeout (<code>25 ms</code> under <code>warn_drop</code>, <code>500 ms</code> under <code>fail_run</code>). Every steady-state simulation step uses a <strong>non-blocking send with <code>0 ms</code> wait</strong>—if a peer stalls or disconnects, the simulation thread never blocks.</li>
+</ul>
+<hr />
+<h3 id="mqtt-311-output-mqtt_output">MQTT 3.1.1 Output (<code>mqtt_output</code>)<a class="headerlink" href="#mqtt-311-output-mqtt_output" title="Permanent link">&para;</a></h3>
+<p>Publishes any of the 6 wire formats directly to an <strong>OASIS MQTT 3.1.1</strong> broker (no external client library required):</p>
+<ul>
+<li><strong>Broker &amp; Topic:</strong> Configure <code>host</code> (default <code>127.0.0.1</code>), <code>port</code> (<code>0</code> resolves to default port <strong><code>1883</code></strong>), <code>client_id</code> (default <code>"msim"</code>), and <code>topic</code> (default <code>"msim/signals"</code>). Validation rejects MQTT wildcards (<code>+</code> and <code>#</code>) in publish topics.</li>
+<li><strong>Delivery &amp; Keep-Alive:</strong> Supports <strong><code>qos</code></strong> <code>0</code> (at most once) and <code>1</code> (at least once, with automatic packet ID tracking and non-blocking <code>PUBACK</code> draining), <strong><code>retain</code></strong> flag, automatic <code>PINGREQ</code> keep-alive (60 s interval), and a clean <code>DISCONNECT</code> packet on run finish.</li>
+<li><strong>Masked Credentials:</strong> Optional <code>username</code> and <code>password</code> fields authenticate during <code>CONNECT</code> (password is transmitted only when <code>username</code> is non-empty per MQTT 3.1.1 §3.1.2.9). In <strong>Properties</strong>, <code>password</code> renders as a masked password input and is redacted (<code>"***"</code>) in UI telemetry; neither credentials nor passwords ever appear in <code>sim.status</code> targets or error logs. <em>(Note: like other <code>.msim</code> fields, saved passwords are stored in plain text inside <code>.msim</code> files—avoid committing broker credentials to shared repositories.)</em></li>
+</ul>
+<hr />
+<h3 id="ros-2-output-ros2_output">ROS 2 Output (<code>ros2_output</code>)<a class="headerlink" href="#ros-2-output-ros2_output" title="Permanent link">&para;</a></h3>
+<p>Publishes typed ROS 2 messages without requiring a local ROS 2 or DDS installation:</p>
+<ul>
+<li><strong>Transports (<code>ros2_transport</code>):</strong></li>
+<li><strong><code>rosbridge</code></strong> <em>(default, default port <code>9090</code>)</em> — Native RFC 6455 WebSocket client speaking the <strong>rosbridge v2 JSON</strong> protocol (<code>advertise</code> on start, masked WebSocket <code>publish</code> frames per sample, <code>unadvertise</code> + WebSocket Close on finish).</li>
+<li><strong><code>udp_json</code></strong> <em>(default port <code>9090</code>)</em> — Connectionless JSON UDP datagrams (<code>{"topic":"&lt;topic&gt;","type":"&lt;ros2_type&gt;","t":&lt;time&gt;,"msg":&lt;msg&gt;}</code>) with zero handshake overhead.</li>
+<li><strong>Topic &amp; Header Frame:</strong> Topics without a leading <code>/</code> are normalized automatically (e.g., <code>msim/signals</code> $\to$ <code>/msim/signals</code>). <code>frame_id</code> (default <code>"world"</code>) populates <code>header.frame_id</code> alongside the split simulation timestamp <code>{sec, nanosec}</code> on stamped messages (<code>JointState</code>, <code>Imu</code>).</li>
+<li><strong>All 8 Supported ROS 2 Message Schemas (<code>ros2_message_type</code>):</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Schema (<code>ros2_message_type</code>)</th>
+<th>Full ROS 2 Message Type</th>
+<th style="text-align: right;">Expected Channels</th>
+<th>Input Channel Ordering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>float64_multi_array</code></td>
+<td><code>std_msgs/msg/Float64MultiArray</code></td>
+<td style="text-align: right;">1–64 (variable)</td>
+<td><code>[v0, v1, ...]</code></td>
+</tr>
+<tr>
+<td><code>float64</code></td>
+<td><code>std_msgs/msg/Float64</code></td>
+<td style="text-align: right;">1</td>
+<td><code>[data]</code></td>
+</tr>
+<tr>
+<td><code>vector3</code></td>
+<td><code>geometry_msgs/msg/Vector3</code></td>
+<td style="text-align: right;">3</td>
+<td><code>[x, y, z]</code></td>
+</tr>
+<tr>
+<td><code>twist</code></td>
+<td><code>geometry_msgs/msg/Twist</code></td>
+<td style="text-align: right;">6</td>
+<td><code>[vx, vy, vz, wx, wy, wz]</code></td>
+</tr>
+<tr>
+<td><code>wrench</code></td>
+<td><code>geometry_msgs/msg/Wrench</code></td>
+<td style="text-align: right;">6</td>
+<td><code>[fx, fy, fz, tx, ty, tz]</code></td>
+</tr>
+<tr>
+<td><code>pose</code></td>
+<td><code>geometry_msgs/msg/Pose</code></td>
+<td style="text-align: right;">7</td>
+<td><code>[x, y, z, qw, qx, qy, qz]</code> <em>(scalar-first quaternion matching spatial <code>Body.position</code>)</em></td>
+</tr>
+<tr>
+<td><code>joint_state</code></td>
+<td><code>sensor_msgs/msg/JointState</code></td>
+<td style="text-align: right;">1–64 (variable)</td>
+<td>Positions <code>[q0, q1, ...]</code> paired with resolved channel/<code>output_fields</code> names + <code>header</code></td>
+</tr>
+<tr>
+<td><code>imu</code></td>
+<td><code>sensor_msgs/msg/Imu</code></td>
+<td style="text-align: right;">10</td>
+<td><code>[qw, qx, qy, qz, wx, wy, wz, ax, ay, az]</code> <em>(scalar-first quaternion)</em> + <code>header</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Fixed-Width Channel Warnings:</strong> If you wire a different number of channels to a fixed-width schema (such as 3 channels to <code>pose</code>), scene validation warns you ahead of time: missing channels are zero-padded and extra channels are ignored, while non-finite values serialize as <code>0</code> so ROS 2 message deserializers never fail.</p>
+</blockquote>
+<hr />
+<p><strong>Next:</strong> Configure the solver, run in Infinite Play or burst-recording mode, scrub recordings, inspect Pose States, plots, FFT spectra, and computational matrices in <a href="../simulation-and-analysis/">Simulation, Playback &amp; Analysis</a>.</p>
               
             </div>
           </div><footer>

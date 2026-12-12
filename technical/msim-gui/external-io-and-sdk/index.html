@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="John Dye" /><link rel="canonical" href="https://shalos.github.io/msim-docs/technical/msim-gui/external-io-and-sdk/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>External Output Sinks & C/C++ SDK - msim Documentation</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "External Output Sinks \u0026 C/C++ SDK";
+        var mkdocs_page_input_path = "technical\\msim-gui\\external-io-and-sdk.md";
+        var mkdocs_page_url = "/msim-docs/technical/msim-gui/external-io-and-sdk/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/lua.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/glsl.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> msim Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part I — Technical Manual</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../../">Ecosystem Architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-mathlib</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/">Overview & Build</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/matrices-and-rotations/">Matrices & Rotations</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../mathlib/solvers-and-integrators/">Solvers & Integrators</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >msim-core Theory & Engine Course</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/">Course Syllabus & Lineage</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/01-rigid-body-kinematics/">Lecture 1: Rigid-Body Kinematics & Euler Parameters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/02-planar-constraints/">Lecture 2: Planar Kinematic Constraints (2D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/03-spatial-constraints/">Lecture 3: Spatial Constraint Primitives & Joints (3D)</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/04-kinematic-analysis/">Lecture 4: Kinematic Analysis & Inverse Dynamics</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/05-dynamics-and-forces/">Lecture 5: Multibody Dynamics, Quasi-Velocities & Forces</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/06-dae-solvers-and-stabilization/">Lecture 6: DAE Solvers, Stabilization & Schur Reduction</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../msim-core/07-software-architecture-and-api/">Lecture 7: Software Architecture, C++ & Python API</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >msim-gui Architecture</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../">Targets, Layering & Boundaries</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../engine-core-scene-assets/">Core, Scene ECS, Assets & Formats</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../simulation-physics-signals/">Physics, Simulation Bridge & Signal Blocks</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">External Output Sinks & C/C++ SDK</a>
+    <ul class="current">
+    <li class="toctree-l3"><a class="reference internal" href="#external-output-sinks-in-the-signal-block-system">External Output Sinks in the Signal-Block System</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#1-non-blocking-socket-layer-msenetsocket">1. Non-Blocking Socket Layer (mse::NetSocket)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#11-architectural-guarantees">1.1 Architectural Guarantees</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#12-transport-semantics-timeouts">1.2 Transport Semantics &amp; Timeouts</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#13-backpressure-disconnect-policy-no-auto-reconnect-no-internal-queue">1.3 Backpressure &amp; Disconnect Policy (No Auto-Reconnect, No Internal Queue)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-wire-serialization-engine-outputformathcpp-file_output">2. Wire Serialization Engine (outputformat.h/.cpp) &amp; file_output</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#21-zero-allocation-scratch-buffers-channel-resolution">2.1 Zero-Allocation Scratch Buffers &amp; Channel Resolution</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#22-all-six-wire-formats-blockoutputformat">2.2 All Six Wire Formats (BlockOutputFormat)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#23-delimiters-rate-decimation-output_interval">2.3 Delimiters &amp; Rate Decimation (output_interval)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#24-file_output-lifecycle-flushing-hard-sandbox-enforcement">2.4 file_output Lifecycle, Flushing &amp; Hard Sandbox Enforcement</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-native-mqtt-311-client-mqttclienthcpp-mqtt_output">3. Native MQTT 3.1.1 Client (mqttclient.h/.cpp) &amp; mqtt_output</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#31-wire-protocol-packet-state-machine">3.1 Wire Protocol &amp; Packet State Machine</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#32-validation-credential-protection">3.2 Validation &amp; Credential Protection</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-native-ros-2-client-ros2clienthcpp-ros2_output">4. Native ROS 2 Client (ros2client.h/.cpp) &amp; ros2_output</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#41-transports-rosbridge-websocket-vs-udp_json">4.1 Transports: rosbridge WebSocket vs. udp_json</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#42-timestamps-sanitization-all-8-supported-ros-2-message-schemas">4.2 Timestamps, Sanitization &amp; All 8 Supported ROS 2 Message Schemas</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-msim_sdk-c99-c17-embeddable-shared-library">5. msim_sdk C99 / C++17+ Embeddable Shared Library</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#51-cmake-build-symbol-isolation-staging-runtimecmakeliststxt">5.1 CMake Build, Symbol Isolation &amp; Staging (runtime/CMakeLists.txt)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#52-abi-versioning-ownership-exception-threading-contract">5.2 ABI Versioning, Ownership, Exception &amp; Threading Contract</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#53-enums-abi-structs-msim_sdkh">5.3 Enums &amp; ABI Structs (msim_sdk.h)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#54-complete-c99-api-reference-all-46-exported-functions">5.4 Complete C99 API Reference (All 46 Exported Functions)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#55-move-only-exception-free-c17-wrapper-msim_sdkhpp">5.5 Move-Only, Exception-Free C++17+ Wrapper (msim_sdk.hpp)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-cc-library-exporter-exportlibrary-security-policy">6. C/C++ Library Exporter (export.library) &amp; Security Policy</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#61-exporter-options-identifier-sanitization-sdk-discovery">6.1 Exporter Options, Identifier Sanitization &amp; SDK Discovery</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#62-generated-directory-layout-artifacts">6.2 Generated Directory Layout &amp; Artifacts</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#63-external-output-security-default-policy-across-surfaces">6.3 External Output Security &amp; Default Policy Across Surfaces</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Part II — GUI User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started/">Getting Started & Workspace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/modeling-basics/">Modeling Basics (Bodies, Joints & Drivers)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/forces-and-contact/">Forces, Springs & Penalty Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/diagram-and-blocks/">Node Diagram, Signal Blocks & Controls</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/simulation-and-analysis/">Simulation, Playback & Analysis</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/visuals-and-rendering/">Visuals, Assets & Rendering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/scripting-and-automation/">Scripting, AI Agents & Standalone Export</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reference/">Quick Reference & Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Example Library (43 Models)</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/examples/">Catalog Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Mechanism Models (13)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider/">Crank-Slider</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/doublepend/">Double Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/crankslider_c7/">Crank-Slider (C7)</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/dynpend/">Dynamic Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_pendulum/">Spatial Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_slidercrank/">Spatial Slider-Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cardan_shaft/">Cardan Shaft</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/quarter_car/">Quarter Car Suspension</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spring_pendulum2d/">2D Spring Pendulum</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/four_bar_linkage/">Four-Bar Linkage</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/scotch_yoke/">Scotch Yoke</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/cart_pole/">Cart-Pole</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/models/spatial_rssr/">Spatial RSSR Linkage</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Joints (7)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/revolute_joint/">Revolute Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/prismatic_joint/">Prismatic Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/fixed_joint/">Fixed Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/spherical_joint/">Spherical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/cylindrical_joint/">Cylindrical Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/distance_joint/">Distance Joint</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/joints/universal_joint/">Universal Joint</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Forces & Contact (9)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/gravity_force/">Gravity Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_force/">Applied Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/applied_torque/">Applied Torque</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/torsional_spring_damper/">Torsional Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/bushing_force/">6-DOF Bushing Force</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/aerodynamic_drag/">Aerodynamic Drag</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/coulomb_viscous_friction/">Coulomb & Viscous Friction</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/linear_spring_damper/">Linear Spring-Damper</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/forces/penalty_contact/">Penalty Contact</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Motion Drivers (4)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/constant_speed_crank/">Constant-Speed Crank</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/harmonic_oscillator_driver/">Harmonic Oscillator Driver</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/smooth_step_positioning/">Smooth Step Positioning</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/drivers/spatial_gimbal_driver/">Spatial Gimbal Driver</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Control Systems (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_pendulum_control/">PID Pendulum Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/pid_position_servo/">PID Position Servo</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/active_suspension_control/">Active Suspension Control</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/discrete_digital_controller/">Discrete Digital Controller</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/controls/lua_script_controller/">Lua Script Controller</a>
+                </li>
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Diagrams & Analysis (5)</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_blocks_and_groups/">Signal Blocks & Diagram Groups</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/phase_portrait_and_plots/">Phase Portrait & Saved Plots</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/fft_spectrum_analysis/">FFT Spectrum Analysis</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/sensors_trails_and_states/">Sensors, Trails & Pose States</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../../user-guide/examples/diagrams/signal_filtering_and_scripting/">Signal Filtering & Lua Analytics</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">msim Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Part I — Technical Manual</li>
+          <li class="breadcrumb-item">msim-gui Architecture</li>
+      <li class="breadcrumb-item active">External Output Sinks & C/C++ SDK</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/Shalos/msim-docs/edit/main/docs/technical/msim-gui/external-io-and-sdk.md">Edit on Shalos/msim-docs</a>
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../rendering-pipeline/" class="btn btn-neutral float-left" title="Vulkan PBR Rendering Pipeline"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../editor-protocol-runtime/" class="btn btn-neutral float-right" title="Editor, Agent Protocol & Standalone Runtime">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="external-output-sinks-networking-cc-msim_sdk">External Output Sinks, Networking &amp; C/C++ <code>msim_sdk</code><a class="headerlink" href="#external-output-sinks-networking-cc-msim_sdk" title="Permanent link">&para;</a></h1>
+<p><code>msim-gui</code> extends its deterministic signal-block graph with <strong>four real-time external output sinks</strong> (<code>file_output</code>, <code>socket_output</code>, <code>mqtt_output</code>, and <code>ros2_output</code>) and exposes the entire simulation runtime as a portable, zero-dependency <strong>C99 / C++17+ shared library (<code>msim_sdk</code>)</strong> paired with an automated C/C++ library and CMake exporter (<code>export.library</code>).</p>
+<p>Because <code>NetSocket</code>, <code>outputformat</code>, <code>MqttClient</code>, <code>Ros2Client</code>, and <code>BlockRun</code> all reside inside <code>mse_engine</code> (the headless core library linked by <code>msim-editor</code>, <code>msim-runtime</code>, and <code>msim_sdk</code>), all four output sinks execute with identical framing, identical validation, <strong>zero background threads</strong>, and <strong>zero per-step heap allocations</strong> across the authoring editor, standalone executables, and embedded host applications.</p>
+<h3 id="external-output-sinks-in-the-signal-block-system">External Output Sinks in the Signal-Block System<a class="headerlink" href="#external-output-sinks-in-the-signal-block-system" title="Permanent link">&para;</a></h3>
+<p><code>mse::BlockKind</code> (<code>msim-gui/engine/include/mse/scene/components.h</code>) defines <strong>37</strong> block kinds (indices <code>0</code>–<code>36</code>, fitting inside the 64-bit <code>EnableMask</code> in <code>reflection.cpp</code>). Indices <code>33</code>–<code>36</code> are the four external output sinks:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Index</th>
+<th>C++ Enumerator (<code>mse::BlockKind</code>)</th>
+<th>Wire / JSON Name</th>
+<th>Display Label</th>
+<th style="text-align: right;">Default Port (<code>port == 0</code>)</th>
+<th>Allowed Wire Formats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>33</code></td>
+<td><code>FILE_OUTPUT</code></td>
+<td><code>"file_output"</code></td>
+<td>File output</td>
+<td style="text-align: right;">—</td>
+<td><code>csv</code>, <code>tsv</code>, <code>json_object</code>, <code>json_array</code>, <code>binary_f64</code>, <code>binary_f32</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>34</code></td>
+<td><code>SOCKET_OUTPUT</code></td>
+<td><code>"socket_output"</code></td>
+<td>TCP/UDP output</td>
+<td style="text-align: right;"><code>9000</code></td>
+<td><code>csv</code>, <code>tsv</code>, <code>json_object</code>, <code>json_array</code>, <code>binary_f64</code>, <code>binary_f32</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>35</code></td>
+<td><code>MQTT_OUTPUT</code></td>
+<td><code>"mqtt_output"</code></td>
+<td>MQTT output</td>
+<td style="text-align: right;"><code>1883</code></td>
+<td><code>csv</code>, <code>tsv</code>, <code>json_object</code>, <code>json_array</code>, <code>binary_f64</code>, <code>binary_f32</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>36</code></td>
+<td><code>ROS2_OUTPUT</code></td>
+<td><code>"ros2_output"</code></td>
+<td>ROS 2 output</td>
+<td style="text-align: right;"><code>9090</code></td>
+<td>8 typed ROS 2 message schemas (<code>ros2_message_type</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>All four sinks share the following structural rules (<code>blockrules.h/.cpp</code>, <code>blockwidths.cpp</code>, <code>components.h</code>):</p>
+<ul>
+<li><strong>Sink-only topology (<code>hasBlockOutput == false</code>):</strong> Each sink accepts <strong>1 to 8</strong> inputs (<code>MaxBlockInputs = 8</code>, supporting per-input 1-based scalar element selection via <code>Block.elements["u1".."u8"]</code>), combines up to <strong><code>MaxOutputChannels = 64</code></strong> total scalar channels across all wired inputs, and produces no output (<code>PlannedBlock::Width = 0</code>, <code>PlannedBlock::Channel = -1</code>; never recorded as a <code>block.&lt;name&gt;.value</code> signal in <code>.msimres</code>). Wiring a sink as an input to another block fails validation.</li>
+<li><strong>Non-delaying:</strong> <code>isDelayingBlock()</code> returns <code>false</code> (external outputs never break algebraic loops).</li>
+<li><strong>Backward-compatible schema:</strong> All <strong>22</strong> new <code>BlockComponent</code> fields reside in the <code>"Output"</code> inspector group and are marked <code>.OmitDefault()</code>, keeping legacy <code>.msim</code>/<code>.msimb</code> files byte-identical.</li>
+<li><strong>Error policy (<code>BlockIoErrorPolicy</code>):</strong> Each sink configures <code>on_error</code> as either <code>"warn_drop"</code> (<code>WARN_DROP</code>, default—log once and drop samples on I/O failure) or <code>"fail_run"</code> (<code>FAIL_RUN</code>—abort the simulation immediately).</li>
+<li><strong>Hermetic dry-run accounting (<code>EnableExternalOutputs == false</code>):</strong> When external outputs are disabled (e.g., <code>sim.start {"external_outputs": false}</code> or <code>--verify</code>), <code>BlockRun</code> opens <strong>no files and no sockets</strong>, yet still formats headers and per-step wire frames into its pre-reserved scratch buffers so <code>OutputStatus::Bytes</code> and <code>OutputStatus::Dropped</code> reflect exact wire traffic with zero side effects.</li>
+</ul>
+<hr />
+<h2 id="1-non-blocking-socket-layer-msenetsocket">1. Non-Blocking Socket Layer (<code>mse::NetSocket</code>)<a class="headerlink" href="#1-non-blocking-socket-layer-msenetsocket" title="Permanent link">&para;</a></h2>
+<p><strong>Source:</strong> <code>msim-gui/engine/include/mse/core/netsocket.h</code>, <code>msim-gui/engine/src/core/netsocket.cpp</code></p>
+<p><code>mse::NetSocket</code> is a zero-dependency cross-platform UDP/TCP client wrapper built directly on <strong>WinSock2</strong> (<code>ws2_32</code>, linked privately on Windows in <code>engine/CMakeLists.txt</code>) and <strong>POSIX BSD sockets</strong> (zero additional link libraries on Linux/macOS).</p>
+<h3 id="11-architectural-guarantees">1.1 Architectural Guarantees<a class="headerlink" href="#11-architectural-guarantees" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Zero header leakage:</strong> <code>netsocket.h</code> includes only <code>&lt;cstdint&gt;</code>, <code>&lt;string&gt;</code>, and <code>&lt;string_view&gt;</code>. The OS socket descriptor is stored in an opaque <code>uintptr_t mHandle</code> (<code>InvalidHandle = ~static_cast&lt;uintptr_t&gt;(0)</code>) paired with <code>bool mIsUdp</code>.</li>
+<li><strong>Move-only RAII &amp; one-time init:</strong> <code>NetSocket</code> is non-copyable, move-only, and closes its descriptor in <code>~NetSocket()</code>. On Windows, <code>ensureSocketsInit()</code> calls <code>WSAStartup(MAKEWORD(2, 2), &amp;data)</code> exactly once under <code>std::call_once</code>.</li>
+<li><strong>Zero background threads &amp; no exceptions:</strong> Every operation executes synchronously and non-blockingly on the simulation thread, reporting failure via <code>bool</code> plus <code>std::string&amp; error</code>.</li>
+<li><strong><code>SIGPIPE</code> suppression:</strong> Sets <code>SO_NOSIGPIPE</code> on macOS/BSD (<code>suppressSigpipe()</code>) and passes <code>MSG_NOSIGNAL</code> in <code>SendFlags</code> on Linux (<code>0</code> on Windows), preventing broken-pipe process termination if a peer closes mid-run.</li>
+</ul>
+<h3 id="12-transport-semantics-timeouts">1.2 Transport Semantics &amp; Timeouts<a class="headerlink" href="#12-transport-semantics-timeouts" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Mechanism &amp; Guarantees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OpenUdp(host, port, error)</code></td>
+<td>Resolves peer via <code>getaddrinfo(AF_UNSPEC, SOCK_DGRAM, IPPROTO_UDP)</code>. Detects IPv4 broadcast targets (<code>"255.255.255.255"</code> or suffix <code>".255"</code>) and enables <code>SO_BROADCAST = 1</code> on <code>AF_INET</code>. Switches to non-blocking mode (<code>ioctlsocket(FIONBIO, 1)</code> / <code>fcntl(O_NONBLOCK)</code>), then calls <code>connect()</code> on the UDP socket so subsequent <code>SendUdp()</code> calls use <code>send()</code> with <strong>zero per-step address lookups and zero heap allocations</strong>.</td>
+</tr>
+<tr>
+<td><code>SendUdp(data, size, error)</code></td>
+<td>Rejects payloads exceeding <code>MaxUdpDatagramBytes = 65000</code> (safe margin below the 65,507-byte IPv4 UDP ceiling). Issues a single non-blocking <code>send()</code>, failing on error, <code>WouldBlock</code> (<code>"UDP send buffer full"</code>), or partial datagram (<code>sent != size</code>). <strong>Zero heap allocations on success.</strong></td>
+</tr>
+<tr>
+<td><code>ConnectTcp(host, port, timeoutMs, error)</code></td>
+<td>Resolves via <code>getaddrinfo(AF_UNSPEC, SOCK_STREAM, IPPROTO_TCP)</code>, sets <code>TCP_NODELAY = 1</code> (disables Nagle buffering for low-latency telemetry), suppresses <code>SIGPIPE</code>, enables non-blocking mode, and runs a <code>select()</code>-bounded <code>waitConnectReady()</code> deadline loop on <code>steady_clock</code> (retrying <code>EINTR</code> on POSIX and verifying <code>getsockopt(SOL_SOCKET, SO_ERROR)</code>). <code>BlockRun::InitOutputs()</code> passes <strong><code>25 ms</code></strong> under <code>warn_drop</code> and <strong><code>500 ms</code></strong> under <code>fail_run</code>.</td>
+</tr>
+<tr>
+<td><code>SendTcpNonBlocking(data, size, pollTimeoutMs, error)</code></td>
+<td>Transmits in chunks up to <code>65536</code> bytes (<code>64 KiB</code>), retrying <code>EINTR</code>. If <code>WouldBlock</code> occurs and <code>pollTimeoutMs &gt; 0</code>, polls <code>waitWritable()</code> (<code>select()</code>); when <strong><code>pollTimeoutMs == 0</code></strong> (used on every steady-state simulation step), fails immediately with <code>"TCP send would block"</code> so a slow peer can never stall the solver. <strong>Zero heap allocations on success.</strong></td>
+</tr>
+<tr>
+<td><code>RecvNonBlocking(buf, maxBytes, outRead, peerClosed, error)</code></td>
+<td>Single non-blocking <code>recv()</code> capped at <code>65536</code> bytes. Returns <code>true</code> with <code>outRead == 0, peerClosed == false</code> on <code>WouldBlock</code>; <code>true</code> with <code>outRead == 0, peerClosed == true</code> on graceful EOF; <code>false</code> on socket error.</td>
+</tr>
+<tr>
+<td><code>WaitReadable(timeoutMs)</code></td>
+<td>Bounded <code>select()</code> wait on <code>readSet</code> used strictly during bounded handshakes (MQTT <code>CONNACK</code>, WebSocket <code>101 Switching Protocols</code>, MQTT <code>DISCONNECT</code> drain).</td>
+</tr>
+<tr>
+<td><code>Close()</code></td>
+<td>For TCP sockets, calls <code>shutdown(SD_SEND / SHUT_WR)</code> and drains up to <code>8</code> $\times$ <code>256</code>-byte non-blocking <code>recv()</code> chunks before <code>closesocket()</code>/<code>close()</code>. This sends a clean TCP <strong><code>FIN</code></strong> rather than a <strong><code>RST</code></strong> (RFC 1122 §4.2.2.13), preventing the OS from discarding queued MQTT <code>DISCONNECT</code> or WebSocket <code>Close</code> frames.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-backpressure-disconnect-policy-no-auto-reconnect-no-internal-queue">1.3 Backpressure &amp; Disconnect Policy (No Auto-Reconnect, No Internal Queue)<a class="headerlink" href="#13-backpressure-disconnect-policy-no-auto-reconnect-no-internal-queue" title="Permanent link">&para;</a></h3>
+<p><code>NetSocket</code> intentionally owns <strong>no background send queue</strong> and performs <strong>no automatic reconnection or backoff</strong>:</p>
+<ul>
+<li><strong>Connection-oriented transports (<code>socket_output</code> TCP, <code>mqtt_output</code>, <code>ros2_output</code> rosbridge):</strong> If a peer closes or the OS send buffer fills on a step, <code>BlockRun</code> closes the socket (<code>OutputStatus::Connected = false</code>) and increments <code>Dropped</code>. Under <code>warn_drop</code>, it logs one warning and drops remaining samples until the next <code>Start</code>/<code>Reset</code>. Under <code>fail_run</code>, it closes all outputs and transitions the run to <code>SimState::FAILED</code>.</li>
+<li><strong>Connectionless transports (<code>socket_output</code> UDP, <code>ros2_output</code> <code>udp_json</code>):</strong> A single dropped datagram increments <code>Dropped</code> and warns once (under <code>warn_drop</code>) <strong>without closing the socket</strong>, allowing subsequent steps to keep transmitting.</li>
+</ul>
+<hr />
+<h2 id="2-wire-serialization-engine-outputformathcpp-file_output">2. Wire Serialization Engine (<code>outputformat.h/.cpp</code>) &amp; <code>file_output</code><a class="headerlink" href="#2-wire-serialization-engine-outputformathcpp-file_output" title="Permanent link">&para;</a></h2>
+<p><strong>Source:</strong> <code>msim-gui/engine/include/mse/analysis/outputformat.h</code>, <code>engine/src/analysis/outputformat.cpp</code>, <code>engine/src/analysis/blockrun.cpp</code></p>
+<h3 id="21-zero-allocation-scratch-buffers-channel-resolution">2.1 Zero-Allocation Scratch Buffers &amp; Channel Resolution<a class="headerlink" href="#21-zero-allocation-scratch-buffers-channel-resolution" title="Permanent link">&para;</a></h3>
+<p>During <code>BlockRun::OnPrepare</code>, every external output block pre-reserves three reusable byte buffers once per run (<code>blockrun.cpp</code>):</p>
+<p>$$
+\text{reserveBytes} = \max\bigl(4096,\; 128 \cdot N_{\text{ch}} + 256\bigr)
+$$</p>
+<ul>
+<li><code>state.TextBuf.reserve(reserveBytes)</code> — formatted text row/JSON document</li>
+<li><code>state.PacketBuf.reserve(reserveBytes)</code> — raw binary frame or protocol payload</li>
+<li><code>state.WireBuf.reserve(reserveBytes + 512)</code> — framed MQTT or RFC 6455 WebSocket packet</li>
+</ul>
+<p>Floating-point numbers serialize via <code>std::to_chars</code> (shortest round-trip decimal representation) with negative zero normalized (<code>-0.0</code> $\to$ <code>0.0</code>). Unit test <code>tests/unit/simalloc_test.cpp</code> verifies <strong>0 dynamic heap allocations per step</strong> across 200+ steps for all four sinks (including combined infinite no-record streaming).</p>
+<p>Channel names are resolved deterministically by <code>resolveOutputChannels(inferredLabels, outputFields)</code>:</p>
+<ol>
+<li>Splits <code>Block.output_fields</code> by <code>','</code> and trims ASCII whitespace (<code>' '</code>, <code>'\t'</code>, <code>'\r'</code>, <code>'\n'</code>).</li>
+<li>For channel $i$, selects non-empty <code>overrides[i]</code>, else non-empty <code>inferredLabels[i]</code> (<code>inputName</code> for unlabeled scalar inputs, <code>inputName.label</code> for labeled ports such as <code>pos.x</code>, or <code>inputName_&lt;idx+1&gt;</code> for unlabeled vectors), else <code>"ch&lt;i+1&gt;"</code>.</li>
+<li>Deduplicates collisions via a seen-set by appending <code>"_2"</code>, <code>"_3"</code>, $\dots$ (e.g., <code>"x"</code>, <code>"x_2"</code>, <code>"x_3"</code>).</li>
+</ol>
+<h3 id="22-all-six-wire-formats-blockoutputformat">2.2 All Six Wire Formats (<code>BlockOutputFormat</code>)<a class="headerlink" href="#22-all-six-wire-formats-blockoutputformat" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Format (<code>output_format</code>)</th>
+<th>Structure &amp; Edge Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>csv</code></td>
+<td>Comma-separated text (<code>','</code>), optional <code>"time"</code> first column (<code>include_time</code>), trailing <code>'\n'</code>. Header uses RFC 4180 quoting (<code>""</code> escaping when a name contains <code>','</code>, <code>'"'</code>, <code>'\n'</code>, or <code>'\r'</code>). Non-finite values emit <code>"nan"</code>, <code>"inf"</code>, <code>"-inf"</code>.</td>
+</tr>
+<tr>
+<td><code>tsv</code></td>
+<td>Tab-separated text (<code>'\t'</code>), identical header/quoting/non-finite rules to <code>csv</code>.</td>
+</tr>
+<tr>
+<td><code>json_object</code></td>
+<td>With <code>include_time = true</code>: <code>{"t":&lt;time&gt;,"step":&lt;step&gt;,"signals":{"&lt;ch0&gt;":&lt;v0&gt;,...}}\n</code>. With <code>include_time = false</code>: <code>{"step":&lt;step&gt;,"signals":{"&lt;ch0&gt;":&lt;v0&gt;,...}}\n</code>. Escapes <code>"</code>, <code>\</code>, <code>\b</code>, <code>\f</code>, <code>\n</code>, <code>\r</code>, <code>\t</code>, and control characters <code>&lt; 0x20</code> as <code>\u00xx</code>. Non-finite doubles serialize as JSON <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>json_array</code></td>
+<td>With <code>include_time = true</code>: <code>{"t":&lt;time&gt;,"step":&lt;step&gt;,"values":[&lt;v0&gt;,&lt;v1&gt;,...]}\n</code>. With <code>include_time = false</code>: <code>[&lt;v0&gt;,&lt;v1&gt;,...]\n</code>. Non-finite doubles serialize as JSON <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>binary_f64</code></td>
+<td>Unpadded little-endian <code>"MSIM"</code> v1 binary frame with IEEE-754 <code>double</code> (<code>64</code>-bit) channel values.</td>
+</tr>
+<tr>
+<td><code>binary_f32</code></td>
+<td>Unpadded little-endian <code>"MSIM"</code> v1 binary frame with IEEE-754 <code>float</code> (<code>32</code>-bit) channel values (<code>flags &amp; 0x01</code>).</td>
+</tr>
+</tbody>
+</table>
+<h4 id="exact-little-endian-msim-v1-binary-frame-layout-formatbinaryframe">Exact Little-Endian <code>"MSIM"</code> v1 Binary Frame Layout (<code>formatBinaryFrame</code>)<a class="headerlink" href="#exact-little-endian-msim-v1-binary-frame-layout-formatbinaryframe" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Byte Offset</th>
+<th style="text-align: right;">Size (bytes)</th>
+<th>Field</th>
+<th>Encoding / Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>4</code></td>
+<td><code>magic</code></td>
+<td>ASCII <code>'M'</code>, <code>'S'</code>, <code>'I'</code>, <code>'M'</code> (<code>BinaryFrameMagic</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>4</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>version</code></td>
+<td><code>1</code> (<code>BinaryFrameVersion</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>5</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>flags</code></td>
+<td>Bit <code>0</code> (<code>0x01</code>): <code>BinaryFlagFloat32</code> (<code>1</code> = <code>f32</code>, <code>0</code> = <code>f64</code>); Bit <code>1</code> (<code>0x02</code>): <code>BinaryFlagIncludeTime</code> (<code>1</code> = <code>time</code> present)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>6</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td><code>channel_count</code></td>
+<td><code>uint16_t</code> LE ($N \in [1, 64]$)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>8</code></td>
+<td style="text-align: right;"><code>8</code></td>
+<td><code>step</code></td>
+<td><code>uint64_t</code> LE (<code>model.GetStepCount()</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>16</code></td>
+<td style="text-align: right;"><code>0</code> or <code>8</code></td>
+<td><code>time</code> <em>(optional)</em></td>
+<td>IEEE-754 <code>double</code> LE (<code>std::bit_cast&lt;uint64_t&gt;(time)</code>) present iff <code>flags &amp; 0x02</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>16</code> or <code>24</code></td>
+<td style="text-align: right;">$4N$ or $8N$</td>
+<td><code>values</code></td>
+<td>$N$ contiguous IEEE-754 <code>float</code> LE (<code>binary_f32</code>) or <code>double</code> LE (<code>binary_f64</code>) samples</td>
+</tr>
+</tbody>
+</table>
+<p>Total frame size is:</p>
+<p>$$
+S_{\text{frame}} = 16 + 8 \cdot \mathbf{1}_{\text{include\_time}} + N \cdot \begin{cases} 4 &amp; \text{if } \texttt{binary\_f32} \\ 8 &amp; \text{if } \texttt{binary\_f64} \end{cases}
+$$</p>
+<h3 id="23-delimiters-rate-decimation-output_interval">2.3 Delimiters &amp; Rate Decimation (<code>output_interval</code>)<a class="headerlink" href="#23-delimiters-rate-decimation-output_interval" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Delimiter rules (<code>decodeEscapeDelimiter</code>):</strong></li>
+<li><code>file_output</code> keeps the formatter's trailing <code>'\n'</code>.</li>
+<li><code>socket_output</code> strips the trailing <code>'\n'</code> on text formats and appends the decoded <code>Block.delimiter</code> (recognizing <code>\n</code>, <code>\r</code>, <code>\t</code>, <code>\\</code>; default two-character string <code>"\\n"</code> $\to$ <code>'\n'</code>). Delimiters are ignored for <code>binary_f64</code>/<code>binary_f32</code>.</li>
+<li><code>mqtt_output</code> strips the trailing <code>'\n'</code> on text formats because MQTT <code>PUBLISH</code> packets frame payloads by Remaining Length.</li>
+<li><strong>Rate decimation (<code>BlockRun::EmitOutputs</code>):</strong></li>
+<li>Always emits at $t = 0$ (<code>start == true</code>).</li>
+<li>On subsequent steps, skips emission while:
+    <code>cpp
+    !start &amp;&amp; state.HasEmitted &amp;&amp; block.OutputInterval &gt; 0.0
+        &amp;&amp; (t - state.LastEmitTime) &lt; block.OutputInterval - 1e-12</code></li>
+<li>The <code>- 1e-12</code> tolerance prevents IEEE-754 accumulation drift from dropping exact integer multiples of $\Delta t$. When <code>output_interval == 0.0</code> (default), every step emits.</li>
+</ul>
+<h3 id="24-file_output-lifecycle-flushing-hard-sandbox-enforcement">2.4 <code>file_output</code> Lifecycle, Flushing &amp; Hard Sandbox Enforcement<a class="headerlink" href="#24-file_output-lifecycle-flushing-hard-sandbox-enforcement" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Base path resolution:</strong> Relative <code>file_path</code> resolves against <code>BlockOutputOptions::BaseDirectory</code> (the scene directory in <code>msim-editor</code>, <code>msim_options::output_base_dir</code> in <code>msim_sdk</code>, or the working directory if unset). Parent directories are created automatically with <code>std::filesystem::create_directories</code>.</li>
+<li><strong>Hard <code>--sandbox-dir</code> enforcement:</strong> Whenever <code>BlockOutputOptions::SandboxDirectory</code> is non-empty (editor <code>--sandbox-dir</code> or SDK <code>sandbox_dir</code>), <code>BlockRun::InitOutputs</code> verifies <code>isPathInside(resolved, SandboxDirectory)</code> (<code>engine/src/core/filesource.cpp</code>, resolving symlinks as far as the path exists and rejecting <code>..</code> after non-existent components) <strong>before</strong> creating any directory or opening any file. A sandbox violation is <strong>always a hard failure</strong>, regardless of <code>on_error</code>.</li>
+<li><strong>Binary-mode <code>FILE*</code>:</strong> Opens via <code>_wfopen(..., L"ab"/L"wb")</code> on Windows (UTF-16 safe) and <code>fopen(..., "ab"/"wb")</code> on POSIX, guaranteeing deterministic LF (<code>\n</code>) line endings and uncorrupted binary frames. <code>file_output</code> writes to a single destination file (no automatic file rotation).</li>
+<li><strong><code>file_append</code> duplicate-header suppression:</strong> When <code>file_append == true</code> and <code>write_header == true</code> (for <code>csv</code>/<code>tsv</code>), <code>BlockRun</code> checks whether the target file already exists with <code>file_size &gt; 0</code>; if so, it omits the duplicate header row.</li>
+<li><strong><code>flush_each_step</code>:</strong> When enabled, invokes <code>std::fflush(state.File)</code> after writing the header and after every emitted sample.</li>
+<li><strong>Idempotent close on run completion (<code>SimRunHooks::OnRunFinish</code>):</strong> <code>SimRunner::FinishHooks()</code> (<code>simrunner.cpp</code>, guarded by <code>mHooksFinished</code>) fires <code>OnRunFinish()</code> exactly once on every terminal transition (<code>FINISHED</code> or <code>FAILED</code>), in addition to <code>OnRunEnd()</code> (<code>Stop</code>/<code>Reset</code>/destructor) and <code>~BlockRun()</code>. Files are therefore flushed and closed—and network sessions cleanly disconnected—the instant a run finishes, even before <code>sim.stop</code>.</li>
+</ul>
+<hr />
+<h2 id="3-native-mqtt-311-client-mqttclienthcpp-mqtt_output">3. Native MQTT 3.1.1 Client (<code>mqttclient.h/.cpp</code>) &amp; <code>mqtt_output</code><a class="headerlink" href="#3-native-mqtt-311-client-mqttclienthcpp-mqtt_output" title="Permanent link">&para;</a></h2>
+<p><strong>Source:</strong> <code>msim-gui/engine/include/mse/analysis/mqttclient.h</code>, <code>engine/src/analysis/mqttclient.cpp</code></p>
+<p><code>mse::MqttClient</code> implements the <strong>OASIS MQTT Version 3.1.1</strong> wire protocol (Protocol Name <code>"MQTT"</code>, Protocol Level <code>0x04</code>) natively over <code>mse::NetSocket</code> with zero third-party client libraries.</p>
+<h3 id="31-wire-protocol-packet-state-machine">3.1 Wire Protocol &amp; Packet State Machine<a class="headerlink" href="#31-wire-protocol-packet-state-machine" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Protocol bounds:</strong> Variable-length Remaining Length supports up to <code>MaxMqttRemainingLength = 268,435,455</code> bytes (<code>0x0FFFFFFF</code>, 1–4 bytes via <code>encodeMqttRemainingLength</code>). UTF-8 fields (<code>clientId</code>, <code>username</code>, <code>password</code>, <code>topic</code>) are protocol-capped at <code>65535</code> bytes and reflection-capped at <code>128</code> bytes (<code>256</code> bytes for <code>topic</code>). Default port when <code>port == 0</code> is <strong><code>1883</code></strong>.</li>
+<li><strong>Zero-allocation encoding:</strong> <code>encodeMqttConnect</code> and <code>encodeMqttPublish</code> serialize directly into the caller's pre-reserved <code>std::vector&lt;uint8_t&gt;&amp; out</code> (<code>state.WireBuf</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Packet</th>
+<th>Fixed Header / Flags</th>
+<th>Behavior in <code>MqttClient</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>CONNECT</code></strong></td>
+<td><code>0x10</code></td>
+<td>Sets <code>CleanSession = 1</code> (<code>flags = 0x02</code>) and <code>keepAlive = 60 s</code> (<code>blockrun.cpp</code>). Sets <code>User Name Flag (0x80)</code> when <code>!username.empty()</code>. Sets <code>Password Flag (0x40)</code> <strong>only when <code>!username.empty() &amp;&amp; !password.empty()</code></strong>, strictly enforcing <strong>OASIS MQTT 3.1.1 §3.1.2.9</strong>.</td>
+</tr>
+<tr>
+<td><strong><code>CONNACK</code></strong></td>
+<td><code>0x20, 0x02</code></td>
+<td>Waits within the shared connect deadline (<code>25 ms</code> <code>warn_drop</code> / <code>500 ms</code> <code>fail_run</code>) for exactly 4 bytes. Requires <code>ack[0] == 0x20</code>, <code>ack[1] == 0x02</code>, and return code <code>ack[3] == 0x00</code> (Accepted). Maps return codes <code>1</code>–<code>5</code> (<code>unacceptable protocol version</code>, <code>client identifier rejected</code>, <code>broker unavailable</code>, <code>bad username or password</code>, <code>not authorized</code>) to descriptive diagnostics without ever including passwords.</td>
+</tr>
+<tr>
+<td><strong><code>PUBLISH</code></strong></td>
+<td><code>0x30 \| (qos &lt;&lt; 1) \| retain</code></td>
+<td>Supports <strong>QoS 0</strong> (at most once) and <strong>QoS 1</strong> (at least once; QoS 2 is not implemented) plus <code>retain</code>. For QoS 1, emits a 16-bit big-endian <code>packetId</code> from <code>mNextPacketId</code> wrapping <code>1..65535</code> $\to$ <code>1</code> (never <code>0</code>). Transmits with <code>SendTcpNonBlocking(..., pollTimeoutMs = 0)</code>.</td>
+</tr>
+<tr>
+<td><strong><code>PINGREQ</code></strong></td>
+<td><code>0xC0, 0x00</code></td>
+<td>Inside <code>MqttClient::Publish()</code>, whenever <code>mKeepAliveSec &gt; 0</code> and <code>steady_clock::now() - mLastTx &gt;= max(1, mKeepAliveSec / 2)</code> (<strong>$\ge 30\text{ s}$</strong> at the default 60 s keep-alive), transmits a 2-byte <code>PINGREQ</code> non-blockingly after the publish frame.</td>
+</tr>
+<tr>
+<td><strong><code>PUBACK</code> / <code>PINGRESP</code> drain</strong></td>
+<td>—</td>
+<td>After every <code>Publish()</code>, executes up to <strong>4</strong> zero-wait <code>RecvNonBlocking()</code> reads into a stack <code>uint8_t[256]</code> buffer to drain broker acknowledgments and detect peer closure promptly without blocking <code>OnStep</code>.</td>
+</tr>
+<tr>
+<td><strong><code>DISCONNECT</code></strong></td>
+<td><code>0xE0, 0x00</code></td>
+<td>On <code>OnRunFinish</code> / <code>OnRunEnd</code>, sends the 2-byte <code>DISCONNECT</code> (<code>pollTimeoutMs = 10 ms</code>), runs up to <code>4</code> $\times$ <code>5 ms</code> <code>WaitReadable</code> + <code>RecvNonBlocking</code> drains, and closes via <code>NetSocket::Close()</code> (graceful TCP <code>FIN</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-validation-credential-protection">3.2 Validation &amp; Credential Protection<a class="headerlink" href="#32-validation-credential-protection" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Wildcard rejection (<code>blockrules.cpp</code>):</strong> Publish topics containing MQTT subscription wildcards <code>'+'</code> or <code>'#'</code> fail validation (<code>"MQTT publish topic must not contain wildcards '+' or '#'"</code>). Empty <code>host</code> or <code>topic</code> emits a validation warning.</li>
+<li><strong>Password masking &amp; log redaction:</strong></li>
+<li><code>inspectorpanel.cpp</code> renders <code>Block.password</code> with <code>ImGuiInputTextFlags_Password</code>.</li>
+<li><code>uicontext.cpp</code> records the UI item text as <code>"***"</code> (or empty when unset) so automation telemetry and UI tests never expose credentials.</li>
+<li><code>sim.status</code> reports <code>target</code> strictly as <code>"mqtt://&lt;host&gt;:&lt;port&gt;/&lt;topic&gt;[?retain=1]"</code>—never including <code>username</code> or <code>password</code>. Error messages never echo <code>password</code>. <em>(Note: <code>.msim</code> scene files store <code>Block.password</code> in plain text if saved inside a model.)</em></li>
+<li><strong>Dry-run accounting:</strong> When <code>EnableExternalOutputs == false</code>, <code>BlockRun</code> still encodes <code>CONNECT</code> at start and <code>PUBLISH</code> per step (advancing <code>DryRunPacketId</code> for QoS 1) into <code>WireBuf</code> to report exact <code>Bytes</code> and <code>Dropped</code> counts.</li>
+</ul>
+<hr />
+<h2 id="4-native-ros-2-client-ros2clienthcpp-ros2_output">4. Native ROS 2 Client (<code>ros2client.h/.cpp</code>) &amp; <code>ros2_output</code><a class="headerlink" href="#4-native-ros-2-client-ros2clienthcpp-ros2_output" title="Permanent link">&para;</a></h2>
+<p><strong>Source:</strong> <code>msim-gui/engine/include/mse/analysis/ros2client.h</code>, <code>engine/src/analysis/ros2client.cpp</code></p>
+<p><code>mse::Ros2Client</code> streams typed ROS 2 messages directly over <code>mse::NetSocket</code> with <strong>zero ROS 2 SDK or DDS dependency</strong>, zero background threads, and zero steady-state heap allocations. Default port when <code>port == 0</code> is <strong><code>9090</code></strong>. Any non-empty topic missing a leading <code>'/'</code> is normalized via <code>normalizeRos2Topic()</code> (e.g., <code>"msim/signals"</code> $\to$ <code>"/msim/signals"</code>).</p>
+<h3 id="41-transports-rosbridge-websocket-vs-udp_json">4.1 Transports: <code>rosbridge</code> WebSocket vs. <code>udp_json</code><a class="headerlink" href="#41-transports-rosbridge-websocket-vs-udp_json" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong><code>rosbridge</code> (<code>Ros2Transport::ROSBRIDGE</code>, default, target <code>ws://&lt;host&gt;:&lt;port&gt;&lt;topic&gt;</code>):</strong></li>
+<li>Implements a native <strong>RFC 6455 WebSocket</strong> client speaking the <strong>rosbridge v2 JSON protocol</strong>.</li>
+<li>
+<p><strong>Self-contained handshake crypto:</strong> Includes built-in <strong>FIPS 180-4 SHA-1</strong> (<code>sha1Digest</code>) and <strong>Base64</strong> (<code>encodeBase64</code>) to compute and verify:</p>
+<p>$$
+     \texttt{Sec-WebSocket-Accept} = \operatorname{Base64}\!\Bigl(\operatorname{SHA1}\bigl(\texttt{Sec-WebSocket-Key} \mathbin{\Vert} \texttt{"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"}\bigr)\Bigr)
+     $$</p>
+</li>
+<li>
+<p><strong>Handshake (<code>ConnectRosbridge</code>):</strong> Connects TCP within <code>timeoutMs</code> (<code>25 ms</code> <code>warn_drop</code> / <code>500 ms</code> <code>fail_run</code>), generates a 16-byte nonce via LCG (<code>mMaskCounter = mMaskCounter * 1664525u + 1013904223u</code>, seed <code>0x5A17C391u</code>, skipping <code>0</code> $\to$ <code>0xA5A55A5Au</code>), sends <code>GET / HTTP/1.1</code> (<code>Upgrade: websocket</code>, <code>Connection: Upgrade</code>, <code>Sec-WebSocket-Version: 13</code>), reads response headers up to <code>\r\n\r\n</code> capped at <strong>4096 bytes</strong>, and validates HTTP <code>101</code> plus the case-insensitive <code>Sec-WebSocket-Accept</code> header.</p>
+</li>
+<li><strong>Client frame encoding (<code>encodeWebSocketFrame</code>):</strong> Emits RFC 6455 masked client-to-server frames (<code>FIN = 1</code>, <code>MASK = 1</code>, 7-bit, 16-bit <code>126</code>, and 64-bit <code>127</code> payload lengths, XOR-masked with a 4-byte key). Defines opcodes <code>WsOpcodeText = 0x01</code>, <code>WsOpcodeClose = 0x08</code>, <code>WsOpcodePing = 0x09</code>, and <code>WsOpcodePong = 0x0A</code>.</li>
+<li><strong>Session lifecycle:</strong><ol>
+<li><strong>Advertise</strong> (end of <code>ConnectRosbridge</code>): <code>{"op":"advertise","topic":"&lt;topic&gt;","type":"&lt;ros2TypeName&gt;"}</code></li>
+<li><strong>Publish</strong> (each emitted step): drains up to <code>4</code> $\times$ <code>128</code>-byte non-blocking reads to detect server closure, then transmits <code>{"op":"publish","topic":"&lt;topic&gt;","msg":&lt;msgJson&gt;}</code> with <code>pollTimeoutMs = 0</code>.</li>
+<li><strong>Unadvertise &amp; Close</strong> (<code>OnRunFinish</code> / <code>OnRunEnd</code>): sends <code>{"op":"unadvertise","topic":"&lt;topic&gt;"}</code> followed by an RFC 6455 Close frame (<code>opcode 0x08</code>, normal closure code <strong><code>1000</code></strong> = <code>0x03 0xE8</code>), then closes TCP cleanly.</li>
+</ol>
+</li>
+<li><strong><code>udp_json</code> (<code>Ros2Transport::UDP_JSON</code>, target <code>udp://&lt;host&gt;:&lt;port&gt;&lt;topic&gt;</code>):</strong></li>
+<li>Sends connectionless UDP datagrams ($\le 65000$ bytes) with zero WebSocket or advertise/unadvertise overhead:
+     <code>json
+     {"topic":"/msim/signals","type":"std_msgs/msg/Float64MultiArray","t":0.01,"msg":{...}}</code></li>
+</ol>
+<h3 id="42-timestamps-sanitization-all-8-supported-ros-2-message-schemas">4.2 Timestamps, Sanitization &amp; All 8 Supported ROS 2 Message Schemas<a class="headerlink" href="#42-timestamps-sanitization-all-8-supported-ros-2-message-schemas" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Header timestamps (<code>appendRosHeader</code>, used by <code>JointState</code> and <code>Imu</code>):</strong> Clamps non-finite or negative time to <code>0.0</code>, splits into <code>sec = floor(t)</code> and <code>nanosec = llround((t - sec) * 1e9)</code> with overflow carry (<code>nanosec &gt;= 10^9</code> $\to$ <code>sec += 1, nanosec -= 10^9</code>), and emits <code>{"stamp":{"sec":s,"nanosec":ns},"frame_id":"&lt;frame_id&gt;"}</code>.</li>
+<li><strong>ROS-safe numerics &amp; channel padding:</strong> Non-finite doubles emit <code>0</code> (not JSON <code>null</code>) so typed ROS 2 deserializers remain valid; <code>-0.0</code> normalizes to <code>0.0</code>. For fixed-width schemas, missing channels zero-pad and extra channels are ignored, paired with a scene-level validation warning (<code>scenevalidation.cpp</code>). <code>sim.status</code> reports <code>outputs[].format</code> using <code>ros2TypeName(...)</code> (e.g., <code>"geometry_msgs/msg/Pose"</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>Ros2MessageType</code></th>
+<th>Wire Name</th>
+<th>Full ROS 2 Type (<code>ros2TypeName</code>)</th>
+<th style="text-align: right;">Expected Channels</th>
+<th>Exact <code>msg</code> JSON Schema &amp; Channel Order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FLOAT64_MULTI_ARRAY</code></td>
+<td><code>"float64_multi_array"</code></td>
+<td><code>std_msgs/msg/Float64MultiArray</code></td>
+<td style="text-align: right;">Variable (<code>1..64</code>)</td>
+<td><code>{"layout":{"dim":[],"data_offset":0},"data":[v0,v1,...]}</code></td>
+</tr>
+<tr>
+<td><code>FLOAT64</code></td>
+<td><code>"float64"</code></td>
+<td><code>std_msgs/msg/Float64</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>{"data":v0}</code></td>
+</tr>
+<tr>
+<td><code>VECTOR3</code></td>
+<td><code>"vector3"</code></td>
+<td><code>geometry_msgs/msg/Vector3</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>{"x":v0,"y":v1,"z":v2}</code></td>
+</tr>
+<tr>
+<td><code>TWIST</code></td>
+<td><code>"twist"</code></td>
+<td><code>geometry_msgs/msg/Twist</code></td>
+<td style="text-align: right;"><code>6</code></td>
+<td><code>{"linear":{"x":v0,"y":v1,"z":v2},"angular":{"x":v3,"y":v4,"z":v5}}</code></td>
+</tr>
+<tr>
+<td><code>WRENCH</code></td>
+<td><code>"wrench"</code></td>
+<td><code>geometry_msgs/msg/Wrench</code></td>
+<td style="text-align: right;"><code>6</code></td>
+<td><code>{"force":{"x":v0,"y":v1,"z":v2},"torque":{"x":v3,"y":v4,"z":v5}}</code></td>
+</tr>
+<tr>
+<td><code>POSE</code></td>
+<td><code>"pose"</code></td>
+<td><code>geometry_msgs/msg/Pose</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td><code>{"position":{"x":v0,"y":v1,"z":v2},"orientation":{"x":v4,"y":v5,"z":v6,"w":v3}}</code> <em>(scalar-first input <code>[x,y,z,qw,qx,qy,qz]</code> matching spatial <code>Body.position</code>)</em></td>
+</tr>
+<tr>
+<td><code>JOINT_STATE</code></td>
+<td><code>"joint_state"</code></td>
+<td><code>sensor_msgs/msg/JointState</code></td>
+<td style="text-align: right;">Variable (<code>1..64</code>)</td>
+<td><code>{"header":...,"name":["ch0",...],"position":[v0,...],"velocity":[],"effort":[]}</code> <em>(uses resolved <code>output_fields</code> / inferred channel names)</em></td>
+</tr>
+<tr>
+<td><code>IMU</code></td>
+<td><code>"imu"</code></td>
+<td><code>sensor_msgs/msg/Imu</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td><code>{"header":...,"orientation":{"x":v1,"y":v2,"z":v3,"w":v0},"angular_velocity":{"x":v4,"y":v5,"z":v6},"linear_acceleration":{"x":v7,"y":v8,"z":v9}}</code> <em>(scalar-first input <code>[qw,qx,qy,qz,wx,wy,wz,ax,ay,az]</code>)</em></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-msim_sdk-c99-c17-embeddable-shared-library">5. <code>msim_sdk</code> C99 / C++17+ Embeddable Shared Library<a class="headerlink" href="#5-msim_sdk-c99-c17-embeddable-shared-library" title="Permanent link">&para;</a></h2>
+<p><strong>Source:</strong> <code>msim-gui/runtime/include/mse/runtime/msim_sdk.h</code>, <code>msim_sdk.hpp</code>, <code>runtime/src/msim_sdk.cpp</code>, <code>runtime/CMakeLists.txt</code></p>
+<p><code>msim_sdk</code> packages the entire headless multibody engine, Jolt contact pipeline, Lua 5.4 sandbox, signal-block runtime, external I/O sinks, and optional Vulkan 3D viewer behind a stable, flat <strong>C99 ABI</strong> (<code>MSIM_SDK_ABI_VERSION 1u</code>) plus a header-only <strong>C++17+ RAII wrapper</strong> (<code>msim_sdk.hpp</code>).</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Host[&quot;Host Application (C99 / C++17+ / Generated {id}_model)&quot;]
+        APP[&quot;User Code / HIL Harness / C++ App&lt;br/&gt;msim_sdk.h or msim_sdk.hpp&quot;]
+    end
+
+    subgraph ABI[&quot;msim_sdk Shared Library (ABI v1, hidden visibility)&quot;]
+        CAPI[&quot;C99 ABI (46 functions)&lt;br/&gt;msim_handle | struct_size check&lt;br/&gt;try/catch boundary (no C++ unwind)&quot;]
+    end
+
+    subgraph RT[&quot;mse_runtimelib (Zero Editor Dependency)&quot;]
+        PLAY[&quot;RuntimePlayer&lt;br/&gt;PackReader + PackFileSource&lt;br/&gt;O(1) GetCurrentFrame() | Optional Viewer&quot;]
+    end
+
+    subgraph ENG[&quot;mse_engine (Headless Core)&quot;]
+        RUN[&quot;SimRunner + PhysicsWorld (Jolt)&lt;br/&gt;+ ScriptRun (Lua 5.4) + BlockRun&lt;br/&gt;5th Additive External Force Layer&quot;]
+    end
+
+    subgraph Backends[&quot;Multibody Solver &amp; External Sinks&quot;]
+        CORE[&quot;msim-core v0.7.1&lt;br/&gt;2D/3D Kinematic &amp; Dynamic DAE&quot;]
+        IO[&quot;External Output Sinks&lt;br/&gt;File | UDP/TCP | MQTT 3.1.1 | ROS 2&quot;]
+    end
+
+    APP --&gt; CAPI
+    CAPI --&gt; PLAY
+    PLAY --&gt; RUN
+    RUN --&gt; CORE
+    RUN --&gt; IO
+</code></pre>
+<h3 id="51-cmake-build-symbol-isolation-staging-runtimecmakeliststxt">5.1 CMake Build, Symbol Isolation &amp; Staging (<code>runtime/CMakeLists.txt</code>)<a class="headerlink" href="#51-cmake-build-symbol-isolation-staging-runtimecmakeliststxt" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Global <code>-fPIC</code>:</strong> Top-level <code>msim-gui/CMakeLists.txt</code> sets <code>CMAKE_POSITION_INDEPENDENT_CODE ON</code> so static engine and third-party archives (<code>mse_engine</code>, <code>mse_runtimelib</code>, <code>msim-core</code>, Jolt, Lua, NVRHI, GLFW) link cleanly into the shared <code>msim_sdk</code> binary.</li>
+<li><strong>Zero internal header leakage:</strong> Public include path exposes only <code>runtime/include/mse/runtime</code>, allowing consumers to write <code>#include "msim_sdk.h"</code> or <code>#include "msim_sdk.hpp"</code> with no <code>mse/...</code> headers.</li>
+<li><strong>Hidden symbol visibility:</strong> Built with <code>MSIM_SDK_EXPORTS</code> (<code>__declspec(dllexport)</code> on Windows, <code>__attribute__((visibility("default")))</code> on GCC/Clang via <code>MSIM_SDK_API</code>), <code>C_VISIBILITY_PRESET hidden</code>, <code>CXX_VISIBILITY_PRESET hidden</code>, and <code>VISIBILITY_INLINES_HIDDEN ON</code>. On Linux / non-Apple Unix (<code>UNIX AND NOT APPLE</code>), <code>-Wl,--exclude-libs,ALL</code> strips all static-archive symbols from the dynamic export table of <code>libmsim_sdk.so</code>.</li>
+<li><strong>Platform artifacts &amp; post-build staging:</strong> <code>msim-editor</code> depends on <code>msim_sdk</code>, which stages artifacts beside <code>msim-editor</code> after every build:</li>
+<li><code>&lt;editor_dir&gt;/sdk/include/msim_sdk.h</code> and <code>msim_sdk.hpp</code></li>
+<li><code>&lt;editor_dir&gt;/sdk/lib/msim_sdk.dll</code> + <code>msim_sdk.lib</code> (Windows), <code>libmsim_sdk.so</code> (Linux), or <code>libmsim_sdk.dylib</code> (macOS)</li>
+</ul>
+<h3 id="52-abi-versioning-ownership-exception-threading-contract">5.2 ABI Versioning, Ownership, Exception &amp; Threading Contract<a class="headerlink" href="#52-abi-versioning-ownership-exception-threading-contract" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>ABI macros:</strong> <code>#define MSIM_SDK_ABI_VERSION 1u</code>; <code>msim_sdk_version()</code> returns <code>"0.1.0"</code>.</li>
+<li><strong><code>struct_size</code> validation:</strong> <code>msim_options::struct_size</code> (populated by <code>msim_options_init</code>) and <code>msim_info::struct_size</code> (must be set by caller to <code>sizeof(msim_info)</code> before <code>msim_get_info</code>) are validated on entry to guard against ABI drift.</li>
+<li><strong>Opaque handle (<code>typedef struct msim_handle msim_handle;</code>):</strong> Internally owns <code>std::unique_ptr&lt;mse::runtime::RuntimePlayer&gt;</code>, cached <code>SignalNames</code>, and <code>LastError</code>.</li>
+<li><strong>Exception safety:</strong> Every fallible <code>extern "C"</code> entrypoint traps C++ exceptions inside <code>try { ... } catch (...)</code> and returns <code>MSIM_ERR_RUNTIME</code>, never unwinding across the C ABI.</li>
+<li><strong>Memory &amp; string lifetimes:</strong> <code>msim_create_from_memory</code> and <code>msim_run_viewer_from_memory</code> deep-copy <code>pack_bytes</code> inside <code>PackReader::OpenMemory</code>; caller buffers need not outlive the call. <code>msim_get_signal_name()</code> pointers remain valid until the next <code>msim_start</code>, <code>msim_restart</code>, <code>msim_stop</code>, or <code>msim_destroy</code>. <code>msim_get_error()</code> never returns <code>NULL</code> (returns <code>""</code> if no error).</li>
+<li><strong>Threading:</strong> Each <code>msim_handle*</code> is single-threaded (no internal mutexes around <code>RuntimePlayer</code>/<code>SimRunner</code>/Lua/Jolt). Viewer calls (<code>msim_run_viewer_*</code>) must execute on the main/UI thread.</li>
+</ul>
+<h3 id="53-enums-abi-structs-msim_sdkh">5.3 Enums &amp; ABI Structs (<code>msim_sdk.h</code>)<a class="headerlink" href="#53-enums-abi-structs-msim_sdkh" title="Permanent link">&para;</a></h3>
+<h4 id="enum-msim_state-5-states"><code>enum msim_state</code> (5 States)<a class="headerlink" href="#enum-msim_state-5-states" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Enumerator</th>
+<th style="text-align: right;">Value</th>
+<th>Mapped <code>mse::SimState</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MSIM_STATE_STOPPED</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td><code>SimState::IDLE</code> <em>(also returned for <code>NULL</code> handle)</em></td>
+</tr>
+<tr>
+<td><code>MSIM_STATE_RUNNING</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>SimState::RUNNING</code></td>
+</tr>
+<tr>
+<td><code>MSIM_STATE_PAUSED</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td><code>SimState::PAUSED</code></td>
+</tr>
+<tr>
+<td><code>MSIM_STATE_FINISHED</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>SimState::FINISHED</code></td>
+</tr>
+<tr>
+<td><code>MSIM_STATE_FAILED</code></td>
+<td style="text-align: right;"><code>4</code></td>
+<td><code>SimState::FAILED</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="enum-msim_status-6-status-codes"><code>enum msim_status</code> (6 Status Codes)<a class="headerlink" href="#enum-msim_status-6-status-codes" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Enumerator</th>
+<th style="text-align: right;">Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MSIM_OK</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td>Operation succeeded</td>
+</tr>
+<tr>
+<td><code>MSIM_ERR_INVALID_ARG</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>NULL</code> pointer, bad <code>struct_size</code>, non-finite/out-of-range numeric arg, or empty required string</td>
+</tr>
+<tr>
+<td><code>MSIM_ERR_LOAD</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td>Pack failed to open or <code>PackInfo</code>/scene failed validation</td>
+</tr>
+<tr>
+<td><code>MSIM_ERR_RUNTIME</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>Start/step/runtime failure, parameter bound violation, viewer failure, or trapped internal exception</td>
+</tr>
+<tr>
+<td><code>MSIM_ERR_NOT_FOUND</code></td>
+<td style="text-align: right;"><code>4</code></td>
+<td>Unknown signal/parameter/body/output index, or signal/body queried with no active run</td>
+</tr>
+<tr>
+<td><code>MSIM_ERR_BUFFER_TOO_SMALL</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Reserved ABI status code</td>
+</tr>
+</tbody>
+</table>
+<h4 id="all-4-abi-structs">All 4 ABI Structs<a class="headerlink" href="#all-4-abi-structs" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Struct</th>
+<th>Fields &amp; Semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>msim_options</code></strong> <em>(init via <code>msim_options_init</code>)</em></td>
+<td><code>uint32_t struct_size</code> (<code>sizeof(msim_options)</code>), <code>uint32_t seed</code> (<code>0</code> = pack default), <code>int32_t allow_external_outputs</code> (<code>-1</code> pack default / <code>0</code> off / <code>1</code> on), <code>int32_t loop</code> (<code>-1</code>/<code>0</code>/<code>1</code>), <code>int32_t start_paused</code> (<code>-1</code>/<code>0</code>/<code>1</code>), <code>double speed</code> (<code>&lt;= 0.0</code> = pack default), <code>const char* output_base_dir</code>, <code>const char* sandbox_dir</code>, <code>int32_t infinite</code> (<code>-1</code>/<code>0</code>/<code>1</code>), <code>int32_t record</code> (<code>-1</code>/<code>0</code>/<code>1</code>).</td>
+</tr>
+<tr>
+<td><strong><code>msim_info</code></strong> <em>(caller sets <code>struct_size</code>)</em></td>
+<td><code>uint32_t struct_size</code>, <code>char name[128]</code>, <code>char title[128]</code>, <code>double step_size</code>, <code>double end_time</code>, <code>uint64_t total_steps</code> (<code>0</code> when infinite), <code>int32_t visualization</code>, <code>int32_t controls</code>, <code>int32_t loop</code>, <code>int32_t allow_external_outputs</code>, <code>double default_speed</code>, <code>uint32_t signal_count</code>, <code>uint32_t output_count</code>, <code>int32_t infinite</code>, <code>int32_t record</code>, <code>int32_t recording_full</code>.</td>
+</tr>
+<tr>
+<td><strong><code>msim_body_pose</code></strong></td>
+<td><code>double position[3]</code> (<code>[x, y, z]</code>), <code>double rotation[4]</code> (<strong>scalar-first</strong> unit quaternion <code>[w, x, y, z]</code>), <code>double linear_velocity[3]</code> (<code>[vx, vy, vz]</code>), <code>double angular_velocity[3]</code> (<code>[wx, wy, wz]</code>).</td>
+</tr>
+<tr>
+<td><strong><code>msim_output_status</code></strong></td>
+<td><code>char name[128]</code>, <code>char kind[32]</code>, <code>char target[256]</code>, <code>char format[64]</code>, <code>char last_error[256]</code>, <code>int32_t enabled</code>, <code>int32_t connected</code>, <code>uint32_t channels</code>, <code>uint64_t sent</code>, <code>uint64_t bytes</code>, <code>uint64_t dropped</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-complete-c99-api-reference-all-46-exported-functions">5.4 Complete C99 API Reference (All 46 Exported Functions)<a class="headerlink" href="#54-complete-c99-api-reference-all-46-exported-functions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align: right;">Count</th>
+<th>Exported C99 Functions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Version &amp; Options</strong></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>msim_sdk_version()</code>, <code>msim_sdk_abi_version()</code>, <code>msim_options_init(opts)</code></td>
+</tr>
+<tr>
+<td><strong>Creation &amp; Destruction</strong></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>msim_create_from_file(pack_path, opts, err, err_cap)</code>, <code>msim_create_from_memory(pack_bytes, pack_size, opts, err, err_cap)</code>, <code>msim_destroy(h)</code> <em>(flushes/closes external outputs; <code>NULL</code>-safe)</em></td>
+</tr>
+<tr>
+<td><strong>Metadata</strong></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>msim_get_info(h, out_info)</code></td>
+</tr>
+<tr>
+<td><strong>Simulation Lifecycle</strong></td>
+<td style="text-align: right;"><code>7</code></td>
+<td><code>msim_start(h)</code>, <code>msim_restart(h)</code>, <code>msim_stop(h)</code>, <code>msim_step(h, steps)</code> <em>(auto-starts from <code>IDLE</code>)</em>, <code>msim_advance(h, seconds, out_steps)</code>, <code>msim_run_to_end(h, max_steps, max_seconds)</code> <em>(<code>0</code> = <code>4,000,000,000</code> steps / unbounded wall time)</em>, <code>msim_run_realtime(h, max_wall_seconds)</code> <em>(steady-clock loop, <code>dt = min(0.1, elapsed)</code>, <code>1 ms</code> sleep)</em></td>
+</tr>
+<tr>
+<td><strong>Playback Control</strong></td>
+<td style="text-align: right;"><code>11</code></td>
+<td><code>msim_play(h)</code>, <code>msim_pause(h)</code>, <code>msim_set_speed(h, speed)</code> <em>(clamped <code>[0.001, 1000.0]</code>)</em>, <code>msim_get_speed(h)</code>, <code>msim_set_loop(h, loop)</code>, <code>msim_is_loop(h)</code>, <code>msim_set_infinite(h, infinite)</code>, <code>msim_is_infinite(h)</code>, <code>msim_set_recording(h, record)</code>, <code>msim_is_recording(h)</code>, <code>msim_is_recording_full(h)</code></td>
+</tr>
+<tr>
+<td><strong>State Inspection</strong></td>
+<td style="text-align: right;"><code>6</code></td>
+<td><code>msim_get_state(h)</code>, <code>msim_get_time(h)</code>, <code>msim_get_end_time(h)</code>, <code>msim_get_step_count(h)</code>, <code>msim_get_total_steps(h)</code> <em>(<code>0</code> when infinite)</em>, <code>msim_get_error(h)</code></td>
+</tr>
+<tr>
+<td><strong>Signals ($O(1)$ live access)</strong></td>
+<td style="text-align: right;"><code>5</code></td>
+<td><code>msim_get_signal_count(h)</code>, <code>msim_get_signal_name(h, index)</code>, <code>msim_find_signal(h, name, out_index)</code>, <code>msim_get_signal_value(h, index, out_value)</code>, <code>msim_get_signal_by_name(h, name, out_value)</code> <em>(reads <code>GetCurrentFrame()</code> in $O(1)$ even when recording is off)</em></td>
+</tr>
+<tr>
+<td><strong>Parameters</strong></td>
+<td style="text-align: right;"><code>2</code></td>
+<td><code>msim_get_parameter(h, name, out_value)</code>, <code>msim_set_parameter(h, name, value, err, err_cap)</code> <em>(live-recompiles driver expressions and updates bound fields)</em></td>
+</tr>
+<tr>
+<td><strong>Bodies &amp; External Wrenches</strong></td>
+<td style="text-align: right;"><code>4</code></td>
+<td><code>msim_get_body_pose(h, body_name, out_pose)</code>, <code>msim_set_body_force(h, body_name, fx, fy, fz)</code>, <code>msim_set_body_torque(h, body_name, tx, ty, tz)</code>, <code>msim_clear_body_forces(h)</code></td>
+</tr>
+<tr>
+<td><strong>External Output Telemetry</strong></td>
+<td style="text-align: right;"><code>2</code></td>
+<td><code>msim_get_output_count(h)</code>, <code>msim_get_output_status(h, index, out_status)</code></td>
+</tr>
+<tr>
+<td><strong>Interactive 3D Viewer</strong></td>
+<td style="text-align: right;"><code>2</code></td>
+<td><code>msim_run_viewer_from_file(pack_path, controls, hud, allow_external_outputs, err, err_cap)</code>, <code>msim_run_viewer_from_memory(pack_bytes, pack_size, controls, hud, allow_external_outputs, err, err_cap)</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>5th Additive External Force Layer (<code>SimModel</code>, <code>modelbuild.h/.cpp</code>):</strong> <code>msim_set_body_force</code> and <code>msim_set_body_torque</code> write into a dedicated <strong>5th external force layer</strong> stacked strictly after the four existing layers (<code>constant load + contact + script + block + element + external</code>). Ground bodies, kinematic models, and non-finite inputs are rejected; planar models consume $(f_x, f_y, 0)$ and $(0, 0, \tau_z)$; all external wrenches clear on <code>SimModel::Begin()</code>, keeping models that never inject external wrenches bit-for-bit identical.</p>
+</blockquote>
+<h3 id="55-move-only-exception-free-c17-wrapper-msim_sdkhpp">5.5 Move-Only, Exception-Free C++17+ Wrapper (<code>msim_sdk.hpp</code>)<a class="headerlink" href="#55-move-only-exception-free-c17-wrapper-msim_sdkhpp" title="Permanent link">&para;</a></h3>
+<p><code>msim_sdk.hpp</code> (namespace <code>msim</code>) provides a header-only, exception-free C++17+ layer directly over <code>msim_sdk.h</code>:</p>
+<ul>
+<li><strong><code>struct msim::Options</code>:</strong> Holds <code>Seed</code>, <code>AllowExternalOutputs</code>, <code>Loop</code>, <code>StartPaused</code>, <code>Speed</code>, <code>OutputBaseDir</code>, <code>SandboxDir</code>, <code>Infinite</code>, and <code>Record</code>, with <code>ToC()</code> initializing a validated <code>msim_options</code> struct.</li>
+<li><strong><code>class msim::Model</code>:</strong> Move-only RAII owner of <code>msim_handle*</code> (copying deleted; destructor calls <code>close()</code> $\to$ <code>msim_destroy()</code>). Provides static factories <code>openFile()</code>, <code>openMemory()</code> (raw pointer or <code>std::vector&lt;uint8_t&gt;</code>), and <code>adopt(msim_handle*) noexcept</code>, automatic <code>struct_size</code> initialization in <code>info(msim_info&amp;)</code>, <code>std::string_view signalName()</code>, <code>std::vector&lt;msim_output_status&gt; outputStatuses()</code>, and thin wrappers for every C99 lifecycle, playback, parameter, body, and signal method.</li>
+</ul>
+<hr />
+<h2 id="6-cc-library-exporter-exportlibrary-security-policy">6. C/C++ Library Exporter (<code>export.library</code>) &amp; Security Policy<a class="headerlink" href="#6-cc-library-exporter-exportlibrary-security-policy" title="Permanent link">&para;</a></h2>
+<p><strong>Source:</strong> <code>msim-gui/editor/include/mse/editor/exporter.h</code>, <code>editor/src/libraryexporter.cpp</code>, <code>editor/src/exportcommands.cpp</code></p>
+<p>The <code>export.library</code> command (<code>CommandEffect::SESSION</code>, also exposed in the docked <strong>Export</strong> tab) cooks the active scene into a deterministic <code>.msimpak</code> and emits a standalone, cross-platform C/C++ library and CMake SDK package ready for embedding into HIL test benches, control firmware simulators, or third-party C/C++ applications.</p>
+<h3 id="61-exporter-options-identifier-sanitization-sdk-discovery">6.1 Exporter Options, Identifier Sanitization &amp; SDK Discovery<a class="headerlink" href="#61-exporter-options-identifier-sanitization-sdk-discovery" title="Permanent link">&para;</a></h3>
+<p>In addition to all 24 shared <code>ExportOptions</code> (name, title, playback, visualization, infinite/record, external outputs, script budgets, validation), <code>export.library</code> accepts 10 library-specific parameters:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code> <em>(required)</em></td>
+<td>—</td>
+<td>Output directory (enforces <code>--sandbox-dir</code>; refuses non-empty directory unless <code>overwrite: true</code>)</td>
+</tr>
+<tr>
+<td><code>identifier</code></td>
+<td>sanitized <code>name</code></td>
+<td>C identifier / namespace stem (<code>sanitizeCIdentifier</code>: replaces non-<code>[A-Za-z0-9_]</code> with <code>'_'</code>, prefixes leading digits with <code>"m_"</code>, appends <code>'_'</code> to 97 C/C++ reserved keywords, deduplicates collisions <code>_2</code>, <code>_3</code>, $\dots$)</td>
+</tr>
+<tr>
+<td><code>linkage</code></td>
+<td><code>"static"</code></td>
+<td><code>"static"</code> or <code>"shared"</code> linkage for the generated <code>&lt;id&gt;_model</code> wrapper target</td>
+</tr>
+<tr>
+<td><code>cxx_standard</code></td>
+<td><code>"20"</code></td>
+<td><code>"17"</code> or <code>"20"</code> for <code>CMakeLists.txt</code> and <code>examples/main.cpp</code></td>
+</tr>
+<tr>
+<td><code>embed_pack</code></td>
+<td><code>true</code></td>
+<td><code>true</code>: hex byte array in <code>src/&lt;id&gt;_pack_data.c</code> (warns if $&gt; 16\text{ MiB}$); <code>false</code>: sidecar <code>data/&lt;id&gt;.msimpak</code></td>
+</tr>
+<tr>
+<td><code>generate_cmake</code></td>
+<td><code>true</code></td>
+<td>Emit portable Windows/Linux/macOS <code>CMakeLists.txt</code></td>
+</tr>
+<tr>
+<td><code>generate_cpp_wrapper</code></td>
+<td><code>true</code></td>
+<td>Emit typed header-only <code>include/&lt;id&gt;_model.hpp</code></td>
+</tr>
+<tr>
+<td><code>generate_example</code></td>
+<td><code>true</code></td>
+<td>Emit <code>examples/main.c</code> (and <code>examples/main.cpp</code> when <code>generate_cpp_wrapper</code> is true)</td>
+</tr>
+<tr>
+<td><code>bundle_sdk</code></td>
+<td><code>true</code></td>
+<td>Copy <code>msim_sdk</code> headers and platform libraries into <code>include/</code> and <code>lib/</code></td>
+</tr>
+<tr>
+<td><code>sdk_dir</code></td>
+<td>auto-discover</td>
+<td>Explicit <code>msim_sdk</code> directory; search order is <code>sdk_dir</code> $\to$ <code>MSE_SDK_DIR</code> env var $\to$ <code>&lt;exe_dir&gt;/sdk</code>, <code>&lt;exe_dir&gt;/../editor/sdk</code>, <code>&lt;exe_dir&gt;/../../editor/sdk</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-generated-directory-layout-artifacts">6.2 Generated Directory Layout &amp; Artifacts<a class="headerlink" href="#62-generated-directory-layout-artifacts" title="Permanent link">&para;</a></h3>
+<pre><code class="language-text">&lt;output_dir&gt;/
+├── include/
+│   ├── msim_sdk.h                 # copied from SDK staging dir (if found)
+│   ├── msim_sdk.hpp               # copied from SDK staging dir (if found)
+│   ├── &lt;id&gt;_model.h               # generated pure C99 typed model header
+│   └── &lt;id&gt;_model.hpp             # optional (generate_cpp_wrapper=true): typed C++ RAII wrapper
+├── lib/                           # when bundle_sdk=true
+│   ├── msim_sdk.dll               # Windows runtime DLL
+│   ├── msim_sdk.lib               # Windows import library
+│   ├── libmsim_sdk.so             # Linux shared library
+│   └── libmsim_sdk.dylib          # macOS dynamic library
+├── src/
+│   ├── &lt;id&gt;_model.c               # generated C99 factory implementation
+│   └── &lt;id&gt;_pack_data.c           # when embed_pack=true: msim_&lt;id&gt;_pack_data[] &amp; msim_&lt;id&gt;_pack_size
+├── data/
+│   └── &lt;id&gt;.msimpak               # when embed_pack=false: external binary pack
+├── examples/                      # when generate_example=true
+│   ├── main.c                     # C99 consumer (--realtime, --fast, --viewer, --steps, --allow-external-outputs)
+│   └── main.cpp                   # C++ consumer (when generate_cpp_wrapper=true)
+├── CMakeLists.txt                 # exports msim::sdk (SHARED IMPORTED GLOBAL) and msim::&lt;id&gt; alias
+├── README.md                      # build instructions and pack SHA-256 summary
+├── THIRD-PARTY-NOTICES.txt        # embedded third-party license notices
+└── manifest.json                  # {&quot;format&quot;: &quot;msim-library-export&quot;, &quot;version&quot;: 1, ...}
+</code></pre>
+<ul>
+<li><strong>Typed C99 Header (<code>include/&lt;id&gt;_model.h</code>):</strong> Exports <code>&lt;UPPER&gt;_MODEL_API</code>, exact 17-digit metadata macros (<code>MSIM_&lt;UPPER&gt;_STEP_SIZE</code>, <code>END_TIME</code>, <code>DIMENSION</code>, <code>ANALYSIS</code>, <code>PACK_SHA256</code>, <code>EMBEDDED_PACK</code>, <code>VISUALIZATION</code>, <code>CONTROLS</code>, <code>ALLOW_EXTERNAL_OUTPUTS</code>, <code>INFINITE</code>, <code>RECORD</code>), introspected name constants for every parameter, body, sensor (<code>PointOfInterestComponent</code>), signal block, and external output block, plus factories <code>msim_&lt;id&gt;_create()</code>, <code>msim_&lt;id&gt;_create_from_path()</code>, and <code>msim_&lt;id&gt;_run_viewer()</code>.</li>
+<li><strong>Typed C++ Wrapper (<code>include/&lt;id&gt;_model.hpp</code>):</strong> Defines <code>msim::models::&lt;id&gt;::Model</code> wrapping <code>::msim::Model</code>, generating strongly named <code>get_&lt;param&gt;()</code>, <code>set_&lt;param&gt;()</code>, <code>pose_&lt;body&gt;()</code>, and (for non-ground bodies) <code>set_force_&lt;body&gt;()</code> / <code>set_torque_&lt;body&gt;()</code>.</li>
+<li><strong>Portable <code>CMakeLists.txt</code>:</strong> Declares <code>MSIM_SDK_DIR</code> cache variable, <code>BUILD_EXAMPLES</code> option, <code>msim::sdk</code> (<code>SHARED IMPORTED GLOBAL</code>), <code>&lt;id&gt;_model</code> (C99, <code>C_EXTENSIONS OFF</code>) aliased as <code>msim::&lt;id&gt;</code>, Windows post-build DLL/pack copies, and Linux <code>$ORIGIN</code> <code>BUILD_RPATH</code> / <code>INSTALL_RPATH</code>.</li>
+<li><strong><code>manifest.json</code>:</strong> Uses <code>"format": "msim-library-export"</code>, <code>"version": 1</code>, recording <code>name</code>, <code>identifier</code>, <code>linkage</code>, <code>cxx_standard</code>, <code>embed_pack</code>, <code>sdk_bundled</code>, <code>program_version</code>, <code>msim_core_version</code>, <code>pack_bytes</code>, <code>pack_sha256</code>, <code>total_bytes</code>, and <code>files</code>.</li>
+</ul>
+<h3 id="63-external-output-security-default-policy-across-surfaces">6.3 External Output Security &amp; Default Policy Across Surfaces<a class="headerlink" href="#63-external-output-security-default-policy-across-surfaces" title="Permanent link">&para;</a></h3>
+<p>External I/O is intentionally <strong>safe by default</strong> in exported artifacts while remaining ergonomic during interactive authoring:</p>
+<table>
+<thead>
+<tr>
+<th>Execution Surface</th>
+<th>Default External Outputs</th>
+<th>Override Mechanism</th>
+<th>Sandbox / Hard Restrictions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>msim-editor</code> (<code>sim.start</code> / <code>sim.run</code>)</strong></td>
+<td><strong>Enabled</strong> (<code>true</code>)</td>
+<td><code>"external_outputs": false</code> for hermetic dry-runs</td>
+<td><code>--sandbox-dir</code> strictly fences <code>file_output</code> paths (always hard error, ignoring <code>on_error</code>)</td>
+</tr>
+<tr>
+<td><strong>Exported <code>.msimpak</code> (<code>PackInfo</code>)</strong></td>
+<td><strong>Disabled</strong> (<code>false</code>, omitted at default)</td>
+<td><code>allow_external_outputs: true</code> in <code>export.*</code> / Export tab</td>
+<td><code>cookPack()</code> always emits a warning whenever external output blocks exist in the scene</td>
+</tr>
+<tr>
+<td><strong><code>msim-runtime</code> CLI</strong></td>
+<td>Follows <code>PackInfo</code> (<code>false</code> by default)</td>
+<td><code>--allow-external-outputs</code> / <code>--no-external-outputs</code></td>
+<td><code>--verify</code> <strong>always forces <code>AllowExternalOutputs = false</code></strong> for side-effect-free hashing</td>
+</tr>
+<tr>
+<td><strong><code>msim_sdk</code> C99 / C++ API</strong></td>
+<td>Follows <code>PackInfo</code> (<code>-1</code> in <code>msim_options_init</code>)</td>
+<td><code>msim_options::allow_external_outputs</code> (<code>-1</code> / <code>0</code> / <code>1</code>)</td>
+<td><code>msim_options::output_base_dir</code> and <code>sandbox_dir</code> enforce hard path containment</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Next:</strong> <a href="../editor-protocol-runtime/">Editor Session, Commands, Node Graph, Agent Protocol &amp; Standalone Runtime</a> | <strong>Previous:</strong> <a href="../rendering-pipeline/">Vulkan/NVRHI PBR Rendering Pipeline &amp; Mechanism Visualization</a> | <strong>Up:</strong> <a href="../"><code>msim-gui</code> Architecture Index</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../rendering-pipeline/" class="btn btn-neutral float-left" title="Vulkan PBR Rendering Pipeline"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../editor-protocol-runtime/" class="btn btn-neutral float-right" title="Editor, Agent Protocol & Standalone Runtime">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/Shalos/msim-docs" class="fa fa-code-fork" style="color: #fcfcfc"> Shalos/msim-docs</a>
+        </span>
+    
+    
+      <span><a href="../rendering-pipeline/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../editor-protocol-runtime/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../javascripts/mathjax.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+      <script src="../../../javascripts/mermaid.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

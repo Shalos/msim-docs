@@ -97,6 +97,8 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
                 </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
+                </li>
                 <li class="toctree-l2"><a class="reference internal" href="../../technical/msim-gui/editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
     </ul>
@@ -136,7 +138,9 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#3-file-formats-quick-reference">3. File Formats Quick Reference</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#4-built-in-end-to-end-tutorials-learning-path">4. Built-in End-to-End Tutorials &amp; Learning Path</a>
+    <li class="toctree-l2"><a class="reference internal" href="#4-workspace-panels-key-automation-commands">4. Workspace Panels &amp; Key Automation Commands</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-built-in-end-to-end-tutorials-learning-path">5. Built-in End-to-End Tutorials &amp; Learning Path</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#continue-to-the-43-example-library">Continue to the 43-Example Library</a>
     </li>
@@ -441,7 +445,7 @@
 <tr>
 <td><code>--verify</code></td>
 <td><code>false</code></td>
-<td>Headless, GPU-free simulation to <code>end_time</code>; prints state, steps, time, samples, contacts, and <code>results_sha256</code>.</td>
+<td>Headless, GPU-free simulation to <code>end_time</code>; prints state, steps, time, samples, contacts, and <code>results_sha256</code>. Always forces <code>loop=off</code>, <code>infinite=off</code>, <code>record=on</code>, and <code>allow_external_outputs=off</code>.</td>
 </tr>
 <tr>
 <td><code>--save-results FILE</code></td>
@@ -455,18 +459,58 @@
 </tr>
 <tr>
 <td><code>--width N</code>, <code>--height N</code></td>
-<td>pack's size</td>
+<td>pack's size (<code>16..16384</code>)</td>
 <td>Override window or offscreen dimensions.</td>
 </tr>
 <tr>
 <td><code>--hud</code> / <code>--no-hud</code></td>
 <td>pack's setting</td>
-<td>Show or hide the minimal status HUD on startup.</td>
+<td>Show or hide the top-left status HUD on startup (mutually exclusive).</td>
 </tr>
 <tr>
-<td><code>--paused</code>, <code>--speed X</code></td>
-<td><code>false</code>, <code>1.0</code></td>
-<td>Start paused or set initial real-time speed factor.</td>
+<td><code>--window</code> / <code>--no-window</code></td>
+<td>pack's <code>visualization</code></td>
+<td>Force 3D visualization window or headless real-time console runner (zero GPU/window, <code>SIGINT</code>/<code>SIGTERM</code> shutdown; mutually exclusive).</td>
+</tr>
+<tr>
+<td><code>--controls</code> / <code>--no-controls</code></td>
+<td>pack's <code>controls</code></td>
+<td>Show or hide the interactive bottom playback controls HUD (mutually exclusive).</td>
+</tr>
+<tr>
+<td><code>--loop</code> / <code>--no-loop</code></td>
+<td>pack's <code>loop</code></td>
+<td>Auto-restart at <code>end_time</code> or stop at <code>end_time</code> (mutually exclusive; always off with <code>--verify</code>).</td>
+</tr>
+<tr>
+<td><code>--infinite</code> / <code>--no-infinite</code></td>
+<td>pack's <code>infinite</code></td>
+<td>Run continuously past <code>end_time</code> or stop at <code>end_time</code> (mutually exclusive; always off with <code>--verify</code>).</td>
+</tr>
+<tr>
+<td><code>--record</code> / <code>--no-record</code></td>
+<td>pack's <code>record</code></td>
+<td>Record frames/contacts or run with $O(1)$ memory while physics, blocks, and external outputs keep running (mutually exclusive; always on with <code>--verify</code>).</td>
+</tr>
+<tr>
+<td><code>--fullscreen</code></td>
+<td>pack's <code>fullscreen</code></td>
+<td>Open borderless fullscreen on the primary monitor.</td>
+</tr>
+<tr>
+<td><code>--no-vsync</code></td>
+<td>pack's <code>vsync</code> &amp; quality</td>
+<td>Disable vertical sync.</td>
+</tr>
+<tr>
+<td><code>--paused</code></td>
+<td>pack's <code>start_paused</code></td>
+<td>Start windowed playback paused at $t = 0$.</td>
+</tr>
+<tr>
+<td><code>--speed X</code></td>
+<td>pack's <code>speed</code> (<code>0.001..1000.0</code>)</td>
+<td>Override real-time playback speed factor at start.</td>
 </tr>
 <tr>
 <td><code>--steps N</code></td>
@@ -499,6 +543,11 @@
 <td>Write headless timing statistics JSON.</td>
 </tr>
 <tr>
+<td><code>--allow-external-outputs</code> / <code>--no-external-outputs</code></td>
+<td>pack's setting (default off)</td>
+<td>Enable or disable File/Socket/MQTT/ROS 2 output sinks (mutually exclusive; always off with <code>--verify</code>).</td>
+</tr>
+<tr>
 <td><code>--info</code></td>
 <td><code>false</code></td>
 <td>Print pack manifest/entries and verify every CRC-32 without GPU.</td>
@@ -506,7 +555,7 @@
 <tr>
 <td><code>--licenses</code>, <code>--version</code>, <code>--help</code>, <code>--validation</code></td>
 <td>—</td>
-<td>Print third-party notices, version, help, or enable Vulkan validation.</td>
+<td>Print third-party notices, version (<code>msim-runtime 0.1.0 (msim-core v0.7.1)</code>), help, or enable Vulkan validation.</td>
 </tr>
 </tbody>
 </table>
@@ -684,7 +733,7 @@
 <td><code>Block</code></td>
 <td>Signal block</td>
 <td>Control</td>
-<td>Signal processing &amp; closed-loop control block (all 33 <code>BlockKind</code> values).</td>
+<td>Signal processing, closed-loop control, and external I/O output block (all <strong>37</strong> <code>BlockKind</code> values, including <code>file_output</code>, <code>socket_output</code>, <code>mqtt_output</code>, <code>ros2_output</code> with <strong>22</strong> <code>"Output"</code> fields).</td>
 </tr>
 <tr>
 <td>—</td>
@@ -729,13 +778,19 @@
 <td><strong><code>.msimpak</code></strong></td>
 <td>Binary runtime pack</td>
 <td>Pack v1 (CRC-32 per entry, max 65,536 entries)</td>
-<td>Cooked <code>.msimb</code> (no editor data) + <code>info.json</code> + notices + all referenced glTF/texture/HDRI/Lua files. Deterministic SHA-256 regardless of project path.</td>
+<td>Cooked <code>.msimb</code> (no editor data) + <code>.msimpak/info.json</code> (<code>PackInfo</code> including 11 optional fields: <code>visualization</code>, <code>controls</code>, <code>loop</code>, <code>start_paused</code>, <code>speed</code>, <code>allow_external_outputs</code>, <code>allow_camera_control</code>, <code>fullscreen</code>, <code>vsync</code>, <code>infinite</code>, <code>record</code>) + notices + referenced project assets. Deterministic SHA-256 regardless of project path.</td>
 </tr>
 <tr>
 <td><strong>Exported Program</strong></td>
 <td><code>msim-runtime</code> + <code>.msimpak</code> + 32-byte <code>MSIMEXE\0</code> trailer</td>
 <td>Trailer v1</td>
 <td>Self-contained executable written alongside <code>&lt;name&gt;.manifest.json</code> and <code>&lt;name&gt;.NOTICES.txt</code>.</td>
+</tr>
+<tr>
+<td><strong>C/C++ Library Bundle</strong></td>
+<td>Directory + <code>manifest.json</code> (<code>msim-library-export</code>)</td>
+<td>Format <code>msim-library-export</code> v1</td>
+<td>Generated by <code>export.library</code>: typed <code>&lt;id&gt;_model.h</code>/<code>.hpp</code>, embedded or external <code>.msimpak</code>, bundled <code>msim_sdk</code> headers/shared library, <code>CMakeLists.txt</code> (<code>msim::sdk</code>, <code>msim::&lt;id&gt;</code>), runnable C/C++ examples, <code>README.md</code>, <code>THIRD-PARTY-NOTICES.txt</code>, and <code>manifest.json</code>.</td>
 </tr>
 <tr>
 <td><strong><code>.msimstate</code></strong></td>
@@ -747,12 +802,21 @@
 <td><strong><code>.csv</code></strong></td>
 <td>Comma-separated text</td>
 <td>— (max 256 MiB)</td>
-<td>Export-only tabular output from Plots, Sensors, Matrices, or <code>results.export_csv</code> for external tools (Python, MATLAB, Excel).</td>
+<td>Export-only tabular output from Plots, Sensors, Matrices, <code>file_output</code>, or <code>results.export_csv</code> for external tools (Python, MATLAB, Excel).</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="4-built-in-end-to-end-tutorials-learning-path">4. Built-in End-to-End Tutorials &amp; Learning Path<a class="headerlink" href="#4-built-in-end-to-end-tutorials-learning-path" title="Permanent link">&para;</a></h2>
+<h2 id="4-workspace-panels-key-automation-commands">4. Workspace Panels &amp; Key Automation Commands<a class="headerlink" href="#4-workspace-panels-key-automation-commands" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>19 Dockable Panels (+ Scope Tabs):</strong> <code>hierarchy</code> (Model), <code>library</code> (Library), <code>export</code> (Export — docked in the left column alongside Model &amp; Library; opened via <strong>File &gt; Export...</strong> or <strong>View &gt; Export</strong>), <code>viewport</code>, <code>nodes</code> (Diagram), <code>jacobian</code> (Matrices), <code>states</code>, <code>timeline</code>, <code>inspector</code> (Properties), <code>console</code>, <code>plot1</code>..<code>plot4</code>, <code>spectrum</code>, <code>points</code> (Sensors), <code>history</code>, <code>assets</code>, and <code>graphics</code> — plus up to 8 live <code>scope1</code>..<code>scope8</code> tabs backed by 2048-sample <code>ScopeRing</code> buffers.</li>
+<li><strong>Selected Automation Commands (190 total JSON-RPC commands; run <code>msim-editor --print-docs commands</code> for the full list):</strong></li>
+<li><strong><code>sim.set_options</code>:</strong> Sets or queries <code>infinite</code> and <code>record</code> (both as session defaults before start and live mid-run), returning <code>{"infinite", "recording", "recording_full"}</code>.</li>
+<li><strong><code>sim.start</code> / <code>sim.run</code> / <code>sim.status</code>:</strong> Accept optional <code>infinite</code>, <code>record</code>, and <code>external_outputs</code> (<code>false</code> runs hermetic dry-runs with zero disk/socket I/O while reporting exact wire bytes); <code>sim.status</code> returns <code>infinite</code>, <code>recording</code>, <code>recording_full</code>, and the live <code>"outputs"</code> array (<code>name</code>, <code>kind</code>, <code>enabled</code>, <code>connected</code>, <code>target</code>, <code>format</code>, <code>channels</code>, <code>sent</code>, <code>bytes</code>, <code>dropped</code>, <code>last_error</code>).</li>
+<li><strong><code>export.library</code>:</strong> Exports a portable C99/C++17+ library + CMake project (<code>path</code>, <code>identifier</code>, <code>linkage</code>, <code>cxx_standard</code>, <code>embed_pack</code>, <code>generate_cmake</code>, <code>generate_cpp_wrapper</code>, <code>generate_example</code>, <code>bundle_sdk</code>, <code>sdk_dir</code>, plus all <code>ExportOptions</code> / <code>PackInfo</code> fields).</li>
+</ul>
+<hr />
+<h2 id="5-built-in-end-to-end-tutorials-learning-path">5. Built-in End-to-End Tutorials &amp; Learning Path<a class="headerlink" href="#5-built-in-end-to-end-tutorials-learning-path" title="Permanent link">&para;</a></h2>
 <p>The <code>msim-gui</code> repository includes <strong>8 end-to-end tested walkthrough tutorials</strong> under <code>msim-gui/docs/tutorials/</code>. Follow them in this recommended progression:</p>
 <table>
 <thead>

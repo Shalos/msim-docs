@@ -101,6 +101,8 @@
     </li>
     <li class="toctree-l4"><a class="reference internal" href="#14-unified-virtual-file-access-filesourceh">1.4 Unified Virtual File Access (filesource.h)</a>
     </li>
+    <li class="toctree-l4"><a class="reference internal" href="#15-zero-dependency-non-blocking-sockets-netsocketh">1.5 Zero-Dependency Non-Blocking Sockets (netsocket.h)</a>
+    </li>
         </ul>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#2-msescene-entt-ecs-reflection-modeling-rules-msim-guiengineincludemsescene">2. mse::scene — EnTT ECS, Reflection &amp; Modeling Rules (msim-gui/engine/include/mse/scene/)</a>
@@ -112,6 +114,8 @@
     <li class="toctree-l4"><a class="reference internal" href="#23-single-source-of-truth-reflection-reflectionh-reflectioncpp">2.3 Single-Source-of-Truth Reflection (reflection.h / reflection.cpp)</a>
     </li>
     <li class="toctree-l4"><a class="reference internal" href="#24-modeling-subsystems-in-msescene">2.4 Modeling Subsystems in mse::scene</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#25-external-signal-output-sink-schema-validation-blockcomponent">2.5 External Signal Output Sink Schema &amp; Validation (BlockComponent)</a>
     </li>
         </ul>
     </li>
@@ -134,6 +138,8 @@
                 <li class="toctree-l2"><a class="reference internal" href="../scripting-and-sandbox/">Lua Scripting & Deterministic Sandbox</a>
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../rendering-pipeline/">Vulkan PBR Rendering Pipeline</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../external-io-and-sdk/">External Output Sinks & C/C++ SDK</a>
                 </li>
                 <li class="toctree-l2"><a class="reference internal" href="../editor-protocol-runtime/">Editor, Agent Protocol & Standalone Runtime</a>
                 </li>
@@ -357,6 +363,11 @@
 <td><code>Event</code>, <code>findKeyCode</code>, <code>Layer</code>, <code>LayerStack</code>, <code>Window</code></td>
 <td>Input event taxonomy, GLFW key-name lookup, layered application lifecycle (<code>OnEvent</code>, <code>OnUpdate</code>, <code>OnImGui</code>, <code>OnRender</code>), and GLFW + Vulkan surface window wrapper.</td>
 </tr>
+<tr>
+<td><code>netsocket.h</code></td>
+<td><code>NetSocket</code>, <code>MaxUdpDatagramBytes</code></td>
+<td>Zero-dependency, non-blocking UDP/TCP socket wrapper (<code>engine/src/core/netsocket.cpp</code>) with opaque handle storage and zero background threads.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="12-hardened-deterministic-json-jsonh">1.2 Hardened Deterministic JSON (<code>json.h</code>)<a class="headerlink" href="#12-hardened-deterministic-json-jsonh" title="Permanent link">&para;</a></h3>
@@ -384,6 +395,13 @@
     FS --&gt; PACK[&quot;PackFileSource(PackReader)&lt;br/&gt;Standalone runtime: zero filesystem access&quot;]
 </code></pre>
 <p>This single interface guarantees that <code>msim-runtime</code> never touches the host filesystem for scene data, while <code>Exporter::cookPack</code> can discover the exact transitive closure of every asset read by a model simply by wrapping a <code>DirectoryFileSource</code> inside <code>RecordingFileSource</code>.</p>
+<h3 id="15-zero-dependency-non-blocking-sockets-netsocketh">1.5 Zero-Dependency Non-Blocking Sockets (<code>netsocket.h</code>)<a class="headerlink" href="#15-zero-dependency-non-blocking-sockets-netsocketh" title="Permanent link">&para;</a></h3>
+<p><code>mse::NetSocket</code> (<code>msim-gui/engine/include/mse/core/netsocket.h</code>, <code>engine/src/core/netsocket.cpp</code>) provides the cross-platform transport primitive beneath the network output sinks (<code>socket_output</code>, <code>mqtt_output</code>, and <code>ros2_output</code>):</p>
+<ul>
+<li><strong>Zero External Libraries &amp; Zero Header Leakage:</strong> Links only <code>ws2_32</code> privately on Windows and zero extra libraries on POSIX/Linux/macOS. <code>netsocket.h</code> includes no OS socket headers (<code>winsock2.h</code>, <code>sys/socket.h</code>, etc.), storing an opaque <code>uintptr_t</code> handle inside a move-only RAII type.</li>
+<li><strong>Deterministic Non-Blocking Execution:</strong> Runs synchronously on the simulation thread with <strong>zero background threads</strong>, no internal send/receive queues, and no exceptions. <code>OpenUdp()</code> pre-connects the UDP socket (enabling <code>SO_BROADCAST</code> for <code>255.255.255.255</code> / <code>*.255</code> hosts and enforcing <code>MaxUdpDatagramBytes = 65000</code>) so <code>SendUdp()</code> performs zero address lookups and zero heap allocations per step; <code>ConnectTcp()</code> sets <code>TCP_NODELAY</code>, suppresses <code>SIGPIPE</code>, uses bounded <code>select()</code> deadlines, and <code>SendTcpNonBlocking()</code> fails immediately on <code>WouldBlock</code> when <code>pollTimeoutMs == 0</code> so stepping never stalls. <code>Close()</code> performs a graceful TCP <code>shutdown()</code> + non-blocking drain so queued protocol teardown frames are not truncated by a <code>RST</code>.</li>
+</ul>
+<p>See <a href="../external-io-and-sdk/">External Output Sinks &amp; C/C++ SDK</a> for the complete transport, framing, MQTT 3.1.1, and ROS 2 protocol specifications.</p>
 <hr />
 <h2 id="2-msescene-entt-ecs-reflection-modeling-rules-msim-guiengineincludemsescene">2. <code>mse::scene</code> — EnTT ECS, Reflection &amp; Modeling Rules (<code>msim-gui/engine/include/mse/scene/</code>)<a class="headerlink" href="#2-msescene-entt-ecs-reflection-modeling-rules-msim-guiengineincludemsescene" title="Permanent link">&para;</a></h2>
 <h3 id="21-coordinate-conventions-precision">2.1 Coordinate Conventions &amp; Precision<a class="headerlink" href="#21-coordinate-conventions-precision" title="Permanent link">&para;</a></h3>
@@ -424,7 +442,7 @@
 <tr>
 <td><strong>Collision, Scripting, Bindings, Signals &amp; Layout (5)</strong></td>
 <td><code>ColliderComponent</code>, <code>ScriptComponent</code>, <code>BindingsComponent</code>, <code>BlockComponent</code>, <code>NodeLayoutComponent</code></td>
-<td>7 <code>ColliderShape</code> values (<code>SPHERE</code>, <code>BOX</code>, <code>CAPSULE</code>, <code>CYLINDER</code>, <code>CONVEX_HULL</code>, <code>MESH</code>, <code>PLANE</code>) &amp; <code>ColliderResponse</code> (<code>NONE</code>, <code>PENALTY</code>); Lua script asset + exposed <code>PropertyList</code>; parameter-to-field <code>Bindings</code>; <strong>33 <code>BlockKind</code> values</strong> &amp; <strong>10 <code>ActuatorQuantity</code> values</strong> (<code>MaxBlockInputs = 8</code>, <code>MaxSignalWidth = 16</code>); 2D diagram coordinates (<code>NodeLayoutComponent</code>, stripped on runtime export).</td>
+<td>7 <code>ColliderShape</code> values (<code>SPHERE</code>, <code>BOX</code>, <code>CAPSULE</code>, <code>CYLINDER</code>, <code>CONVEX_HULL</code>, <code>MESH</code>, <code>PLANE</code>) &amp; <code>ColliderResponse</code> (<code>NONE</code>, <code>PENALTY</code>); Lua script asset + exposed <code>PropertyList</code>; parameter-to-field <code>Bindings</code>; <strong>37 <code>BlockKind</code> values</strong> (incl. 4 external output sinks), <strong>10 <code>ActuatorQuantity</code> values</strong>, <strong>5 output enums</strong> (<code>BlockOutputFormat</code>, <code>BlockIoErrorPolicy</code>, <code>SocketProtocol</code>, <code>Ros2Transport</code>, <code>Ros2MessageType</code>), <code>MaxBlockInputs = 8</code>, <code>MaxSignalWidth = 16</code>, <code>MaxOutputChannels = 64</code>; 2D diagram coordinates (<code>NodeLayoutComponent</code>, stripped on runtime export).</td>
 </tr>
 <tr>
 <td><strong>Document Settings</strong></td>
@@ -462,12 +480,245 @@
 <li><strong>Gravity Resolution (<code>gravity.h</code>):</strong> <code>resolveSceneGravity</code> sums all enabled <code>ForceType::GRAVITY</code> entities if any gravity force entities exist in the scene (yielding zero if all present gravity entities are disabled); otherwise it falls back to <code>SimSettings.gravity</code> (masking $Z$ to $0$ in planar models).</li>
 <li><strong>Parameter Bindings (<code>fieldbinding.h</code>):</strong> Parses keys of the form <code>&lt;Component&gt;.&lt;field&gt;</code> or <code>&lt;Component&gt;.&lt;field&gt;.&lt;x|y|z&gt;</code> inside <code>BindingsComponent::Fields</code>, validates that the target field permits <code>FieldBinding::START</code> or <code>FieldBinding::RUN</code> and stays within reflection bounds, and evaluates bound numeric values via <code>getBoundValue</code>.</li>
 <li><strong>Signal Block Rules &amp; Width Inference (<code>blockrules.h</code>, <code>blockwidths.h</code>, <code>signalports.h</code>):</strong></li>
-<li><code>blockrules.h</code> defines input arity (<code>getBlockInputCount</code>), output presence (<code>hasBlockOutput</code>: all kinds except <code>SCOPE</code> and <code>ACTUATOR</code>), delaying-block classification (<code>isDelayingBlock</code>: <code>INTEGRATOR</code>, <code>LOW_PASS</code>, <code>UNIT_DELAY</code>, <code>TIME_DELAY</code>), <code>checkBlock</code>, <code>checkBlockElements</code> (<strong>E7</strong>), <code>checkActuators</code>, and <code>findDriversUsingParameter</code>.</li>
-<li><code>blockwidths.h</code> implements <code>inferBlockWidths</code>, a monotone lattice worklist (<code>UnknownWidth (0) &lt; 1..16 &lt; OverflowWidth (17) &lt; InvalidWidth (18)</code>) plus iterative Tarjan strongly connected components that resolves vector signal widths ($1 \dots 16$) without persisting them in scene files and diagnoses width errors <strong>E1–E6</strong> (detailed in <a href="../simulation-physics-signals/">Physics, Simulation Bridge &amp; Signal Blocks</a>).</li>
+<li><code>blockrules.h</code> defines input arity (<code>getBlockInputCount</code>), external output classification (<code>isExternalOutputBlock</code>), output presence (<code>hasBlockOutput</code>: all kinds except <code>SCOPE</code>, <code>ACTUATOR</code>, and the 4 external output sinks), delaying-block classification (<code>isDelayingBlock</code>: <code>INTEGRATOR</code>, <code>LOW_PASS</code>, <code>UNIT_DELAY</code>, <code>TIME_DELAY</code>), <code>checkBlock</code>, <code>checkBlockElements</code> (<strong>E7</strong>), <code>checkActuators</code>, and <code>findDriversUsingParameter</code>.</li>
+<li><code>blockwidths.h</code> implements <code>inferBlockWidths</code>, a monotone lattice worklist (<code>UnknownWidth (0) &lt; 1..16 &lt; OverflowWidth (17) &lt; InvalidWidth (18)</code>) plus iterative Tarjan strongly connected components that resolves vector signal widths ($1 \dots 16$) without persisting them in scene files, enforces the <code>MaxOutputChannels = 64</code> combined channel cap on external output sinks while gathering qualified channel labels, and diagnoses width errors <strong>E1–E6</strong> (detailed in <a href="../simulation-physics-signals/">Physics, Simulation Bridge &amp; Signal Blocks</a>).</li>
 <li><code>signalports.h</code> computes entity signal ports directly from scene components via <code>getSignalProperties</code> (verified identical to <code>SignalCatalogue</code>).</li>
 <li><strong>Saved Pose States (<code>state.h</code>):</strong> <code>SceneStates</code> stores up to <code>MaxStateSnapshots = 64</code> named <code>SimStateSnapshot</code> entries (each holding up to <code>MaxStateBodies = 4096</code> non-ground <code>BodyStateEntry</code> records: <code>EntityId</code>, <code>Name</code>, <code>Position</code>, unit <code>Rotation</code>, unwrapped planar <code>Angle</code>, <code>LinearVelocity</code>, and <code>AngularVelocity</code> [body-local $\boldsymbol{\omega}'$ in 3D, $(0, 0, \omega_z)$ in 2D]) plus an optional active <code>StartState</code> UUID (nil selects the built-in <code>"Model definition"</code>).</li>
-<li><strong>Scene Validation (<code>scenevalidation.h</code>):</strong> Validates entity/UUID referential integrity, hierarchy acyclicity, reflection ranges, bindings, block wiring, and state snapshots before persistence or execution.</li>
+<li><strong>Scene Validation (<code>scenevalidation.h</code>):</strong> Validates entity/UUID referential integrity, hierarchy acyclicity, reflection ranges, bindings, block wiring, ROS 2 message channel-count compatibility, and state snapshots before persistence or execution.</li>
 </ul>
+<h3 id="25-external-signal-output-sink-schema-validation-blockcomponent">2.5 External Signal Output Sink Schema &amp; Validation (<code>BlockComponent</code>)<a class="headerlink" href="#25-external-signal-output-sink-schema-validation-blockcomponent" title="Permanent link">&para;</a></h3>
+<p><code>BlockKind</code> defines <strong>37</strong> block kinds (<code>0..36</code>), where indices <code>33..36</code> are the four external output sinks: <code>FILE_OUTPUT</code> (<code>"file_output"</code>), <code>SOCKET_OUTPUT</code> (<code>"socket_output"</code>), <code>MQTT_OUTPUT</code> (<code>"mqtt_output"</code>), and <code>ROS2_OUTPUT</code> (<code>"ros2_output"</code>). They introduce <strong>5 new enumerations</strong> in <code>msim-gui/engine/include/mse/scene/components.h</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Enum (<code>uint8_t</code>)</th>
+<th>Enumerators (<code>wire_name</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BlockOutputFormat</code></td>
+<td><code>CSV</code> (<code>"csv"</code>), <code>TSV</code> (<code>"tsv"</code>), <code>JSON_OBJECT</code> (<code>"json_object"</code>), <code>JSON_ARRAY</code> (<code>"json_array"</code>), <code>BINARY_F64</code> (<code>"binary_f64"</code>), <code>BINARY_F32</code> (<code>"binary_f32"</code>)</td>
+</tr>
+<tr>
+<td><code>BlockIoErrorPolicy</code></td>
+<td><code>WARN_DROP</code> (<code>"warn_drop"</code>), <code>FAIL_RUN</code> (<code>"fail_run"</code>)</td>
+</tr>
+<tr>
+<td><code>SocketProtocol</code></td>
+<td><code>UDP</code> (<code>"udp"</code>), <code>TCP_CLIENT</code> (<code>"tcp_client"</code>)</td>
+</tr>
+<tr>
+<td><code>Ros2Transport</code></td>
+<td><code>ROSBRIDGE</code> (<code>"rosbridge"</code>), <code>UDP_JSON</code> (<code>"udp_json"</code>)</td>
+</tr>
+<tr>
+<td><code>Ros2MessageType</code></td>
+<td><code>FLOAT64_MULTI_ARRAY</code> (<code>"float64_multi_array"</code>), <code>FLOAT64</code> (<code>"float64"</code>), <code>VECTOR3</code> (<code>"vector3"</code>), <code>TWIST</code> (<code>"twist"</code>), <code>WRENCH</code> (<code>"wrench"</code>), <code>POSE</code> (<code>"pose"</code>), <code>JOINT_STATE</code> (<code>"joint_state"</code>), <code>IMU</code> (<code>"imu"</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>BlockComponent</code> carries <strong>22</strong> output fields in the <code>"Output"</code> reflection group (<code>engine/src/scene/reflection.cpp</code>), all marked <code>.OmitDefault()</code> so existing <code>.msim</code>/<code>.msimb</code> documents serialize byte-identically when external output sinks are not used:</p>
+<table>
+<thead>
+<tr>
+<th>C++ Member</th>
+<th>JSON Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Bounds / Max Length</th>
+<th>Applicability Mask (<code>kind</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OutputFields</code></td>
+<td><code>output_fields</code></td>
+<td><code>std::string</code></td>
+<td><code>""</code></td>
+<td><code>1024</code> B</td>
+<td>All 4 (<code>ExternalOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>OutputInterval</code></td>
+<td><code>output_interval</code></td>
+<td><code>double</code></td>
+<td><code>0.0</code></td>
+<td><code>[0.0, 1e6]</code> (<code>TIME</code>)</td>
+<td>All 4 (<code>ExternalOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>OutputFormat</code></td>
+<td><code>output_format</code></td>
+<td><code>BlockOutputFormat</code></td>
+<td><code>CSV</code></td>
+<td>6 enum values</td>
+<td><code>FILE</code>, <code>SOCKET</code>, <code>MQTT</code> (<code>FormattedOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>IncludeTime</code></td>
+<td><code>include_time</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>—</td>
+<td><code>FILE</code>, <code>SOCKET</code>, <code>MQTT</code> (<code>FormattedOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>OnError</code></td>
+<td><code>on_error</code></td>
+<td><code>BlockIoErrorPolicy</code></td>
+<td><code>WARN_DROP</code></td>
+<td>2 enum values</td>
+<td>All 4 (<code>ExternalOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>FilePath</code></td>
+<td><code>file_path</code></td>
+<td><code>std::string</code></td>
+<td><code>""</code></td>
+<td><code>512</code> B</td>
+<td><code>FILE_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>FileAppend</code></td>
+<td><code>file_append</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>—</td>
+<td><code>FILE_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>WriteHeader</code></td>
+<td><code>write_header</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>—</td>
+<td><code>FILE_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>FlushEachStep</code></td>
+<td><code>flush_each_step</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>—</td>
+<td><code>FILE_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Host</code></td>
+<td><code>host</code></td>
+<td><code>std::string</code></td>
+<td><code>"127.0.0.1"</code></td>
+<td><code>256</code> B</td>
+<td><code>SOCKET</code>, <code>MQTT</code>, <code>ROS2</code> (<code>NetworkOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>Port</code></td>
+<td><code>port</code></td>
+<td><code>int32_t</code></td>
+<td><code>0</code></td>
+<td><code>[0, 65535]</code></td>
+<td><code>SOCKET</code>, <code>MQTT</code>, <code>ROS2</code> (<code>NetworkOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>SocketProto</code></td>
+<td><code>socket_protocol</code></td>
+<td><code>SocketProtocol</code></td>
+<td><code>UDP</code></td>
+<td>2 enum values</td>
+<td><code>SOCKET_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Delimiter</code></td>
+<td><code>delimiter</code></td>
+<td><code>std::string</code></td>
+<td><code>"\\n"</code></td>
+<td><code>64</code> B</td>
+<td><code>SOCKET_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Topic</code></td>
+<td><code>topic</code></td>
+<td><code>std::string</code></td>
+<td><code>"msim/signals"</code></td>
+<td><code>256</code> B</td>
+<td><code>MQTT</code>, <code>ROS2</code> (<code>TopicOutputBlocks</code>)</td>
+</tr>
+<tr>
+<td><code>ClientId</code></td>
+<td><code>client_id</code></td>
+<td><code>std::string</code></td>
+<td><code>"msim"</code></td>
+<td><code>128</code> B</td>
+<td><code>MQTT_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Qos</code></td>
+<td><code>qos</code></td>
+<td><code>int32_t</code></td>
+<td><code>0</code></td>
+<td><code>[0, 1]</code></td>
+<td><code>MQTT_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Retain</code></td>
+<td><code>retain</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>—</td>
+<td><code>MQTT_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Username</code></td>
+<td><code>username</code></td>
+<td><code>std::string</code></td>
+<td><code>""</code></td>
+<td><code>128</code> B</td>
+<td><code>MQTT_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Password</code></td>
+<td><code>password</code></td>
+<td><code>std::string</code></td>
+<td><code>""</code></td>
+<td><code>128</code> B</td>
+<td><code>MQTT_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Ros2Proto</code></td>
+<td><code>ros2_transport</code></td>
+<td><code>Ros2Transport</code></td>
+<td><code>ROSBRIDGE</code></td>
+<td>2 enum values</td>
+<td><code>ROS2_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>Ros2MsgType</code></td>
+<td><code>ros2_message_type</code></td>
+<td><code>Ros2MessageType</code></td>
+<td><code>FLOAT64_MULTI_ARRAY</code></td>
+<td>8 enum values</td>
+<td><code>ROS2_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>FrameId</code></td>
+<td><code>frame_id</code></td>
+<td><code>std::string</code></td>
+<td><code>"world"</code></td>
+<td><code>128</code> B</td>
+<td><code>ROS2_OUTPUT</code></td>
+</tr>
+</tbody>
+</table>
+<p>When <code>port == 0</code>, <code>BlockRun::OnPrepare</code> resolves protocol defaults automatically (<code>9000</code> for <code>SOCKET_OUTPUT</code>, <code>1883</code> for <code>MQTT_OUTPUT</code>, <code>9090</code> for <code>ROS2_OUTPUT</code>).</p>
+<p><strong>Validation Rules (<code>blockrules.cpp</code>, <code>blockwidths.cpp</code>, <code>scenevalidation.cpp</code>):</strong></p>
+<ul>
+<li><strong>Arity &amp; Channel Cap:</strong> Must wire <code>1..8</code> non-sink inputs (<code>hasBlockOutput == false</code> prevents wiring any sink downstream); total combined scalar channels across wired inputs (after <code>Block.elements</code> scalar selection) must satisfy $\le \text{MaxOutputChannels} = 64$ (<code>ERROR</code> on <code>"inputs"</code>).</li>
+<li><strong>Interval &amp; Port Bounds:</strong> <code>output_interval</code> must be finite and $\ge 0.0$ (<code>ERROR</code> on <code>"output_interval"</code>, reflection cap <code>1e6</code>); <code>port</code> on network sinks must lie in <code>[0, 65535]</code> (<code>ERROR</code> on <code>"port"</code>).</li>
+<li><strong>Empty Target Warnings:</strong> Empty <code>file_path</code> (<code>FILE_OUTPUT</code>), empty <code>host</code> (<code>SOCKET_OUTPUT</code>, <code>MQTT_OUTPUT</code>, <code>ROS2_OUTPUT</code>), or empty <code>topic</code> (<code>MQTT_OUTPUT</code>, <code>ROS2_OUTPUT</code>) emit <code>WARNING</code> diagnostics indicating no data will be written or published.</li>
+<li><strong>MQTT Rules:</strong> Publish <code>topic</code> containing wildcard characters <code>'+'</code> or <code>'#'</code> is rejected (<code>ERROR</code> on <code>"topic"</code>); <code>qos</code> must be <code>0</code> or <code>1</code> (<code>ERROR</code> on <code>"qos"</code>).</li>
+<li><strong>ROS 2 Channel-Count Warnings:</strong> After width inference, <code>scenevalidation.cpp</code> checks fixed-width ROS 2 message types (<code>FLOAT64</code> = 1, <code>VECTOR3</code> = 3, <code>TWIST</code>/<code>WRENCH</code> = 6, <code>POSE</code> = 7, <code>IMU</code> = 10; <code>FLOAT64_MULTI_ARRAY</code> and <code>JOINT_STATE</code> are variable 1..64) and emits a <code>WARNING</code> on <code>"inputs"</code> if the wired channel count differs (missing channels are zero-padded and extra channels are ignored at runtime).</li>
+</ul>
+<p>For full wire encoding, sandboxing, MQTT 3.1.1, and ROS 2 protocol details, see <a href="../external-io-and-sdk/">External Output Sinks &amp; C/C++ SDK</a>.</p>
 <hr />
 <h2 id="3-mseasset-headless-asset-pipeline-hardening-msim-guiengineincludemseasset">3. <code>mse::asset</code> — Headless Asset Pipeline &amp; Hardening (<code>msim-gui/engine/include/mse/asset/</code>)<a class="headerlink" href="#3-mseasset-headless-asset-pipeline-hardening-msim-guiengineincludemseasset" title="Permanent link">&para;</a></h2>
 <p><code>asset</code> converts external and procedural geometry, textures, and panoramas into GPU-ready CPU buffers without requiring a Vulkan context. Transforms and material parameters remain double-precision; vertex attributes and pixel arrays use single-precision floats or 8-bit/16-bit channels.</p>
@@ -583,6 +834,87 @@
 <ul>
 <li><strong>Layout:</strong> 40-byte header (<code>MSIMPAK\0</code>, version <code>1</code>, counts, index size, CRCs) $\to$ sorted index records (<code>PackRecordFixedBytes = 26</code> bytes + normalized relative UTF-8 name, rejecting absolute paths, <code>..</code>, backslashes, and Windows drive letters on all platforms) $\to$ contiguous, non-overlapping raw entry payloads.</li>
 <li><strong>Reserved Entries (<code>.msimpak/</code> prefix):</strong> Every valid pack contains <code>.msimpak/scene.msimb</code> (<code>PackEntryKind::SCENE</code>), <code>.msimpak/info.json</code> (<code>PackEntryKind::INFO</code>), and <code>.msimpak/notices.txt</code> (<code>PackEntryKind::NOTICES</code>), plus all project assets/scripts as <code>PackEntryKind::FILE</code>.</li>
+<li><strong><code>.msimpak/info.json</code> (<code>PackInfo</code>) Schema &amp; Optional v1 Fields:</strong> Version 1 packs require <code>format</code> (<code>"msimpak-info"</code>), <code>version</code> (<code>1</code>), <code>name</code>, <code>title</code>, <code>width</code> (<code>16..16384</code>), <code>height</code> (<code>16..16384</code>), <code>hud</code>, <code>seed</code>, <code>script_instructions</code>, <code>script_memory_mb</code>, <code>program_version</code>, and <code>msim_core_version</code>, alongside optional display keys <code>mechanism</code> (default <code>"auto"</code>) and <code>quality</code> (default <code>"high"</code>). In addition, v1 supports <strong>11 optional runtime-behavior fields</strong>—each <strong>omitted from <code>info.json</code> whenever equal to its legacy default</strong> so existing/default <code>.msimpak</code> packs remain <strong>byte-for-bit identical</strong> (preserving SHA-256 checksums):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>JSON Key</th>
+<th>C++ <code>PackInfo</code> Field</th>
+<th>Legacy Default (Omitted)</th>
+<th>Range / Runtime Semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>visualization</code></td>
+<td><code>bool Visualization</code></td>
+<td><code>true</code></td>
+<td><code>false</code>: launches headless real-time console/daemon runner (zero GLFW window, zero Vulkan device).</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td><code>bool Controls</code></td>
+<td><code>false</code></td>
+<td><code>true</code>: displays the interactive bottom playback controls HUD (<code>##controls</code>).</td>
+</tr>
+<tr>
+<td><code>loop</code></td>
+<td><code>bool Loop</code></td>
+<td><code>false</code></td>
+<td><code>true</code>: auto-restarts at <code>end_time</code> during <code>Advance()</code> (always forced <code>false</code> under <code>--verify</code>).</td>
+</tr>
+<tr>
+<td><code>start_paused</code></td>
+<td><code>bool StartPaused</code></td>
+<td><code>false</code></td>
+<td><code>true</code>: windowed runtime starts paused at $t = 0$ (ignored in headless real-time mode).</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td><code>double Speed</code></td>
+<td><code>1.0</code></td>
+<td><code>[0.01, 100.0]</code>: initial real-time playback speed multiplier.</td>
+</tr>
+<tr>
+<td><code>allow_external_outputs</code></td>
+<td><code>bool AllowExternalOutputs</code></td>
+<td><code>false</code></td>
+<td><code>true</code>: enables File/Socket/MQTT/ROS 2 output sinks by default (always forced <code>false</code> under <code>--verify</code>).</td>
+</tr>
+<tr>
+<td><code>allow_camera_control</code></td>
+<td><code>bool AllowCameraControl</code></td>
+<td><code>true</code></td>
+<td><code>false</code>: disables free-camera orbit/pan/zoom, <code>F</code> framing, and the HUD <code>Fit</code> button.</td>
+</tr>
+<tr>
+<td><code>fullscreen</code></td>
+<td><code>bool Fullscreen</code></td>
+<td><code>false</code></td>
+<td><code>true</code>: opens borderless fullscreen on the primary monitor.</td>
+</tr>
+<tr>
+<td><code>vsync</code></td>
+<td><code>bool VSync</code></td>
+<td><code>true</code></td>
+<td>Composed with quality preset and CLI as <code>quality.VSync &amp;&amp; info.VSync &amp;&amp; !options.NoVsync</code>.</td>
+</tr>
+<tr>
+<td><code>infinite</code></td>
+<td><code>bool Infinite</code></td>
+<td><code>false</code></td>
+<td><code>true</code>: runs continuously past <code>end_time</code> without stopping (always forced <code>false</code> under <code>--verify</code>).</td>
+</tr>
+<tr>
+<td><code>record</code></td>
+<td><code>bool Record</code></td>
+<td><code>true</code></td>
+<td><code>false</code>: skips <code>SimRecording</code> and <code>ContactLog</code> appends for $O(1)$ memory (always forced <code>true</code> under <code>--verify</code>).</td>
+</tr>
+</tbody>
+</table>
+<ul>
 <li><strong>Self-Contained Executable Trailer (<code>MSIMEXE\0</code>):</strong> When exported as a standalone executable, the file layout is <code>[msim-runtime executable][.msimpak bytes][32-byte trailer]</code>. The 32-byte trailer (<code>makePackTrailer</code>, <code>findAppendedPack</code>) records the pack's starting byte offset, byte length, version <code>1</code>, and CRC-32. <code>getProgramEnd</code> parses 64-bit little-endian ELF section header tables or PE32/PE32+ section/certificate tables so <code>msim-runtime</code> can distinguish a plain unpacked executable from a truncated self-contained export (<code>PackError::TRUNCATED</code>).</li>
 </ul>
 <hr />
