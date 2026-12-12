@@ -173,4 +173,4 @@ Because `GpuCache`, `OrbitCamera`, `MechanismOverlay`, and `MechanismShapes` res
 
 ---
 
-**Next:** [Editor Session, Commands, Node Graph, Agent Protocol & Standalone Runtime](editor-protocol-runtime.md) | **Previous:** [Lua 5.4 Scripting & Deterministic Sandbox](scripting-and-sandbox.md)
+**Next:** [External Output Sinks, Networking & C/C++ `msim_sdk`](external-io-and-sdk.md) | **Previous:** [Lua 5.4 Scripting & Deterministic Sandbox](scripting-and-sandbox.md)

@@ -1,6 +1,6 @@
 # Node Diagram, Signal Blocks, Vectors & Closed-Loop Control
 
-The **Diagram** tab behind the 3D Viewport transforms your multibody assembly into an interactive schematic and Simulink-style signal-flow canvas. You can wire rigid bodies to joints and forces, expose and bind user parameters, process vector sensor signals through **33 signal block kinds**, close real-time feedback loops via **Actuator** blocks, and fold complex subsystems into collapsible **Groups**.
+The **Diagram** tab behind the 3D Viewport transforms your multibody assembly into an interactive schematic and Simulink-style signal-flow canvas. You can wire rigid bodies to joints and forces, expose and bind user parameters, process vector sensor signals through **37 signal block kinds**, close real-time feedback loops via **Actuator** blocks, stream live signals to files, TCP/UDP sockets, MQTT brokers, or ROS 2 topics, and fold complex subsystems into collapsible **Groups**.
 
 ---
 
@@ -69,9 +69,9 @@ As control systems and multi-link assemblies grow, **Diagram Groups** let you or
 
 ---
 
-## 4. Complete Reference: All 33 Signal Block Kinds
+## 4. Complete Reference: All 37 Signal Block Kinds
 
-During a simulation, `msim-gui` evaluates the signal block graph in topological order **once at $t = 0$ and once after every simulation step** (immediately after Lua `on_fixed_update` scripts). Every block output is automatically recorded as `block.<name>.value` (or `block.<name>.value1` .. `value<n>` for vectors) so you can plot, export, or FFT any internal signal.
+During a simulation, `msim-gui` evaluates the signal block graph in topological order **once at $t = 0$ and once after every simulation step** (immediately after Lua `on_fixed_update` scripts). Every signal-producing block output is automatically recorded as `block.<name>.value` (or `block.<name>.value1` .. `value<n>` for vectors) so you can plot, export, or FFT any internal signal. Output sink blocks (`scope`, `actuator`, `file_output`, `socket_output`, `mqtt_output`, and `ros2_output`) have no downstream signal output and cannot be wired as inputs to other blocks.
 
 Blocks marked **[Delay]** output their stored state $x_n$ before updating $x_{n+1}$, so they legitimately **break algebraic feedback loops**.
 
@@ -108,8 +108,12 @@ Blocks marked **[Delay]** output their stored state $x_n$ before updating $x_{n+
 | | `time_delay` **[Delay]** | `1` | $w(u_1)$ | Continuous transport delay of `delay_time` seconds via linear interpolation over a ring buffer (up to 65,536 samples), starting from `initial`. |
 | | `zoh` | `1` | $w(u_1)$ | Zero-order hold sampling $u_1$ every `sample_time` ($> 0$) seconds. |
 | **Scripting** | `script` | `0..8` | `output_width` (`1..16`) | Sandboxed Lua signal block (`script_code` inline up to 16 KiB, or `script_asset` file) defining `step(t, dt, u, state)` and optional `init(state)`. |
-| **Outputs** | `scope` | `1..8` ($\le 16$ total scalars) | *(none)* | Displays live rolling plots over the last `span` seconds (`0` = full run) both as a miniature in-node preview (64 pts/curve) and in an optional bottom-dock **Scope** tab. |
+| **Outputs** | `scope` | `1..8` ($\le 16$ total scalars) | *(none)* | Displays live rolling plots over the last `span` seconds (`0` = full run) both as a miniature in-node preview (64 pts/curve) and in an optional bottom-dock **Scope** tab, backed by a 2048-sample live `ScopeRing`. |
 | | `actuator` | `1` (width 1) | *(none)* | Writes scalar $u_1$ (zero-order held until next step) into the physical model's `target` and `target_quantity`. |
+| | `file_output` | `1..8` ($\le 64$ total scalars) | *(none)* | Streams combined input channels to disk in `csv`, `tsv`, `json_object`, `json_array`, `binary_f64`, or `binary_f32` (`"MSIM"` v1) format. |
+| | `socket_output` | `1..8` ($\le 64$ total scalars) | *(none)* | Streams formatted packets non-blockingly over `udp` (including IPv4 broadcast) or `tcp_client` (default port `9000`). |
+| | `mqtt_output` | `1..8` ($\le 64$ total scalars) | *(none)* | Publishes formatted payloads to an OASIS MQTT 3.1.1 broker (default port `1883`, QoS `0`/`1`, optional `retain` and credentials). |
+| | `ros2_output` | `1..8` ($\le 64$ total scalars) | *(none)* | Publishes typed ROS 2 messages (8 standard schemas) over native `rosbridge` WebSocket or `udp_json` (default port `9090`). |
 
 ---
 
@@ -152,12 +156,114 @@ Any signal link can carry a vector of **1 to 16** numbers—for example, draggin
 
 Signal graphs must be acyclic unless every feedback loop passes through at least one **delaying block**: `integrator`, `low_pass`, `unit_delay`, or `time_delay`. Note that feedback passing *through the physical mechanism* (Sensor $\to$ PID/Gain $\to$ Actuator $\to$ Body dynamics $\to$ next-step Sensor) naturally introduces a one-step physical delay and is **not** an algebraic loop. If you wire a pure zero-delay algebraic loop between blocks, `sim.validate` flags the exact cycle before running.
 
-### Live Scope Tabs
+### Live Scope Tabs & Zero-Allocation `ScopeRing`
 
 Double-click a `scope` block (or toggle it from its context menu / Properties) to open a live **Scope** tab in the bottom dock (up to **8** Scope tabs simultaneously). Each tab streams its connected curves—expanding vector inputs into separate traces—over the trailing `span` seconds while the simulation runs.
+
+Every `scope` block also maintains a pre-allocated, **2048-sample circular `ScopeRing`** updated on every simulation step with zero heap allocations. Whenever full time-history recording is toggled **OFF** (for example, during long **Infinite Play** runs or live HIL streaming), both bottom-dock **Scope** tabs and miniature in-node **Diagram** scope previews automatically fall back to the live `ScopeRing`—displaying `(live)` or `(live, last span)` in the Scope header—so you keep real-time waveform visibility with $O(1)$ memory usage.
 
 ![Live Scope tab displaying pendulum angle and closed-loop control torque u](../assets/images/gui/scope.png)
 
 ---
 
-**Next:** Configure the solver, scrub recordings, inspect Pose States, plots, FFT spectra, and computational matrices in [Simulation, Playback & Analysis](simulation-and-analysis.md).
+## 6. External Output Sinks (File, Socket, MQTT & ROS 2)
+
+In addition to `scope` and `actuator`, `msim-gui` provides **4 external output sink blocks** for real-time logging, hardware-in-the-loop (HIL) co-simulation, IoT telemetry, and robotics integration—implemented natively inside `mse_engine` with **zero third-party networking libraries, zero background threads, and zero per-step heap allocations**. All four sinks work identically in `msim-editor`, standalone `msim-runtime` programs, and embedded `msim_sdk` C/C++ applications (see [External Output Sinks & C/C++ SDK](../technical/msim-gui/external-io-and-sdk.md) for wire-level architecture details).
+
+### Adding, Drawing & Diagnosing Sinks in the Diagram
+
+- **Library > Outputs:** Drag **File Output** (`file_output`), **TCP/UDP Output** (`socket_output`), **MQTT Output** (`mqtt_output`), or **ROS 2 Output** (`ros2_output`) directly from the **Outputs** category of the **Library** panel onto the Diagram.
+- **Custom Diagram Vector Symbols:** Each external sink renders an unmistakable vector glyph and live target readout right inside its Diagram node:
+  - **File Output:** Folded-corner document page with an outgoing arrow and the configured `file_path`.
+  - **TCP/UDP Output:** Circular network node with concentric outgoing wave arcs and `<TCP|UDP> <host>:<port>`.
+  - **MQTT Output:** Broadcast antenna mast with symmetric radiating signal waves and `MQTT <topic>`.
+  - **ROS 2 Output:** Iconic 3×3 ROS node dot grid with `<ROS 2|ROS 2 UDP> <normalized_topic>`.
+- **Red Input-Fault Pin Diagnostics:** Each sink accepts **`1..8` inputs** combining scalar and vector links up to a maximum of **`64` total scalar channels** (you can also pick a single 1-based component from a vector via `Block.elements`). If the combined channel count exceeds `64`, validation highlights **every input pin** on the sink node in red; an out-of-range element picker highlights the offending input pin individually.
+
+### Shared Configuration & Safety Rules
+
+Every external output sink exposes a shared set of **Output** fields in **Properties**:
+
+| Field | Default | Meaning & Behavior |
+|---|---|---|
+| **Field names (`output_fields`)** | `""` | Optional comma-separated channel name overrides (whitespace trimmed). Unspecified channels inherit inferred labels from wired inputs (e.g., `pos.x`, `pos.y`, `gain1`, or `ch1`), and duplicates are deduplicated deterministically (`x`, `x_2`, `x_3`). |
+| **Output interval (`output_interval`)** | `0.0` s | Minimum simulation-time spacing between emitted samples (`0.0` = emit at $t = 0$ and every step). Uses a $10^{-12}$ s tolerance so exact multiples of `step_size` never drift. |
+| **On error (`on_error`)** | `warn_drop` | **`warn_drop`:** Logs one warning and drops remaining samples for the rest of the run (UDP keeps attempting subsequent datagrams; TCP/MQTT/rosbridge closes the broken connection cleanly until the next Start/Reset). **`fail_run`:** Closes all outputs and halts the simulation cleanly in state `Failed`. |
+
+- **Immediate Flush & Close:** As soon as a run reaches `Finished` or `Failed` (or is stopped/reset), `msim-gui` flushes and closes every file and sends graceful MQTT `DISCONNECT` or ROS 2 `unadvertise` + WebSocket Close frames immediately—no need to press **Stop** before reading an output file.
+- **Sandbox Safety (`--sandbox-dir`):** Relative `file_path` values resolve against the project directory (or `output_base_dir` in `msim_sdk`). When `--sandbox-dir DIR` (or SDK `sandbox_dir`) is active, any path resolving outside the sandbox (after symlink resolution) is **always a hard error** that fails the run, **regardless of `on_error`**.
+- **Safe-by-Default Export Gating:** Exported standalone programs and `msim_sdk` models disable external I/O by default unless explicitly opted in via the **Export** tab (`allow_external_outputs`), `--allow-external-outputs`, or `msim_options`.
+
+---
+
+### File Output (`file_output`)
+
+Streams combined channels directly to a local file in binary mode (deterministic LF `\n` line endings across Windows and Linux, parent directories created automatically):
+
+- **Formats (`output_format`):**
+  - **`csv`** / **`tsv`** — RFC 4180-quoted headers (when `write_header = true`), optional leading `time` column (`include_time = true`), shortest round-trip decimal numbers (`nan`/`inf`/`-inf` for non-finite values).
+  - **`json_object`** — Newline-delimited JSON objects: `{"t":0.01,"step":1,"signals":{"x":1.0,"y":0.5}}` (or `{"step":...,"signals":{...}}` when `include_time = false`).
+  - **`json_array`** — Newline-delimited JSON arrays: `{"t":0.01,"step":1,"values":[1.0,0.5]}` (or `[1.0,0.5]` when `include_time = false`).
+  - **`binary_f64`** / **`binary_f32`** — Compact, unpadded **little-endian `"MSIM"` v1** binary frames (total size $16 + (8\text{ if timed}) + N\times(4\text{ or }8)$ bytes):
+
+| Byte Offset | Size | Field | Encoding |
+|---:|---:|---|---|
+| `0` | 4 B | `magic` | ASCII `'M','S','I','M'` |
+| `4` | 1 B | `version` | `1` |
+| `5` | 1 B | `flags` | Bit 0 (`0x01`): `1` = `float32`, `0` = `float64`; Bit 1 (`0x02`): `1` = `time` field present |
+| `6` | 2 B | `channel_count` | `uint16` little-endian (`1..64`) |
+| `8` | 8 B | `step` | `uint64` little-endian simulation step index |
+| `16` | 0 or 8 B | `time` | Optional IEEE-754 `double` little-endian (when `flags & 0x02`) |
+| `16` or `24` | $4N$ or $8N$ B | `values` | $N$ IEEE-754 `float` (`binary_f32`) or `double` (`binary_f64`) values |
+
+- **File Lifecycle Options:** Enable **Append** (`file_append`) to append across runs without duplicating the CSV/TSV header when the file already contains data; enable **Flush each step** (`flush_each_step`) when tailing live output from another process.
+
+---
+
+### TCP/UDP Socket Output (`socket_output`)
+
+Streams any of the 6 wire formats (`csv`, `tsv`, `json_object`, `json_array`, `binary_f64`, `binary_f32`) directly over native OS sockets:
+
+- **Transport (`socket_protocol`), Host & Port:** Choose **`udp`** (default) or **`tcp_client`**, set `host` (default `127.0.0.1`), and set `port` (`0` resolves to default port **`9000`**).
+- **Text Delimiter (`delimiter`):** Appended to text formats (`csv`/`tsv`/`json_*`; ignored for binary). Supports `\n`, `\r`, `\t`, and `\\` escape sequences (default `\n`).
+- **UDP Broadcast & Size Guard:** Setting `host` to `255.255.255.255` or a subnet broadcast ending in `.255` automatically enables `SO_BROADCAST`. Datagrams larger than **65,000 bytes** are safely rejected without fragmentation.
+- **Zero-Stall Real-Time Design:** TCP enables `TCP_NODELAY` for low latency and uses a bounded connect timeout (`25 ms` under `warn_drop`, `500 ms` under `fail_run`). Every steady-state simulation step uses a **non-blocking send with `0 ms` wait**—if a peer stalls or disconnects, the simulation thread never blocks.
+
+---
+
+### MQTT 3.1.1 Output (`mqtt_output`)
+
+Publishes any of the 6 wire formats directly to an **OASIS MQTT 3.1.1** broker (no external client library required):
+
+- **Broker & Topic:** Configure `host` (default `127.0.0.1`), `port` (`0` resolves to default port **`1883`**), `client_id` (default `"msim"`), and `topic` (default `"msim/signals"`). Validation rejects MQTT wildcards (`+` and `#`) in publish topics.
+- **Delivery & Keep-Alive:** Supports **`qos`** `0` (at most once) and `1` (at least once, with automatic packet ID tracking and non-blocking `PUBACK` draining), **`retain`** flag, automatic `PINGREQ` keep-alive (60 s interval), and a clean `DISCONNECT` packet on run finish.
+- **Masked Credentials:** Optional `username` and `password` fields authenticate during `CONNECT` (password is transmitted only when `username` is non-empty per MQTT 3.1.1 §3.1.2.9). In **Properties**, `password` renders as a masked password input and is redacted (`"***"`) in UI telemetry; neither credentials nor passwords ever appear in `sim.status` targets or error logs. *(Note: like other `.msim` fields, saved passwords are stored in plain text inside `.msim` files—avoid committing broker credentials to shared repositories.)*
+
+---
+
+### ROS 2 Output (`ros2_output`)
+
+Publishes typed ROS 2 messages without requiring a local ROS 2 or DDS installation:
+
+- **Transports (`ros2_transport`):**
+  - **`rosbridge`** *(default, default port `9090`)* — Native RFC 6455 WebSocket client speaking the **rosbridge v2 JSON** protocol (`advertise` on start, masked WebSocket `publish` frames per sample, `unadvertise` + WebSocket Close on finish).
+  - **`udp_json`** *(default port `9090`)* — Connectionless JSON UDP datagrams (`{"topic":"<topic>","type":"<ros2_type>","t":<time>,"msg":<msg>}`) with zero handshake overhead.
+- **Topic & Header Frame:** Topics without a leading `/` are normalized automatically (e.g., `msim/signals` $\to$ `/msim/signals`). `frame_id` (default `"world"`) populates `header.frame_id` alongside the split simulation timestamp `{sec, nanosec}` on stamped messages (`JointState`, `Imu`).
+- **All 8 Supported ROS 2 Message Schemas (`ros2_message_type`):**
+
+| Schema (`ros2_message_type`) | Full ROS 2 Message Type | Expected Channels | Input Channel Ordering |
+|---|---|---:|---|
+| `float64_multi_array` | `std_msgs/msg/Float64MultiArray` | 1–64 (variable) | `[v0, v1, ...]` |
+| `float64` | `std_msgs/msg/Float64` | 1 | `[data]` |
+| `vector3` | `geometry_msgs/msg/Vector3` | 3 | `[x, y, z]` |
+| `twist` | `geometry_msgs/msg/Twist` | 6 | `[vx, vy, vz, wx, wy, wz]` |
+| `wrench` | `geometry_msgs/msg/Wrench` | 6 | `[fx, fy, fz, tx, ty, tz]` |
+| `pose` | `geometry_msgs/msg/Pose` | 7 | `[x, y, z, qw, qx, qy, qz]` *(scalar-first quaternion matching spatial `Body.position`)* |
+| `joint_state` | `sensor_msgs/msg/JointState` | 1–64 (variable) | Positions `[q0, q1, ...]` paired with resolved channel/`output_fields` names + `header` |
+| `imu` | `sensor_msgs/msg/Imu` | 10 | `[qw, qx, qy, qz, wx, wy, wz, ax, ay, az]` *(scalar-first quaternion)* + `header` |
+
+> **Fixed-Width Channel Warnings:** If you wire a different number of channels to a fixed-width schema (such as 3 channels to `pose`), scene validation warns you ahead of time: missing channels are zero-padded and extra channels are ignored, while non-finite values serialize as `0` so ROS 2 message deserializers never fail.
+
+---
+
+**Next:** Configure the solver, run in Infinite Play or burst-recording mode, scrub recordings, inspect Pose States, plots, FFT spectra, and computational matrices in [Simulation, Playback & Analysis](simulation-and-analysis.md).

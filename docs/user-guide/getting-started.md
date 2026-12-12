@@ -55,7 +55,7 @@ cmake --build build
 
 If you cloned without `--recursive`, fetch submodules with `git submodule update --init --recursive`. A clean first build typically takes 1–3 minutes and outputs:
 
-- `build/editor/msim-editor` (with `msim-runtime` copied beside it automatically)
+- `build/editor/msim-editor` (with `msim-runtime` and the `sdk/` `msim_sdk` headers/library staged beside it automatically)
 - `build/runtime/msim-runtime`
 - `build/msimctl/msimctl`
 
@@ -99,11 +99,11 @@ Inside the GUI:
 
 | Menu | Key Actions |
 |---|---|
-| **File** | New (`Ctrl+N`), New from template, Open (`Ctrl+O`), Open example..., Recent (10), Save (`Ctrl+S`), Save as (`Ctrl+Shift+S`), Compile (`.msimb`), Export (`.msimpak` / standalone executable), Save/Load results (`.msimres`), Quit (`Ctrl+Q`). |
+| **File** | New (`Ctrl+N`), New from template, Open (`Ctrl+O`), Open example..., Recent (10), Save (`Ctrl+S`), Save as (`Ctrl+Shift+S`), Compile (`.msimb`), **Export...** (focuses the docked **Export** tab for standalone programs, C/C++ libraries, or `.msimpak` packs), Save/Load results (`.msimres`), Quit (`Ctrl+Q`). |
 | **Edit** | Undo (`Ctrl+Z`), Redo (`Ctrl+Y` / `Ctrl+Shift+Z`), Rename (`F2`), Duplicate (`Ctrl+D`), Delete (`Del`), Select nothing, **Preferences** (Interface size `0.75..2.0`, Graphics), Command Palette (`Ctrl+Shift+P`). |
-| **View** | Show/hide individual panels, **Reset layout**, Mechanism display modes (`Meshes`, `Shapes`, `Wires`, `Shapes and wires`), Overlays (`Colliders`, `Contacts`, etc.). |
+| **View** | Show/hide individual panels (including **View > Export**), **Reset layout**, Mechanism display modes (`Meshes`, `Shapes`, `Wires`, `Shapes and wires`), Overlays (`Colliders`, `Contacts`, etc.). |
 | **Model** | Add entity, jump to `Settings` / `Solver` / `Parameters`, **Validate**, Arrange diagram (auto-layout). |
-| **Simulate** | Start, Run/Pause (`F5`), Step (`F10`), Reset (`Ctrl+Shift+F5`), Stop (`Shift+F5`). |
+| **Simulate** | Start, Run/Pause (`F5`), Step (`F10`), Reset (`Ctrl+Shift+F5`), Stop (`Shift+F5`), **Infinite Play**, **Record Results**. |
 | **Results** | New plot, Play recording, Spectrum, Sensors table, Clear results. |
 | **Help** | Keyboard shortcuts reference, About. |
 
@@ -114,13 +114,13 @@ The 40 px main toolbar stays on a single horizontal row at every interface scale
 1. **Document:** New, Open, Save.
 2. **History:** Undo, Redo.
 3. **Viewport Tools:** Select (`Q`), Move (`W`), Rotate (`E`), Scale (`R`), World/Local axes (`L`), Snap (`Shift+S`).
-4. **Simulation Controls:** Play/Pause (`F5`), Step (`F10`), Stop (`Shift+F5`), Reset (`Ctrl+Shift+F5`), real-time Speed multiplier.
+4. **Simulation Controls:** Play/Pause (`F5`), Step (`F10`), Stop (`Shift+F5`), Reset (`Ctrl+Shift+F5`), **Infinite Play** (`run/infinite`, infinity icon — runs continuously past `end_time`), **Record** (`run/record`, circle-dot icon — toggles time-history recording with three visual states: **red** when recording is active, **amber** when auto-paused because the buffer filled in infinite mode, and **muted** when recording is off), and real-time Speed multiplier.
 5. **Status Chip:** Shows `Ready`, `Model has errors` (clickable to open the full issues list and jump to offending entities), `Running`, `Paused`, `Playback`, `Finished`, or `Failed`. If you edit the model after a run, a `Results out of date` indicator appears beside it.
 6. **Command Palette (`Ctrl+Shift+P`):** Fuzzy search for every command in the editor.
 
-When the window narrows, groups fold cleanly into the trailing overflow (`...`) menu in a deterministic order (**Command Palette → Viewport Tools → Undo/Redo → File → Reset/Speed**). **Play/Pause**, **Step**, **Stop**, and the **Status Chip** remain pinned on the bar so simulation controls never jump around during a run.
+When the window narrows, groups fold cleanly into the trailing overflow (`...`) menu in a deterministic order (**Command Palette → Viewport Tools → Undo/Redo → File → Reset/Infinite/Record/Speed**). **Play/Pause**, **Step**, **Stop**, and the **Status Chip** remain pinned on the bar so simulation controls never jump around during a run.
 
-### Three-Column Dock Space & All 18 Panels (+ Scope Tabs)
+### Three-Column Dock Space & All 19 Panels (+ Scope Tabs)
 
 You can rearrange, split, float, or tab any panel freely, and restore the factory arrangement anytime via **View > Reset layout**.
 
@@ -128,20 +128,21 @@ You can rearrange, split, float, or tab any panel freely, and restore the factor
 |---|---|---|---|---|
 | 1 | **Model** (`hierarchy`) | Left column (19%) | Yes | Document rows (`Settings`, `Solver`, `Parameters`), standalone `Ground`, and virtual folders (`Bodies`, `Joints`, `Forces`, `Drivers`, `Sensors`, `Signals`, `Scripts`, `Scene`, `Diagram groups`). Search (`Ctrl+F`), multi-select, drag reorder/re-parent, inline rename (`F2`), validation & group badges. |
 | 2 | **Library** (`library`) | Tabbed with Model | Yes | Searchable 9-category palette (`Control & Dynamics`, `Discrete & Delay`, `Sources`, `Math`, `Nonlinear & Routing`, `Scripting`, `Outputs`, `Forces`, `Mechanism`) with double-click or drag-and-drop onto the Diagram. |
-| 3 | **Viewport** (`viewport`) | Center top | Yes | Real-time Vulkan PBR 3D viewport, picking, gizmos, overlays, mechanism modes, collider/contact visuals, trails, Gravity HUD, and live simulation/playback display. |
-| 4 | **Diagram** (`nodes`) | Tab behind Viewport | Yes | Interactive physical & signal connection graph with drag-to-connect, ground symbols, folded signal ports, vector links, auto-layout, and collapsible Groups (`Ctrl+G`). |
-| 5 | **Matrices** (`jacobian`) | Tab behind Viewport | Yes | Inspects 6 computational tables (`Jacobian (Cq)`, `Mass Matrix (M)`, `System Matrix (A)`, `Forces (Q)`, `Constraint RHS`, `System RHS & Sol`), heatmaps, SVD/rank diagnostics, multi-cell plotting, and CSV export. |
-| 6 | **States** (`states`) | Tab behind Viewport | Yes | Simulation pose snapshot manager (up to 64 snapshots + `Model definition`), pose/velocity editor, live assembly check, 3D thumbnails, and `.msimstate` import/export. |
-| 7 | **Timeline** (`timeline`) | Center middle (32 px) | Yes | Playback transport (first, step back, play/pause, step forward, last, stop), scrub bar, sample/time readout, speed, loop, and POI trail toggle. |
-| 8 | **Properties** (`inspector`) | Right column (24%) | Yes | Reflection-driven inspector for selected entities (including multi-select editing) and document pages (`Settings`, `Solver`, `Parameters`). |
-| 9 | **Console** (`console`) | Bottom dock (36%) | Yes | Filterable log viewer + interactive JSON command prompt (`<command> <json>`) with 64-line history. |
-| 10–13 | **Plot 1..4** (`plot1`..`plot4`) | Bottom dock | Plot 1 only | Up to 4 independent ImPlot panels supporting time-series, phase portraits, `{signal}` expressions, hold curves, cursor readout, CSV and PNG export. |
-| 14 | **Spectrum** (`spectrum`) | Bottom dock | Yes | Single-sided amplitude & phase FFT over any signal/expression and time window, with 5 windowing functions. |
-| 15 | **Sensors** (`points`) | Bottom dock | Yes | Live kinematics table (position, velocity, acceleration) for all `PointOfInterest` entities + CSV export. |
-| 16 | **History** (`history`) | Bottom dock | Yes | Interactive undo/redo stack (up to 256 steps / 64 MiB); click any entry to jump directly to that state. |
-| 17 | **Assets** (`assets`) | Bottom dock | Yes | Project directory browser grouped by type (glTF, images, HDRI, Lua scripts); import, hot-reload, and drag-and-drop onto Viewport, Model tree, or Properties. |
-| 18 | **Graphics** (`graphics`) | Floating (`Edit > Preferences > Graphics`) | No | Graphics quality presets (`low`, `medium`, `high`, `ultra`) and individual overrides for shadows, AO, anti-aliasing, resolution scale, frame cap, and VSync. |
-| + | **Scope: `<name>`** (`scope1`..`scope8`) | Bottom dock (after Plots) | On demand | Up to 8 live rolling-window plot tabs opened from `scope` signal blocks. |
+| 3 | **Export** (`export`) | Tabbed with Model & Library | Yes | Docked 3-target exporter (**Program**, **C/C++**, **Pack**) with 5 collapsible sections, sticky pre-flight scene summary, and in-app path picker; focus anytime via **File > Export...** or **View > Export**. |
+| 4 | **Viewport** (`viewport`) | Center top | Yes | Real-time Vulkan PBR 3D viewport, picking, gizmos, overlays, mechanism modes, collider/contact visuals, trails, Gravity HUD, and live simulation/playback display. |
+| 5 | **Diagram** (`nodes`) | Tab behind Viewport | Yes | Interactive physical & signal connection graph with drag-to-connect, ground symbols, folded signal ports, vector links, custom sink symbols, auto-layout, and collapsible Groups (`Ctrl+G`). |
+| 6 | **Matrices** (`jacobian`) | Tab behind Viewport | Yes | Inspects 6 computational tables (`Jacobian (Cq)`, `Mass Matrix (M)`, `System Matrix (A)`, `Forces (Q)`, `Constraint RHS`, `System RHS & Sol`), heatmaps, SVD/rank diagnostics, multi-cell plotting, and CSV export. |
+| 7 | **States** (`states`) | Tab behind Viewport | Yes | Simulation pose snapshot manager (up to 64 snapshots + `Model definition`), pose/velocity editor, live assembly check, 3D thumbnails, and `.msimstate` import/export. |
+| 8 | **Timeline** (`timeline`) | Center middle (32 px) | Yes | Playback transport (first, step back, play/pause, step forward, last, stop), scrub bar, sample/time readout, speed, loop, and POI trail toggle. |
+| 9 | **Properties** (`inspector`) | Right column (24%) | Yes | Reflection-driven inspector for selected entities (including multi-select editing) and document pages (`Settings`, `Solver`, `Parameters`). |
+| 10 | **Console** (`console`) | Bottom dock (36%) | Yes | Filterable log viewer + interactive JSON command prompt (`<command> <json>`) with 64-line history. |
+| 11–14 | **Plot 1..4** (`plot1`..`plot4`) | Bottom dock | Plot 1 only | Up to 4 independent ImPlot panels supporting time-series, phase portraits, `{signal}` expressions, hold curves, cursor readout, CSV and PNG export. |
+| 15 | **Spectrum** (`spectrum`) | Bottom dock | Yes | Single-sided amplitude & phase FFT over any signal/expression and time window, with 5 windowing functions. |
+| 16 | **Sensors** (`points`) | Bottom dock | Yes | Live kinematics table (position, velocity, acceleration) for all `PointOfInterest` entities + CSV export. |
+| 17 | **History** (`history`) | Bottom dock | Yes | Interactive undo/redo stack (up to 256 steps / 64 MiB); click any entry to jump directly to that state. |
+| 18 | **Assets** (`assets`) | Bottom dock | Yes | Project directory browser grouped by type (glTF, images, HDRI, Lua scripts); import, hot-reload, and drag-and-drop onto Viewport, Model tree, or Properties. |
+| 19 | **Graphics** (`graphics`) | Floating (`Edit > Preferences > Graphics`) | No | Graphics quality presets (`low`, `medium`, `high`, `ultra`) and individual overrides for shadows, AO, anti-aliasing, resolution scale, frame cap, and VSync. |
+| + | **Scope: `<name>`** (`scope1`..`scope8`) | Bottom dock (after Plots) | On demand | Up to 8 live rolling-window plot tabs opened from `scope` signal blocks (backed by a live 2048-sample `ScopeRing` even when recording is off). |
 
 ![The Model tree '+' create menu displaying planar entity and joint creation options](../assets/images/gui/hierarchy-create.png)
 
@@ -153,7 +154,8 @@ The 24 px bar along the bottom edge summarizes session state at a glance:
 
 - **Document name** (marked with an indicator when unsaved modifications exist).
 - **Selection count**.
-- **Pre-run DOF / Validation summary** (before a run) or **active simulation time & step** (during a run) or **failure reason** (if a run failed).
+- **Pre-run DOF / Validation summary** (before a run) or **active simulation time & step** (`step <N> / <total>` in finite mode, or `step <N> (inf)` when **Infinite Play** is active) or **failure reason** (if a run failed).
+- **Recording indicator** (shown during an active run whenever recording is off): an amber **`Rec full`** chip if recording auto-paused when the memory buffer filled in infinite mode, or neutral **`No rec`** when recording is toggled off.
 - **Last UI command error** (if any).
 - **Frame time** in milliseconds.
 

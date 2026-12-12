@@ -38,7 +38,62 @@ If the solver hits a singular configuration (a dead-point lockup, redundant cons
 
 ---
 
-## 2. Timeline, Playback, Pose States, Sensors & Trails
+## 2. Infinite Play, Dynamic Recording & Live `ScopeRing`
+
+By default, simulations run from $t = 0$ to `end_time` while recording every frame and contact event into RAM. For long-running interactive experiments—such as **hardware-in-the-loop (HIL)** co-simulation, live **parameter tuning**, or continuous **ROS 2 / MQTT / Socket** telemetry streaming—`msim-gui` decouples run duration from sample recording.
+
+### Infinite Play (`run/infinite`)
+
+Click the **Infinite Play** ($\infty$) button on the main toolbar (or **Simulate > Infinite Play**) before starting or at any time during an active run:
+
+- **Continuous Execution:** The simulation continues past `end_time` indefinitely until you press **Stop** (`Shift+F5`) or **Pause** (`F5`). While infinite mode is active, `total_steps` reports `0` and the Status Bar displays `step <N> (inf)`.
+- **Live Mid-Run Switching:** Turning **Infinite Play** off mid-run causes the simulation to stop at `end_time` (or transition immediately to **`Finished`**—flushing and closing any active external outputs—if the current step is already at or beyond `end_time`). Turning it on does not reopen a run that has already reached `Finished`.
+- **No Pre-Thinning:** Unlike finite runs (which automatically increase `record_every` at start if needed to fit all steps within memory), infinite runs preserve your configured sample cadence and instead rely on dynamic recording and auto-pause protection below.
+
+### Dynamic Recording Toggle (`run/record`) & Burst Capture
+
+Click the **Record** button on the main toolbar (or **Simulate > Record Results**) before starting or mid-run to control whether time-history frames and contact events are stored:
+
+| Toolbar Color | Status Bar | Meaning |
+|---|---|---|
+| **Red** | *(none)* | **Recording ON:** Time-history frames and `ContactLog` events are appended on every recorded step. |
+| **Amber** | **`Rec full`** | **Recording auto-paused (infinite mode):** The recording memory limit or contact log capacity filled; recording paused automatically (`recording_full: true`) while physics, scripts, scopes, and external output sinks continue running uninterrupted. Click **Record** to retry or stop/reset to clear. *(In finite mode, exceeding the recording buffer fails the run cleanly.)* |
+| **Muted** | **`No rec`** | **Recording OFF:** Physics, Jolt collision detection, Lua scripts, signal blocks, `ScopeRing`, and external outputs keep running with **$O(1)$ memory** and **zero per-step heap allocations**. |
+
+- **Deferred `ContactLog` Allocation:** Starting a run with recording **OFF** skips both initial frame recording and the 30 MiB `ContactLog` reservation (`262,144 × 120`-byte events), reserving it lazily only if you toggle recording **ON** later.
+- **Burst Segment Recording:** Toggling **Record** OFF $\to$ ON $\to$ OFF mid-run appends each new burst onto the existing `SimRecording` without discarding earlier segments—ideal for running an assembly continuously and capturing only interesting transients.
+
+### Live `ScopeRing` & Multi-Segment Binary-Search Lookup
+
+- **Live Plotting With Recording OFF:** Every `scope` block updates an internal pre-allocated **2048-sample `ScopeRing`** on every step with zero allocations. Whenever recording is toggled OFF (or the recording is empty), both bottom-dock **Scope** tabs and in-node **Diagram** scope previews automatically switch to the live `ScopeRing` (displaying `(live)` or `(live, last span)` in the Scope header) so waveforms stay alive without consuming unbounded RAM.
+- **Seamless Burst Playback & Queries:** Because burst recording produces monotonically increasing but non-contiguous timestamps, both Timeline playback scrubbing (`sampleAtTime`) and `results.sample {"time": ...}` use **tolerance-safe binary search** over recorded timestamps rather than assuming uniform sample spacing—scrubbing and time queries stay exact across multi-segment recordings.
+
+### Automation, Hermetic Dry Runs & Live Output Telemetry
+
+All infinite-play, recording, and external-output options are directly scriptable via Console, `msimctl`, JSON-RPC, and MCP:
+
+```json
+// Toggle Infinite Play and turn off recording (live mid-run or as session defaults before start)
+{"jsonrpc":"2.0","id":1,"method":"sim.set_options","params":{"infinite":true,"record":false}}
+
+// Query effective options without changing them
+{"jsonrpc":"2.0","id":2,"method":"sim.set_options","params":{}}
+
+// Run a hermetic dry run: zero disk/network I/O while computing exact formatted byte counts
+{"jsonrpc":"2.0","id":3,"method":"sim.run","params":{"infinite":true,"record":false,"external_outputs":false,"max_steps":1000}}
+
+// Inspect live status, recording flags, and external output telemetry
+{"jsonrpc":"2.0","id":4,"method":"sim.status","params":{}}
+```
+
+- **Session Defaults Reset on Load:** Session defaults (`infinite = false`, `record = true`) reset automatically whenever a new scene is opened so options never leak across models.
+- **Budgeted Infinite `sim.run`:** Calling `sim.run` with `"infinite": true` still respects `max_steps` and `max_seconds` budgets and returns cleanly with `"budget_reached": true`.
+- **Hermetic Dry Runs (`"external_outputs": false`):** Passing `"external_outputs": false` to `sim.start` or `sim.run` prevents any file writes or network connections while still executing every formatter into its scratch buffer—letting CI pipelines verify payload schemas and exact wire byte counts deterministically.
+- **Live `"outputs"` Telemetry in `sim.status`:** Whenever external output blocks exist in an active run, `sim.status` populates an `"outputs"` array where each entry reports `name`, `kind`, `enabled`, `connected`, `target` (credentials redacted), `format` (wire format or ROS 2 message type), `channels`, `sent`, `bytes`, `dropped`, and `last_error`.
+
+---
+
+## 3. Timeline, Playback, Pose States, Sensors & Trails
 
 ### Timeline & Playback Controls
 
@@ -69,7 +124,7 @@ Attach a **`PointOfInterest`** entity to any `Body` (either via an `AttachmentPo
 
 ---
 
-## 3. Plots Panel: Time-Series, Phase Portraits & Derived Expressions
+## 4. Plots Panel: Time-Series, Phase Portraits & Derived Expressions
 
 `msim-gui` provides **4 independent ImPlot panels** (**Plot 1** through **Plot 4** in the bottom dock; open extra tabs via **Results > New plot** or **View**). Every simulation channel follows the consistent naming scheme `<object>.<property>.<variable>` (plus `time`, `block.<name>.value`, and `system.energy.*`).
 
@@ -90,7 +145,7 @@ Attach a **`PointOfInterest`** entity to any `Body` (either via an `AttachmentPo
 
 ---
 
-## 4. Frequency Analysis (`Spectrum` Panel)
+## 5. Frequency Analysis (`Spectrum` Panel)
 
 Switch to the **Spectrum** tab in the bottom dock to inspect the frequency content of any recorded signal or `{signal}` expression.
 
@@ -103,7 +158,7 @@ Switch to the **Spectrum** tab in the bottom dock to inspect the frequency conte
 
 ---
 
-## 5. Computational Matrices (`Matrices` Panel)
+## 6. Computational Matrices (`Matrices` Panel)
 
 The **Matrices** tab behind the Viewport opens a direct window into `msim-core`'s linear algebra at $t = 0$ or at **any recorded playback sample**—invaluable for diagnosing redundant constraints, near-singular configurations, mass conditioning, and constraint reactions.
 

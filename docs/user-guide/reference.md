@@ -43,20 +43,29 @@ This chapter collects every command-line option, exit status, ECS component, fil
 | `--headless` | `false` | Offscreen rendering at fixed $1/60\,\text{s}$ frame step (requires `--frames`, `--verify`, `--info`, or `--licenses`). |
 | `--frames N` | `0` (max `10,000,000`) | Stop after `N` frames. |
 | `--screenshot FILE` | — | Save last frame as PNG (requires `--frames`). |
-| `--verify` | `false` | Headless, GPU-free simulation to `end_time`; prints state, steps, time, samples, contacts, and `results_sha256`. |
+| `--verify` | `false` | Headless, GPU-free simulation to `end_time`; prints state, steps, time, samples, contacts, and `results_sha256`. Always forces `loop=off`, `infinite=off`, `record=on`, and `allow_external_outputs=off`. |
 | `--save-results FILE` | — | With `--verify`, save full `.msimres` recording. |
 | `--verify-seconds S` | `3600` (max `604800`) | Wall-clock timeout for `--verify`. |
-| `--width N`, `--height N` | pack's size | Override window or offscreen dimensions. |
-| `--hud` / `--no-hud` | pack's setting | Show or hide the minimal status HUD on startup. |
-| `--paused`, `--speed X` | `false`, `1.0` | Start paused or set initial real-time speed factor. |
+| `--width N`, `--height N` | pack's size (`16..16384`) | Override window or offscreen dimensions. |
+| `--hud` / `--no-hud` | pack's setting | Show or hide the top-left status HUD on startup (mutually exclusive). |
+| `--window` / `--no-window` | pack's `visualization` | Force 3D visualization window or headless real-time console runner (zero GPU/window, `SIGINT`/`SIGTERM` shutdown; mutually exclusive). |
+| `--controls` / `--no-controls` | pack's `controls` | Show or hide the interactive bottom playback controls HUD (mutually exclusive). |
+| `--loop` / `--no-loop` | pack's `loop` | Auto-restart at `end_time` or stop at `end_time` (mutually exclusive; always off with `--verify`). |
+| `--infinite` / `--no-infinite` | pack's `infinite` | Run continuously past `end_time` or stop at `end_time` (mutually exclusive; always off with `--verify`). |
+| `--record` / `--no-record` | pack's `record` | Record frames/contacts or run with $O(1)$ memory while physics, blocks, and external outputs keep running (mutually exclusive; always on with `--verify`). |
+| `--fullscreen` | pack's `fullscreen` | Open borderless fullscreen on the primary monitor. |
+| `--no-vsync` | pack's `vsync` & quality | Disable vertical sync. |
+| `--paused` | pack's `start_paused` | Start windowed playback paused at $t = 0$. |
+| `--speed X` | pack's `speed` (`0.001..1000.0`) | Override real-time playback speed factor at start. |
 | `--steps N` | `0` | Headless: advance `N` simulation steps before frame 0 (starts paused). |
 | `--camera yaw,pitch,dist,tx,ty,tz[,fov][,orthographic\|perspective]` | pack / auto | Override free orbit camera (matches `view.get`). |
 | `--mechanism MODE` | pack's setting | `auto`, `off`, `meshes`, `shapes`, `wires`, `both` (legacy `on` = `wires`). |
 | `--quality PRESET` | pack's setting | `low`, `medium`, `high`, `ultra`. |
 | `--inject FILE` | — | Deterministic headless input script (`<frame> key_down/key_up/mouse_move/mouse_down/mouse_up/scroll ...`; max 1 MiB, 100k lines). |
 | `--stats FILE` | — | Write headless timing statistics JSON. |
+| `--allow-external-outputs` / `--no-external-outputs` | pack's setting (default off) | Enable or disable File/Socket/MQTT/ROS 2 output sinks (mutually exclusive; always off with `--verify`). |
 | `--info` | `false` | Print pack manifest/entries and verify every CRC-32 without GPU. |
-| `--licenses`, `--version`, `--help`, `--validation` | — | Print third-party notices, version, help, or enable Vulkan validation. |
+| `--licenses`, `--version`, `--help`, `--validation` | — | Print third-party notices, version (`msim-runtime 0.1.0 (msim-core v0.7.1)`), help, or enable Vulkan validation. |
 
 **`msim-runtime` Exit Codes:** `0` ok, `1` run/frame/write/validation failure, `2` usage, `3` missing pack/file, `4` truncated pack, `5` corrupt/bad checksum, `6` unsupported pack version, `7` not a pack, `8` limit exceeded, `9` I/O error.
 
@@ -97,7 +106,7 @@ Every entity in `msim-gui` carries the 4 core components (`Id`, `Name`, `Hierarc
 | 19 | `Collider` | Collider | Physics | Collision shape (7 shapes), layer/mask filtering, sensor (`none`) or `penalty` response. |
 | 20 | `Bindings` | Bound fields | Parameters | Maps `"<Component>.<field>[.<x\|y\|z>]"` to document parameter names. |
 | 21 | `Script` | Script | Scripting | Sandboxed Lua 5.4 lifecycle script (`asset`, `fields`, `enabled`). |
-| 22 | `Block` | Signal block | Control | Signal processing & closed-loop control block (all 33 `BlockKind` values). |
+| 22 | `Block` | Signal block | Control | Signal processing, closed-loop control, and external I/O output block (all **37** `BlockKind` values, including `file_output`, `socket_output`, `mqtt_output`, `ros2_output` with **22** `"Output"` fields). |
 | — | **`SimSettings`** | Settings / Solver / Parameters | Document-level | `dimension`, `analysis`, `step_size`, `end_time`, Baumgarte `stabilization`/`alpha`/`beta`, `kinematic_tolerance`, `gravity`, unit labels, `angle_display`, and `parameters`. |
 
 ---
@@ -109,14 +118,25 @@ Every entity in `msim-gui` carries the 4 core components (`Id`, `Name`, `Hierarc
 | **`.msim`** | Deterministic JSON text | Format 1 (max 64 MiB, 1M entities) | Human-readable, Git-friendly scene document (`SimSettings`, entities in scene order, optional `states`, optional `editor` data). Save → load → save is byte-identical. |
 | **`.msimb`** | Binary compiled model | Format 1 (CRC-32 header + payload) | Compact, integrity-checked binary mirror of `.msim` (**File > Compile...**). |
 | **`.msimres`** | Binary results recording | v1 (base), v2 (+contacts), v3 (+blocks), v4 (+vectors) | Full self-contained simulation recording with per-section CRC-32. `results.checksum` and `msim-runtime --verify` hash these exact bytes (SHA-256). |
-| **`.msimpak`** | Binary runtime pack | Pack v1 (CRC-32 per entry, max 65,536 entries) | Cooked `.msimb` (no editor data) + `info.json` + notices + all referenced glTF/texture/HDRI/Lua files. Deterministic SHA-256 regardless of project path. |
+| **`.msimpak`** | Binary runtime pack | Pack v1 (CRC-32 per entry, max 65,536 entries) | Cooked `.msimb` (no editor data) + `.msimpak/info.json` (`PackInfo` including 11 optional fields: `visualization`, `controls`, `loop`, `start_paused`, `speed`, `allow_external_outputs`, `allow_camera_control`, `fullscreen`, `vsync`, `infinite`, `record`) + notices + referenced project assets. Deterministic SHA-256 regardless of project path. |
 | **Exported Program** | `msim-runtime` + `.msimpak` + 32-byte `MSIMEXE\0` trailer | Trailer v1 | Self-contained executable written alongside `<name>.manifest.json` and `<name>.NOTICES.txt`. |
+| **C/C++ Library Bundle** | Directory + `manifest.json` (`msim-library-export`) | Format `msim-library-export` v1 | Generated by `export.library`: typed `<id>_model.h`/`.hpp`, embedded or external `.msimpak`, bundled `msim_sdk` headers/shared library, `CMakeLists.txt` (`msim::sdk`, `msim::<id>`), runnable C/C++ examples, `README.md`, `THIRD-PARTY-NOTICES.txt`, and `manifest.json`. |
 | **`.msimstate`** | Standalone JSON snapshot | Format 1 (max 16 MiB) | Portable pose + velocity snapshot exported/imported via the **States** panel (`state.export` / `state.import`). |
-| **`.csv`** | Comma-separated text | — (max 256 MiB) | Export-only tabular output from Plots, Sensors, Matrices, or `results.export_csv` for external tools (Python, MATLAB, Excel). |
+| **`.csv`** | Comma-separated text | — (max 256 MiB) | Export-only tabular output from Plots, Sensors, Matrices, `file_output`, or `results.export_csv` for external tools (Python, MATLAB, Excel). |
 
 ---
 
-## 4. Built-in End-to-End Tutorials & Learning Path
+## 4. Workspace Panels & Key Automation Commands
+
+- **19 Dockable Panels (+ Scope Tabs):** `hierarchy` (Model), `library` (Library), `export` (Export — docked in the left column alongside Model & Library; opened via **File > Export...** or **View > Export**), `viewport`, `nodes` (Diagram), `jacobian` (Matrices), `states`, `timeline`, `inspector` (Properties), `console`, `plot1`..`plot4`, `spectrum`, `points` (Sensors), `history`, `assets`, and `graphics` — plus up to 8 live `scope1`..`scope8` tabs backed by 2048-sample `ScopeRing` buffers.
+- **Selected Automation Commands (190 total JSON-RPC commands; run `msim-editor --print-docs commands` for the full list):**
+  - **`sim.set_options`:** Sets or queries `infinite` and `record` (both as session defaults before start and live mid-run), returning `{"infinite", "recording", "recording_full"}`.
+  - **`sim.start` / `sim.run` / `sim.status`:** Accept optional `infinite`, `record`, and `external_outputs` (`false` runs hermetic dry-runs with zero disk/socket I/O while reporting exact wire bytes); `sim.status` returns `infinite`, `recording`, `recording_full`, and the live `"outputs"` array (`name`, `kind`, `enabled`, `connected`, `target`, `format`, `channels`, `sent`, `bytes`, `dropped`, `last_error`).
+  - **`export.library`:** Exports a portable C99/C++17+ library + CMake project (`path`, `identifier`, `linkage`, `cxx_standard`, `embed_pack`, `generate_cmake`, `generate_cpp_wrapper`, `generate_example`, `bundle_sdk`, `sdk_dir`, plus all `ExportOptions` / `PackInfo` fields).
+
+---
+
+## 5. Built-in End-to-End Tutorials & Learning Path
 
 The `msim-gui` repository includes **8 end-to-end tested walkthrough tutorials** under `msim-gui/docs/tutorials/`. Follow them in this recommended progression:
 

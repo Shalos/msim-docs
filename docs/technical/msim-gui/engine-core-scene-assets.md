@@ -19,6 +19,7 @@ The bottom three layers of `mse_engine`—`core`, `scene`, and `asset`—form th
 | `fileio.h` | Atomic whole-file write helpers | Writes to an exclusive temporary `<name>.<pid>-<n>.part` file and atomically renames it over the target so crashes never leave half-written scenes or packs. |
 | `checksum.h` | `crc32`, `Sha256`, `sha256Hex` | Reflected zlib/PNG CRC-32 (polynomial `0xEDB88320`) for format integrity checks and SHA-256 for `.msimres` and `.msimpak` content identity. |
 | `events.h`, `keycodes.h`, `input.h`, `layer.h`, `layerstack.h`, `window.h` | `Event`, `findKeyCode`, `Layer`, `LayerStack`, `Window` | Input event taxonomy, GLFW key-name lookup, layered application lifecycle (`OnEvent`, `OnUpdate`, `OnImGui`, `OnRender`), and GLFW + Vulkan surface window wrapper. |
+| `netsocket.h` | `NetSocket`, `MaxUdpDatagramBytes` | Zero-dependency, non-blocking UDP/TCP socket wrapper (`engine/src/core/netsocket.cpp`) with opaque handle storage and zero background threads. |
 
 ### 1.2 Hardened Deterministic JSON (`json.h`)
 
@@ -52,6 +53,15 @@ flowchart LR
 
 This single interface guarantees that `msim-runtime` never touches the host filesystem for scene data, while `Exporter::cookPack` can discover the exact transitive closure of every asset read by a model simply by wrapping a `DirectoryFileSource` inside `RecordingFileSource`.
 
+### 1.5 Zero-Dependency Non-Blocking Sockets (`netsocket.h`)
+
+`mse::NetSocket` (`msim-gui/engine/include/mse/core/netsocket.h`, `engine/src/core/netsocket.cpp`) provides the cross-platform transport primitive beneath the network output sinks (`socket_output`, `mqtt_output`, and `ros2_output`):
+
+- **Zero External Libraries & Zero Header Leakage:** Links only `ws2_32` privately on Windows and zero extra libraries on POSIX/Linux/macOS. `netsocket.h` includes no OS socket headers (`winsock2.h`, `sys/socket.h`, etc.), storing an opaque `uintptr_t` handle inside a move-only RAII type.
+- **Deterministic Non-Blocking Execution:** Runs synchronously on the simulation thread with **zero background threads**, no internal send/receive queues, and no exceptions. `OpenUdp()` pre-connects the UDP socket (enabling `SO_BROADCAST` for `255.255.255.255` / `*.255` hosts and enforcing `MaxUdpDatagramBytes = 65000`) so `SendUdp()` performs zero address lookups and zero heap allocations per step; `ConnectTcp()` sets `TCP_NODELAY`, suppresses `SIGPIPE`, uses bounded `select()` deadlines, and `SendTcpNonBlocking()` fails immediately on `WouldBlock` when `pollTimeoutMs == 0` so stepping never stalls. `Close()` performs a graceful TCP `shutdown()` + non-blocking drain so queued protocol teardown frames are not truncated by a `RST`.
+
+See [External Output Sinks & C/C++ SDK](external-io-and-sdk.md) for the complete transport, framing, MQTT 3.1.1, and ROS 2 protocol specifications.
+
 ---
 
 ## 2. `mse::scene` — EnTT ECS, Reflection & Modeling Rules (`msim-gui/engine/include/mse/scene/`)
@@ -74,7 +84,7 @@ Every entity in `mse::Scene` carries the four core structural components plus an
 | **Core (4, every entity)** | `IdComponent`, `NameComponent`, `HierarchyComponent`, `TransformComponent` | 128-bit `Uuid`, UTF-8 name, ordered `Parent`/`Children` UUIDs, local `Position` (`Vec3`), `Rotation` (`Quat`), `Scale` (`Vec3`). |
 | **Visual & Rendering (6)** | `MeshComponent`, `MaterialComponent`, `LightComponent`, `CameraComponent`, `EnvironmentComponent`, `VisualComponent` | glTF/primitive asset path & submesh; metallic-roughness PBR + 5 texture slots + emissive strength + `AlphaMode` (`SOLID`, `MASK`, `BLEND`) + `DoubleSided`; `LightType` (`DIRECTIONAL`, `POINT`, `SPOT`); `CameraProjection` (`PERSPECTIVE`, `ORTHOGRAPHIC`); HDRI + exposure + `Tonemapper` (`ACES`, `AGX`) + SSAO + shadow distance; `VisualMode` (`AUTO`, `CUSTOM`, `HIDDEN`) & `VisualShape` (`BOX`, `CYLINDER`, `SPHERE`, `CAPSULE`). |
 | **Multibody Mechanics (7)** | `BodyComponent`, `JointComponent`, `DriverComponent`, `SpringDamperComponent`, `ForceComponent`, `PointOfInterestComponent`, `AttachmentPointComponent` | `Body` (`Ground`, `Mass`, `Inertia`, initial velocities, constant `Force`/`Torque`, `Gravity` flag, planar exact `UseAngle`/`Angle`); 7 `JointType` values (`REVOLUTE`, `PRISMATIC`, `FIXED`, `SPHERICAL`, `CYLINDRICAL`, `DISTANCE`, `UNIVERSAL`); 7 `DriverCoordinate` values (`X`, `Y`, `Z`, `PHI`, `E1`, `E2`, `E3`); translational `SpringDamper`; 7 `ForceType` values (`GRAVITY`, `APPLIED_FORCE`, `APPLIED_TORQUE`, `TORSIONAL_SPRING_DAMPER`, `BUSHING`, `DRAG`, `FRICTION`) + `ForceFrame` (`WORLD`, `LOCAL`); `PointOfInterest` body-local probe; `AttachmentPoint` local frame & axis. |
-| **Collision, Scripting, Bindings, Signals & Layout (5)** | `ColliderComponent`, `ScriptComponent`, `BindingsComponent`, `BlockComponent`, `NodeLayoutComponent` | 7 `ColliderShape` values (`SPHERE`, `BOX`, `CAPSULE`, `CYLINDER`, `CONVEX_HULL`, `MESH`, `PLANE`) & `ColliderResponse` (`NONE`, `PENALTY`); Lua script asset + exposed `PropertyList`; parameter-to-field `Bindings`; **33 `BlockKind` values** & **10 `ActuatorQuantity` values** (`MaxBlockInputs = 8`, `MaxSignalWidth = 16`); 2D diagram coordinates (`NodeLayoutComponent`, stripped on runtime export). |
+| **Collision, Scripting, Bindings, Signals & Layout (5)** | `ColliderComponent`, `ScriptComponent`, `BindingsComponent`, `BlockComponent`, `NodeLayoutComponent` | 7 `ColliderShape` values (`SPHERE`, `BOX`, `CAPSULE`, `CYLINDER`, `CONVEX_HULL`, `MESH`, `PLANE`) & `ColliderResponse` (`NONE`, `PENALTY`); Lua script asset + exposed `PropertyList`; parameter-to-field `Bindings`; **37 `BlockKind` values** (incl. 4 external output sinks), **10 `ActuatorQuantity` values**, **5 output enums** (`BlockOutputFormat`, `BlockIoErrorPolicy`, `SocketProtocol`, `Ros2Transport`, `Ros2MessageType`), `MaxBlockInputs = 8`, `MaxSignalWidth = 16`, `MaxOutputChannels = 64`; 2D diagram coordinates (`NodeLayoutComponent`, stripped on runtime export). |
 | **Document Settings** | `SimSettings` | `ModelDimension` (`PLANAR`, `SPATIAL`), `AnalysisType` (`KINEMATIC`, `DYNAMIC`), `UnitPreset` (`CUSTOM`, `IPS`, `FPS`, `MKS`, `MMGS`), `AngleUnit` (`DEGREES`, `RADIANS`), gravity vector, step size, duration, Baumgarte stabilization parameters, kinematic tolerance, and user `PropertyList` parameters. |
 
 ### 2.3 Single-Source-of-Truth Reflection (`reflection.h` / `reflection.cpp`)
@@ -111,11 +121,62 @@ flowchart TD
 - **Gravity Resolution (`gravity.h`):** `resolveSceneGravity` sums all enabled `ForceType::GRAVITY` entities if any gravity force entities exist in the scene (yielding zero if all present gravity entities are disabled); otherwise it falls back to `SimSettings.gravity` (masking $Z$ to $0$ in planar models).
 - **Parameter Bindings (`fieldbinding.h`):** Parses keys of the form `<Component>.<field>` or `<Component>.<field>.<x|y|z>` inside `BindingsComponent::Fields`, validates that the target field permits `FieldBinding::START` or `FieldBinding::RUN` and stays within reflection bounds, and evaluates bound numeric values via `getBoundValue`.
 - **Signal Block Rules & Width Inference (`blockrules.h`, `blockwidths.h`, `signalports.h`):**
-  - `blockrules.h` defines input arity (`getBlockInputCount`), output presence (`hasBlockOutput`: all kinds except `SCOPE` and `ACTUATOR`), delaying-block classification (`isDelayingBlock`: `INTEGRATOR`, `LOW_PASS`, `UNIT_DELAY`, `TIME_DELAY`), `checkBlock`, `checkBlockElements` (**E7**), `checkActuators`, and `findDriversUsingParameter`.
-  - `blockwidths.h` implements `inferBlockWidths`, a monotone lattice worklist (`UnknownWidth (0) < 1..16 < OverflowWidth (17) < InvalidWidth (18)`) plus iterative Tarjan strongly connected components that resolves vector signal widths ($1 \dots 16$) without persisting them in scene files and diagnoses width errors **E1–E6** (detailed in [Physics, Simulation Bridge & Signal Blocks](simulation-physics-signals.md)).
+  - `blockrules.h` defines input arity (`getBlockInputCount`), external output classification (`isExternalOutputBlock`), output presence (`hasBlockOutput`: all kinds except `SCOPE`, `ACTUATOR`, and the 4 external output sinks), delaying-block classification (`isDelayingBlock`: `INTEGRATOR`, `LOW_PASS`, `UNIT_DELAY`, `TIME_DELAY`), `checkBlock`, `checkBlockElements` (**E7**), `checkActuators`, and `findDriversUsingParameter`.
+  - `blockwidths.h` implements `inferBlockWidths`, a monotone lattice worklist (`UnknownWidth (0) < 1..16 < OverflowWidth (17) < InvalidWidth (18)`) plus iterative Tarjan strongly connected components that resolves vector signal widths ($1 \dots 16$) without persisting them in scene files, enforces the `MaxOutputChannels = 64` combined channel cap on external output sinks while gathering qualified channel labels, and diagnoses width errors **E1–E6** (detailed in [Physics, Simulation Bridge & Signal Blocks](simulation-physics-signals.md)).
   - `signalports.h` computes entity signal ports directly from scene components via `getSignalProperties` (verified identical to `SignalCatalogue`).
 - **Saved Pose States (`state.h`):** `SceneStates` stores up to `MaxStateSnapshots = 64` named `SimStateSnapshot` entries (each holding up to `MaxStateBodies = 4096` non-ground `BodyStateEntry` records: `EntityId`, `Name`, `Position`, unit `Rotation`, unwrapped planar `Angle`, `LinearVelocity`, and `AngularVelocity` [body-local $\boldsymbol{\omega}'$ in 3D, $(0, 0, \omega_z)$ in 2D]) plus an optional active `StartState` UUID (nil selects the built-in `"Model definition"`).
-- **Scene Validation (`scenevalidation.h`):** Validates entity/UUID referential integrity, hierarchy acyclicity, reflection ranges, bindings, block wiring, and state snapshots before persistence or execution.
+- **Scene Validation (`scenevalidation.h`):** Validates entity/UUID referential integrity, hierarchy acyclicity, reflection ranges, bindings, block wiring, ROS 2 message channel-count compatibility, and state snapshots before persistence or execution.
+
+### 2.5 External Signal Output Sink Schema & Validation (`BlockComponent`)
+
+`BlockKind` defines **37** block kinds (`0..36`), where indices `33..36` are the four external output sinks: `FILE_OUTPUT` (`"file_output"`), `SOCKET_OUTPUT` (`"socket_output"`), `MQTT_OUTPUT` (`"mqtt_output"`), and `ROS2_OUTPUT` (`"ros2_output"`). They introduce **5 new enumerations** in `msim-gui/engine/include/mse/scene/components.h`:
+
+| Enum (`uint8_t`) | Enumerators (`wire_name`) |
+|---|---|
+| `BlockOutputFormat` | `CSV` (`"csv"`), `TSV` (`"tsv"`), `JSON_OBJECT` (`"json_object"`), `JSON_ARRAY` (`"json_array"`), `BINARY_F64` (`"binary_f64"`), `BINARY_F32` (`"binary_f32"`) |
+| `BlockIoErrorPolicy` | `WARN_DROP` (`"warn_drop"`), `FAIL_RUN` (`"fail_run"`) |
+| `SocketProtocol` | `UDP` (`"udp"`), `TCP_CLIENT` (`"tcp_client"`) |
+| `Ros2Transport` | `ROSBRIDGE` (`"rosbridge"`), `UDP_JSON` (`"udp_json"`) |
+| `Ros2MessageType` | `FLOAT64_MULTI_ARRAY` (`"float64_multi_array"`), `FLOAT64` (`"float64"`), `VECTOR3` (`"vector3"`), `TWIST` (`"twist"`), `WRENCH` (`"wrench"`), `POSE` (`"pose"`), `JOINT_STATE` (`"joint_state"`), `IMU` (`"imu"`) |
+
+`BlockComponent` carries **22** output fields in the `"Output"` reflection group (`engine/src/scene/reflection.cpp`), all marked `.OmitDefault()` so existing `.msim`/`.msimb` documents serialize byte-identically when external output sinks are not used:
+
+| C++ Member | JSON Key | Type | Default | Bounds / Max Length | Applicability Mask (`kind`) |
+|---|---|---|---|---|---|
+| `OutputFields` | `output_fields` | `std::string` | `""` | `1024` B | All 4 (`ExternalOutputBlocks`) |
+| `OutputInterval` | `output_interval` | `double` | `0.0` | `[0.0, 1e6]` (`TIME`) | All 4 (`ExternalOutputBlocks`) |
+| `OutputFormat` | `output_format` | `BlockOutputFormat` | `CSV` | 6 enum values | `FILE`, `SOCKET`, `MQTT` (`FormattedOutputBlocks`) |
+| `IncludeTime` | `include_time` | `bool` | `true` | — | `FILE`, `SOCKET`, `MQTT` (`FormattedOutputBlocks`) |
+| `OnError` | `on_error` | `BlockIoErrorPolicy` | `WARN_DROP` | 2 enum values | All 4 (`ExternalOutputBlocks`) |
+| `FilePath` | `file_path` | `std::string` | `""` | `512` B | `FILE_OUTPUT` |
+| `FileAppend` | `file_append` | `bool` | `false` | — | `FILE_OUTPUT` |
+| `WriteHeader` | `write_header` | `bool` | `true` | — | `FILE_OUTPUT` |
+| `FlushEachStep` | `flush_each_step` | `bool` | `false` | — | `FILE_OUTPUT` |
+| `Host` | `host` | `std::string` | `"127.0.0.1"` | `256` B | `SOCKET`, `MQTT`, `ROS2` (`NetworkOutputBlocks`) |
+| `Port` | `port` | `int32_t` | `0` | `[0, 65535]` | `SOCKET`, `MQTT`, `ROS2` (`NetworkOutputBlocks`) |
+| `SocketProto` | `socket_protocol` | `SocketProtocol` | `UDP` | 2 enum values | `SOCKET_OUTPUT` |
+| `Delimiter` | `delimiter` | `std::string` | `"\\n"` | `64` B | `SOCKET_OUTPUT` |
+| `Topic` | `topic` | `std::string` | `"msim/signals"` | `256` B | `MQTT`, `ROS2` (`TopicOutputBlocks`) |
+| `ClientId` | `client_id` | `std::string` | `"msim"` | `128` B | `MQTT_OUTPUT` |
+| `Qos` | `qos` | `int32_t` | `0` | `[0, 1]` | `MQTT_OUTPUT` |
+| `Retain` | `retain` | `bool` | `false` | — | `MQTT_OUTPUT` |
+| `Username` | `username` | `std::string` | `""` | `128` B | `MQTT_OUTPUT` |
+| `Password` | `password` | `std::string` | `""` | `128` B | `MQTT_OUTPUT` |
+| `Ros2Proto` | `ros2_transport` | `Ros2Transport` | `ROSBRIDGE` | 2 enum values | `ROS2_OUTPUT` |
+| `Ros2MsgType` | `ros2_message_type` | `Ros2MessageType` | `FLOAT64_MULTI_ARRAY` | 8 enum values | `ROS2_OUTPUT` |
+| `FrameId` | `frame_id` | `std::string` | `"world"` | `128` B | `ROS2_OUTPUT` |
+
+When `port == 0`, `BlockRun::OnPrepare` resolves protocol defaults automatically (`9000` for `SOCKET_OUTPUT`, `1883` for `MQTT_OUTPUT`, `9090` for `ROS2_OUTPUT`).
+
+**Validation Rules (`blockrules.cpp`, `blockwidths.cpp`, `scenevalidation.cpp`):**
+
+- **Arity & Channel Cap:** Must wire `1..8` non-sink inputs (`hasBlockOutput == false` prevents wiring any sink downstream); total combined scalar channels across wired inputs (after `Block.elements` scalar selection) must satisfy $\le \text{MaxOutputChannels} = 64$ (`ERROR` on `"inputs"`).
+- **Interval & Port Bounds:** `output_interval` must be finite and $\ge 0.0$ (`ERROR` on `"output_interval"`, reflection cap `1e6`); `port` on network sinks must lie in `[0, 65535]` (`ERROR` on `"port"`).
+- **Empty Target Warnings:** Empty `file_path` (`FILE_OUTPUT`), empty `host` (`SOCKET_OUTPUT`, `MQTT_OUTPUT`, `ROS2_OUTPUT`), or empty `topic` (`MQTT_OUTPUT`, `ROS2_OUTPUT`) emit `WARNING` diagnostics indicating no data will be written or published.
+- **MQTT Rules:** Publish `topic` containing wildcard characters `'+'` or `'#'` is rejected (`ERROR` on `"topic"`); `qos` must be `0` or `1` (`ERROR` on `"qos"`).
+- **ROS 2 Channel-Count Warnings:** After width inference, `scenevalidation.cpp` checks fixed-width ROS 2 message types (`FLOAT64` = 1, `VECTOR3` = 3, `TWIST`/`WRENCH` = 6, `POSE` = 7, `IMU` = 10; `FLOAT64_MULTI_ARRAY` and `JOINT_STATE` are variable 1..64) and emits a `WARNING` on `"inputs"` if the wired channel count differs (missing channels are zero-padded and extra channels are ignored at runtime).
+
+For full wire encoding, sandboxing, MQTT 3.1.1, and ROS 2 protocol details, see [External Output Sinks & C/C++ SDK](external-io-and-sdk.md).
 
 ---
 
@@ -168,6 +229,22 @@ A `.msimpak` archive stores a deterministic, uncompressed (compression byte `0` 
 
 - **Layout:** 40-byte header (`MSIMPAK\0`, version `1`, counts, index size, CRCs) $\to$ sorted index records (`PackRecordFixedBytes = 26` bytes + normalized relative UTF-8 name, rejecting absolute paths, `..`, backslashes, and Windows drive letters on all platforms) $\to$ contiguous, non-overlapping raw entry payloads.
 - **Reserved Entries (`.msimpak/` prefix):** Every valid pack contains `.msimpak/scene.msimb` (`PackEntryKind::SCENE`), `.msimpak/info.json` (`PackEntryKind::INFO`), and `.msimpak/notices.txt` (`PackEntryKind::NOTICES`), plus all project assets/scripts as `PackEntryKind::FILE`.
+- **`.msimpak/info.json` (`PackInfo`) Schema & Optional v1 Fields:** Version 1 packs require `format` (`"msimpak-info"`), `version` (`1`), `name`, `title`, `width` (`16..16384`), `height` (`16..16384`), `hud`, `seed`, `script_instructions`, `script_memory_mb`, `program_version`, and `msim_core_version`, alongside optional display keys `mechanism` (default `"auto"`) and `quality` (default `"high"`). In addition, v1 supports **11 optional runtime-behavior fields**—each **omitted from `info.json` whenever equal to its legacy default** so existing/default `.msimpak` packs remain **byte-for-bit identical** (preserving SHA-256 checksums):
+
+| JSON Key | C++ `PackInfo` Field | Legacy Default (Omitted) | Range / Runtime Semantics |
+|---|---|---|---|
+| `visualization` | `bool Visualization` | `true` | `false`: launches headless real-time console/daemon runner (zero GLFW window, zero Vulkan device). |
+| `controls` | `bool Controls` | `false` | `true`: displays the interactive bottom playback controls HUD (`##controls`). |
+| `loop` | `bool Loop` | `false` | `true`: auto-restarts at `end_time` during `Advance()` (always forced `false` under `--verify`). |
+| `start_paused` | `bool StartPaused` | `false` | `true`: windowed runtime starts paused at $t = 0$ (ignored in headless real-time mode). |
+| `speed` | `double Speed` | `1.0` | `[0.01, 100.0]`: initial real-time playback speed multiplier. |
+| `allow_external_outputs` | `bool AllowExternalOutputs` | `false` | `true`: enables File/Socket/MQTT/ROS 2 output sinks by default (always forced `false` under `--verify`). |
+| `allow_camera_control` | `bool AllowCameraControl` | `true` | `false`: disables free-camera orbit/pan/zoom, `F` framing, and the HUD `Fit` button. |
+| `fullscreen` | `bool Fullscreen` | `false` | `true`: opens borderless fullscreen on the primary monitor. |
+| `vsync` | `bool VSync` | `true` | Composed with quality preset and CLI as `quality.VSync && info.VSync && !options.NoVsync`. |
+| `infinite` | `bool Infinite` | `false` | `true`: runs continuously past `end_time` without stopping (always forced `false` under `--verify`). |
+| `record` | `bool Record` | `true` | `false`: skips `SimRecording` and `ContactLog` appends for $O(1)$ memory (always forced `true` under `--verify`). |
+
 - **Self-Contained Executable Trailer (`MSIMEXE\0`):** When exported as a standalone executable, the file layout is `[msim-runtime executable][.msimpak bytes][32-byte trailer]`. The 32-byte trailer (`makePackTrailer`, `findAppendedPack`) records the pack's starting byte offset, byte length, version `1`, and CRC-32. `getProgramEnd` parses 64-bit little-endian ELF section header tables or PE32/PE32+ section/certificate tables so `msim-runtime` can distinguish a plain unpacked executable from a truncated self-contained export (`PackError::TRUNCATED`).
 
 ---

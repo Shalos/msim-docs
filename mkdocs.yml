@@ -68,6 +68,7 @@ nav:
           - Physics, Simulation Bridge & Signal Blocks: technical/msim-gui/simulation-physics-signals.md
           - Lua Scripting & Deterministic Sandbox: technical/msim-gui/scripting-and-sandbox.md
           - Vulkan PBR Rendering Pipeline: technical/msim-gui/rendering-pipeline.md
+          - External Output Sinks & C/C++ SDK: technical/msim-gui/external-io-and-sdk.md
           - Editor, Agent Protocol & Standalone Runtime: technical/msim-gui/editor-protocol-runtime.md
   - Part II — GUI User Guide:
       - Overview: user-guide/index.md
